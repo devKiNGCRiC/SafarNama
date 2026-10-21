@@ -1,69 +1,152 @@
 # SafarNama 🇮🇳
 
-An eco-tourism platform for exploring Incredible India — with **SafarGram**, an Instagram-style community feed for travellers, and built-in **chat**.
+**SafarNama** ("travelogue" in Hindi) is a full-stack eco-tourism platform for exploring Incredible
+India — browse destinations, plan a trip, and share it with a built-in travel community
+(**SafarGram**) that works like Instagram, with its own chat, stories, forum and photo gallery.
 
-## Features
+It's a MERN app (MongoDB, Express, React, Node) with a real-time layer on top (Socket.IO) for chat,
+notifications and presence.
 
-- **Destinations, maps and tours** — browse eco-friendly places with details, categories and a map.
-- **Blogs** — write and read travel stories with cover images.
-- **SafarGram** — photo and video posts (with hashtags, categories and destination tags), a Discover / Following feed, likes, comments, a private **Bucket List**, profile grids, hashtag and destination pages, **Explore** (search people, hashtags, places and posts; popular posts; suggested travellers) and trending panels.
-- **Chat** — one-to-one and group messages with photos, real-time delivery, typing and online indicators, unread badges, message requests from strangers, and blocking.
-- **Accounts** — registration and login with hashed passwords, password reset by email, profiles with followers.
-- **Booking & payment** — under construction and switched off (see `DEPLOYMENT.md`).
+## What's in it
+
+### Plan a trip
+- **Destinations** — browse eco-friendly places across India with categories, an interactive map
+  (Leaflet), weather, best-time-to-visit, permits, sustainability notes and reviews.
+- **Itinerary planner** (`/itinerary`) — tell it how many days you have, when you're travelling,
+  your pace and what you enjoy, and a rule-based planner builds a day-by-day route from the
+  destinations in the database (no AI, no external API — it scores destinations by season fit,
+  interest match and geographic closeness so the route doesn't zig-zag across the country). The
+  plan is fully editable (reorder stops, add/remove activities, add your own destinations) and can
+  be saved to your account.
+- **Events** — eco-tourism events (clean-up drives, workshops, festivals) with registration,
+  capacity limits and admin management.
+- **Eco-Guides** — community-style articles with sustainable-travel tips, likes and comments.
+- **Travel blogs** — write and read trip stories with cover images.
+
+### SafarGram — the social side
+- Photo/video posts with hashtags, categories and destination tags.
+- Discover / Following feed, likes, comments, a private **Bucket List**, profile grids.
+- **Stories** — 24-hour photo/video stories with a viewer ring, progress bars and view counts,
+  visible to the people you follow (expired stories clean themselves up, including their stored
+  media).
+- **Explore** — search people, hashtags, places and posts; trending and suggested-people panels.
+- **Gallery** — a public photo wall plus a per-profile photo album, separate from SafarGram posts.
+- **Community Forum** — threaded discussions by category, accepted answers, saved threads, and
+  admin moderation (pin/lock).
+- **Chat** — one-to-one and group messaging with photos, typing/online indicators, unread badges,
+  message requests from strangers, and blocking — all over Socket.IO.
+- **Notifications** — a live bell for likes, comments, follows and forum replies, with per-type
+  on/off switches in Settings.
+
+### Account & trust
+- Registration/login with hashed passwords, password reset by email, account lockout after
+  repeated failed logins, and rate-limited auth endpoints. (An email-verification flow exists in
+  the code but isn't switched on yet — new accounts are marked verified immediately.)
+- **Settings** — notification preferences, password change, "sign out of every other device",
+  blocked-user list, account deactivation.
+- **Reporting** — anyone can report a forum thread/reply, gallery photo or SafarGram post for
+  review.
+- **Admin area** (`/admin`, admin role required) — a dashboard of real counts, user management
+  (suspend/reactivate/promote with an audit log), a report review queue, the contact/feedback
+  inbox, and content management for destinations, events, eco-guides and curated itinerary
+  templates.
+
+### What's intentionally off by default
+- **Booking & payment** — the models and routes exist but are switched off
+  (`ENABLE_BOOKING=false`) until a real payment gateway is wired in; the UI hides every booking
+  entry point while it's off.
+- **Google/Facebook login** — the client components exist but are gated behind
+  `VITE_ENABLE_SOCIAL_LOGIN` and need your own OAuth app credentials to turn on.
 
 ## Tech stack
 
-- **Client:** React 18, Vite, React Router, Redux Toolkit, SCSS, Leaflet, socket.io-client
-- **Server:** Node.js (ESM), Express, MongoDB + Mongoose, socket.io, JWT auth, Helmet and rate limiting
-- **Services:** MongoDB Atlas, Cloudinary (photos and videos), Nodemailer (email)
-- **Tests:** `node:test`, Supertest and an in-memory MongoDB (the tests never touch a real database)
+| | |
+|---|---|
+| **Client** | React 18 · Vite · React Router 6 · Redux Toolkit · SCSS · Leaflet/React-Leaflet · socket.io-client · lucide-react |
+| **Server** | Node.js (ESM) · Express 4 · MongoDB + Mongoose 8 · Socket.IO 4 · JWT auth · Helmet, `express-rate-limit`, `express-mongo-sanitize`, `xss-clean` |
+| **Services** | MongoDB Atlas · Cloudinary (photos/video) · Nodemailer (Gmail, for password reset) |
+| **Testing** | `node:test` + Supertest against an in-memory MongoDB (`mongodb-memory-server`) — the test suite never touches a real database; client logic is covered by plain `node:test` unit tests, plus ESLint and a production build check |
 
 ## Project structure
 
 ```
-Server/            Express API, sockets, models, tests
-  Routes/ Controllers/ Models/ services/ Middleware/ utils/ tests/
-client/            React app
-  src/features/safargram/   SafarGram (feed, explore, posts)
-  src/features/chat/        Chat
+Safarnama/
+├── Server/                      Express API + Socket.IO
+│   ├── Routes/ Controllers/     One pair per feature (auth, safargram, chat, forum, events, ...)
+│   ├── Models/                  Mongoose schemas
+│   ├── Middleware/               Auth, uploads, rate limits, error handling
+│   ├── services/                 Cloudinary, chat/notification logic, the itinerary generator
+│   ├── utils/                    Input validation, security helpers, env checks
+│   └── tests/                    node:test + Supertest, one file per feature
+│
+└── client/                      React app (Vite)
+    └── src/
+        ├── Pages/ Components/    Older, page-routed areas (destinations, blogs, booking, auth)
+        ├── features/             Newer, self-contained feature folders, each with its own
+        │   │                     api.js, components, pages, utils (+ tests) and styles:
+        │   ├── safargram/  chat/  stories/  notifications/
+        │   ├── events/  ecoguides/  itinerary/  gallery/  forum/
+        │   ├── settings/  admin/  reports/  profile/
+        ├── store/                Redux slices
+        └── config/               Feature flags, the shared axios client, session handling
 ```
 
-## Run it locally
+## Running it locally
 
-Requirements: Node.js 20+, a MongoDB database (Atlas free tier is fine) and a Cloudinary account.
+**Requirements:** Node.js 20+, a MongoDB database (Atlas's free tier is fine), and a free
+[Cloudinary](https://cloudinary.com) account (for photo/video uploads).
 
 ```bash
-# 1. install everything
+# 1. install the root, Server and client dependencies
 npm run install-all
 
-# 2. configure (copy the examples and fill them in — never commit the real .env files)
+# 2. configure both apps (copy the examples and fill in your own values —
+#    never commit the real .env files)
 cp Server/.env.example Server/.env
 cp client/.env.example client/.env
 
-# 3. start API (port 5000) and website (port 5173) together
+# 3. start the API (port 5000) and the website (port 5173) together
 npm run dev
 ```
 
-Create an admin account (optional):
+Create an admin account (needed for the `/admin` area and for publishing events/eco-guides):
 
 ```bash
 cd Server
 ADMIN_PASSWORD='<a strong password>' npm run create-admin
 ```
 
+### Environment variables
+
+Both `Server/.env.example` and `client/.env.example` are fully commented — copy them rather than
+retyping. The ones worth knowing about up front:
+
+- `Server/.env`: `MONGO_DB`, `JWT_SECRET_KEY` and `CLOUDINARY_*` are required; the server refuses
+  to start and explains why if they're missing. `EMAIL_USERNAME`/`EMAIL_PASSWORD` are a Gmail
+  address and an **app password** (not your login password), used for password-reset emails.
+- `client/.env`: `VITE_API_URL` points at the server. The `VITE_ENABLE_*` flags turn whole sections
+  of the UI on or off (booking/payment, social login) without a code change.
+
 ## Tests and checks
 
 ```bash
-cd Server && npm test        # server tests (in-memory database)
-cd client && npm test        # client helper tests
-cd client && npm run lint    # lint
-cd client && npm run build   # production build
+cd Server && npm test        # server tests (in-memory MongoDB, nothing real is touched)
+cd client  && npm test        # client logic tests (node:test, no browser needed)
+cd client  && npm run lint    # ESLint
+cd client  && npm run build   # production build (catches anything tests/lint miss)
 ```
 
 ## Deploying
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) (Render + Vercel + Atlas + Cloudinary).
+See [DEPLOYMENT.md](DEPLOYMENT.md) for a free-tier walkthrough (Render for the API, Vercel for the
+client, Atlas + Cloudinary for storage) — including why the API needs a long-running host (it
+holds WebSocket connections) rather than a serverless one.
 
-## Status
+## Known limitations
 
-Actively developed. Planned next: notifications and stories.
+- Booking/payment and social login are built but switched off by default (see above) — turning
+  them on needs a real payment gateway and your own OAuth credentials respectively.
+- Chat/presence state lives in the server's memory, so run a single server instance (see
+  `DEPLOYMENT.md` if you need to scale that out).
+- The itinerary planner is only as good as the destination data behind it — thin or missing
+  activity/season data on a destination means a thinner suggestion for it.
