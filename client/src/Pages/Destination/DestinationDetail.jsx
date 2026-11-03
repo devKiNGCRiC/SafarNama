@@ -135,11 +135,11 @@ const HeroSection = ({ destination }) => {
             {destination.rating && (
               <div className="rating-display">
                 {[...Array(5)].map((_, i) => (
-                  i < Math.floor(destination.rating) ? 
-                    <FiStar key={i} className="star filled" /> : 
+                  i < Math.floor(Number(destination.rating)) ?
+                    <FiStar key={i} className="star filled" /> :
                     <FiStar key={i} className="star empty" />
                 ))}
-                <span className="rating-text">{destination.rating.toFixed(1)}</span>
+                <span className="rating-text">{Number(destination.rating).toFixed(1)}</span>
                 {destination.reviews && destination.reviews.length > 0 && (
                   <span className="review-count">({destination.reviews.length} reviews)</span>
                 )}

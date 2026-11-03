@@ -7,6 +7,13 @@ India — browse destinations, plan a trip, and share it with a built-in travel 
 It's a MERN app (MongoDB, Express, React, Node) with a real-time layer on top (Socket.IO) for chat,
 notifications and presence.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Homepage](docs/screenshots/home.jpg)<br>Homepage | ![Destinations](docs/screenshots/destinations.jpg)<br>Destinations |
+| ![Destination detail](docs/screenshots/destination-detail.jpg)<br>Destination detail | ![Itinerary planner](docs/screenshots/itinerary.jpg)<br>Itinerary planner |
+
 ## What's in it
 
 ### Plan a trip

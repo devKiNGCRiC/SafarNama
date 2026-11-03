@@ -526,7 +526,7 @@ const AllDestinations = () => {
                         <FiStar
                           style={{ display: "inline", marginRight: "4px" }}
                         />
-                        {dest.rating?.toFixed(1) || "4.5"}
+                        {dest.rating ? Number(dest.rating).toFixed(1) : "4.5"}
                       </div>
                     </div>
                   </div>
