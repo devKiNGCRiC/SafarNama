@@ -1,5 +1,6 @@
 // Controllers/destinationController.js
 import Destination from '../Models/destinationModel.js';
+import Review from '../Models/ReviewModel.js';
 
 // Create new destination
 export const createDestination = async (req, res) => {
@@ -44,6 +45,7 @@ export const updateDestination = async (req, res) => {
 export const deleteDestination = async (req, res) => {
   try {
     await Destination.findByIdAndDelete(req.params.id);
+    await Review.deleteMany({ productId: req.params.id });
     res.status(200).json({
       success: true,
       message: "Successfully deleted destination"

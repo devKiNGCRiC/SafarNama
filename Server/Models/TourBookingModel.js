@@ -26,6 +26,8 @@ const bookingSchema = new mongoose.Schema(
     guestSize: {
       type: Number,
       required: true,
+      min: [1, "At least one guest is required"],
+      validate: { validator: Number.isInteger, message: "Guests must be a whole number" },
     },
     phone: {
       type: Number,

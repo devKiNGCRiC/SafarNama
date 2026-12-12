@@ -1,13 +1,18 @@
 import UserModel from "../Models/userModel.js";
-import { validatePasswordStrength } from "../utils/security.js";
+import { normalizeWebUrl } from "../utils/safeUrl.js";
 
 // Fields that must never be sent to a client
 const SENSITIVE_FIELDS =
   "-password -passwordResetToken -passwordResetExpires -emailVerificationToken -emailVerificationExpires -loginAttempts -lockUntil -passwordChangedAt";
 
-// Fields a user may change on their own account. Anything else in the request
-// body (role, active, accountStatus, ...) is ignored.
-const UPDATABLE_FIELDS = ["firstName", "lastName", "username", "avatar"];
+// Fields a user may change on their own account, each with the same rule signup uses.
+// Anything else in the request body (role, active, accountStatus, password, ...) is ignored.
+const UPDATABLE_FIELDS = {
+  firstName: (v) => v.trim().length >= 2 && v.trim().length <= 50,
+  lastName: (v) => v.trim().length >= 2 && v.trim().length <= 50,
+  username: (v) => /^[a-zA-Z0-9_]{3,20}$/.test(v),
+  avatar: (v) => v === "" || normalizeWebUrl(v, { maxLength: 500 }) !== null,
+};
 
 //get a User
 export const getUser = async (req, res) => {
@@ -37,26 +42,24 @@ export const updateUser = async (req, res) => {
         .json({ success: false, message: "User not found" });
     }
 
-    for (const field of UPDATABLE_FIELDS) {
-      if (typeof req.body[field] === "string") {
-        user[field] = req.body[field];
-      }
+    // A password change needs the current password, so it only happens through
+    // PUT /api/v1/settings/password. Here it would let a stolen token take the account over.
+    if (req.body.password !== undefined) {
+      return res.status(400).json({
+        success: false,
+        message: "Change your password from Settings, where your current password is asked for",
+      });
     }
 
-    if (req.body.password !== undefined) {
-      if (typeof req.body.password !== "string") {
+    for (const [field, isValid] of Object.entries(UPDATABLE_FIELDS)) {
+      const value = req.body[field];
+      if (value === undefined) continue;
+      if (typeof value !== "string" || !isValid(value)) {
         return res
           .status(400)
-          .json({ success: false, message: "Invalid password" });
+          .json({ success: false, message: `Invalid ${field}` });
       }
-      const check = validatePasswordStrength(req.body.password);
-      if (!check.isValid) {
-        return res
-          .status(400)
-          .json({ success: false, message: check.errors[0] });
-      }
-      // Hashed by the pre-save hook in userModel.js
-      user.password = req.body.password;
+      user[field] = field === "avatar" && value ? normalizeWebUrl(value, { maxLength: 500 }) : value.trim();
     }
 
     await user.save();

@@ -2,6 +2,9 @@ import Mongoose from "mongoose";
 import blogModel from "../Models/blogModel.js";
 import UserModel from "../Models/userModel.js";
 import cloudinary from "../utils/Cloudinary.js";
+import catchAsync from "../utils/catchAsync.js";
+import AppError from "../utils/AppError.js";
+import { assertObjectId } from "../utils/cursor.js";
 import fs from "fs";
 
 //Get All Blogs
@@ -192,17 +195,24 @@ export const updateBlogController = async (req, res) => {
 export const getBlogByIdController = async (req, res) => {
   try {
     const { id } = req.params;
-    const blog = await blogModel.findById(id).populate("user", "username");
+    const blog = await blogModel
+      .findById(id)
+      .select("+likes")
+      .populate("user", "username")
+      .lean();
     if (!blog) {
       return res.status(404).send({
         success: false,
         message: "Blog not found",
       });
     }
+    // Send the number of likes, never the list of people behind it
+    const { likes = [], ...rest } = blog;
+    const likedByMe = Boolean(req.user) && likes.some((u) => u.equals(req.user._id));
     return res.status(200).send({
       success: true,
       message: "Blog found",
-      blog,
+      blog: { ...rest, likeCount: likes.length, likedByMe },
     });
   } catch (error) {
     console.error("getBlogById error:", error);
@@ -212,6 +222,23 @@ export const getBlogByIdController = async (req, res) => {
     });
   }
 };
+
+//Like / unlike a Blog. $addToSet and $pull keep it at one like per person.
+const setLike = (liking) =>
+  catchAsync(async (req, res) => {
+    const blog = await blogModel.findByIdAndUpdate(
+      assertObjectId(req.params.id, "blog id"),
+      { [liking ? "$addToSet" : "$pull"]: { likes: req.user._id } },
+      { new: true, projection: { likes: 1 }, timestamps: false },
+    );
+    if (!blog) throw new AppError("Blog not found", 404);
+    res.status(200).json({
+      success: true,
+      data: { likeCount: blog.likes.length, likedByMe: liking },
+    });
+  });
+export const likeBlogController = setLike(true);
+export const unlikeBlogController = setLike(false);
 
 //Delete a Blog (owner or admin)
 export const deleteBlogController = async (req, res) => {

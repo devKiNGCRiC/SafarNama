@@ -9,6 +9,7 @@ import {AlertCircle} from 'lucide-react';
 import Sidebar from '../../../Components/Sidebar/Sidebar';
 import { API_URL } from '../../../config/api';
 import { BOOKING_ENABLED } from '../../../config/features';
+import ReviewsSection from '../../../features/reviews/components/ReviewsSection';
 const TourDetail = () => {
   const [tour, setTour] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -221,6 +222,7 @@ const TourDetail = () => {
             </div>
           </div>
         </div>
+        <ReviewsSection kind="tour" targetId={id} />
       </div>
       <Footer />
     </>

@@ -1,6 +1,7 @@
 // Controllers/tourController.js
 import Tour from '../Models/TourModel.js';
 import Booking from '../Models/TourBookingModel.js';
+import Review from '../Models/ReviewModel.js';
 import Destination from '../Models/destinationModel.js';
 import AppError from '../utils/AppError.js';
 
@@ -210,6 +211,7 @@ export const deleteTour = async (req, res) => {
     }
 
     await tour.deleteOne();
+    await Review.deleteMany({ productId: tour._id });
 
     res.status(200).json({
       success: true,

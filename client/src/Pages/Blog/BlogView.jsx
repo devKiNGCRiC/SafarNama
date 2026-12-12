@@ -24,7 +24,7 @@ const BlogView = () => {
   const auth = useSelector((state) => state.auth);
   const [blog, setBlog] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [isLiked, setIsLiked] = useState(false);
+  const [liking, setLiking] = useState(false);
 
   // Get userId from multiple possible sources
   const getUserId = () => {
@@ -89,9 +89,18 @@ const BlogView = () => {
     navigate(`/blog-details/${id}`);
   };
 
-  const handleLike = () => {
-    setIsLiked(!isLiked);
-    toast.success(isLiked ? "Removed from favorites" : "Added to favorites!");
+  const handleLike = async () => {
+    if (liking) return;
+    setLiking(true);
+    try {
+      const url = `${API_URL}/api/v1/blog/${id}/like`;
+      const { data } = blog.likedByMe ? await axios.delete(url) : await axios.post(url);
+      setBlog((b) => ({ ...b, ...data.data }));
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not update your like");
+    } finally {
+      setLiking(false);
+    }
   };
 
   const handleShare = () => {
@@ -212,12 +221,14 @@ const BlogView = () => {
             {/* Action Buttons */}
             <div className="blog-actions">
               <button
-                className={`action-btn ${isLiked ? "liked" : ""}`}
+                className={`action-btn ${blog.likedByMe ? "liked" : ""}`}
                 onClick={handleLike}
-                title="Like this story"
+                disabled={liking}
+                aria-pressed={Boolean(blog.likedByMe)}
+                title={blog.likedByMe ? "Unlike this story" : "Like this story"}
               >
                 <FiHeart />
-                <span>Like</span>
+                <span>{blog.likedByMe ? "Liked" : "Like"} ({blog.likeCount ?? 0})</span>
               </button>
               <button
                 className="action-btn"

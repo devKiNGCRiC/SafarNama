@@ -6,6 +6,16 @@ import Booking from '../Models/TourBookingModel.js';
 // Before going live, integrate Razorpay (already a dependency) and confirm the
 // booking only after the gateway signature has been verified.
 export const processPayment = async (req, res) => {
+  // A simulated payment marks a booking paid without any money moving. That must never be
+  // reachable on the live site, even if ENABLE_BOOKING is switched on by mistake.
+  const production = process.env.NODE_ENV === 'production' || process.env.DEV_MODE === 'production';
+  if (production) {
+    return res.status(503).json({
+      success: false,
+      message: 'Online payment is not available yet'
+    });
+  }
+
   try {
     const { bookingId, paymentMethod, name, cardNumber, expiryDate, upiId } = req.body;
 

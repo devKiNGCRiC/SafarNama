@@ -41,8 +41,15 @@ export function validateEnv(env = process.env) {
     errors.push("CLIENT_URL must be set in production (used for CORS and links in emails).");
   }
 
-  if (!cloudinaryConfigured(env)) {
-    warnings.push("Cloudinary is not configured: photo and video uploads will fail.");
+  if (!shouldUseCloudinary(env)) {
+    // Without Cloudinary, uploads are served straight from the server's own disk. That is
+    // fine on a laptop, but in production Cloudinary re-checks every file is a real image.
+    const message = cloudinaryConfigured(env)
+      ? "USE_CLOUDINARY=false: uploads are stored on this server's disk."
+      : "Cloudinary is not configured: photo and video uploads will fail.";
+    (production ? errors : warnings).push(
+      production ? `${message} Cloudinary is required in production.` : message,
+    );
   }
   if (!env.EMAIL_USERNAME || !env.EMAIL_PASSWORD) {
     warnings.push("Email is not configured: password-reset emails will not be sent.");

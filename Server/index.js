@@ -76,9 +76,19 @@ app.set("trust proxy", trustProxySetting());
 app.use("/health", createHealthRouter({ isDbReady: () => mongoose.connection.readyState === 1 }));
 
 //to serve images for public
-app.use(Express.static("public"));
-app.use("/images", Express.static("images"));
-app.use("/uploads", Express.static("uploads"));
+// These run before helmet (its default cross-origin policy would stop the website, on another
+// domain, from showing the images), so they get their own safety headers: the browser must
+// trust the file type we send, and nothing served here may ever run a script.
+const staticOptions = {
+  setHeaders: (res) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Security-Policy", "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox");
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  },
+};
+app.use(Express.static("public", staticOptions));
+app.use("/images", Express.static("images", staticOptions));
+app.use("/uploads", Express.static("uploads", staticOptions));
 
 // =============================================================================
 // SECURITY MIDDLEWARE (ADDED FOR PRODUCTION READINESS)

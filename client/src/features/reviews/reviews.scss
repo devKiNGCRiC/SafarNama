@@ -1,0 +1,168 @@
+// Reviews on tour and destination pages.
+$saffron: var(--saffron-primary, #ff9933);
+$ink: var(--charcoal, #36454f);
+$muted: #6b6b6b;
+$link: #a84e00; // dark saffron: readable on white
+
+.rv-section {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  color: $ink;
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 1.6rem;
+  }
+}
+.rv-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  color: $muted;
+  strong {
+    font-size: 1.5rem;
+    color: $ink;
+  }
+}
+.rv-stars {
+  display: inline-flex;
+  gap: 2px;
+  color: $saffron;
+}
+.rv-empty {
+  color: $muted;
+  margin: 0 0 20px;
+}
+
+.rv-form {
+  background: #fff8f0;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 20px;
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+  }
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background: #fff;
+    color: $ink;
+    font: inherit;
+    font-size: 16px; // anything smaller makes iPhones zoom in
+    resize: vertical;
+  }
+}
+.rv-pick {
+  display: flex;
+  margin-bottom: 8px;
+  label {
+    position: relative;
+    display: inline-flex;
+    padding: 8px;
+    color: #b5b5b5;
+    cursor: pointer;
+    border-radius: 8px;
+    &.on {
+      color: $saffron;
+    }
+    &:focus-within {
+      outline: 2px solid $link;
+    }
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+.rv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.rv-form-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+  small {
+    color: $muted;
+  }
+}
+.rv-btn {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: $saffron;
+  color: #1a1a1a;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+.rv-link {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: $link;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.rv-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rv-card {
+  padding: 18px 0;
+  border-top: 1px solid #ececec;
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  small {
+    margin-left: 10px;
+    color: $muted;
+  }
+  em {
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #fff0df;
+    font-size: 0.75rem;
+    font-style: normal;
+  }
+  p {
+    margin: 8px 0 0;
+    line-height: 1.6;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  footer {
+    display: flex;
+    gap: 16px;
+  }
+}

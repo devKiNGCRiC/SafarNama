@@ -35,6 +35,7 @@ import { BiRupee } from 'react-icons/bi';
 import { AiOutlineSwapRight } from 'react-icons/ai';
 import { API_URL } from '../../config/api';
 import { BOOKING_ENABLED } from '../../config/features';
+import ReviewsSection from '../../features/reviews/components/ReviewsSection';
 
 // Configure Leaflet icons
 delete L.Icon.Default.prototype._getIconUrl;
@@ -1210,6 +1211,7 @@ const DestinationDetail = () => {
         <TipsRecommendationsSection destination={destination} />
         <EducationalSection destination={destination} />
         <MapSection destination={destination} />
+        <ReviewsSection kind="destination" targetId={destination._id} />
         <BookingCTASection destination={destination} />
       </div>
       <Footer />

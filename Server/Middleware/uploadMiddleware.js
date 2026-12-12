@@ -1,6 +1,7 @@
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import AppError from '../utils/AppError.js';
 
 
@@ -9,23 +10,33 @@ if (!fs.existsSync(uploadDir)){
     fs.mkdirSync(uploadDir, { recursive: true });
 }
 
+// Allowed image types, each with the file extensions that may carry it. The saved file gets
+// the extension that matches its type, never the one in the uploaded name, so a file called
+// "evil.html" can never land in /uploads as HTML.
+const IMAGE_TYPES = {
+    'image/jpeg': ['.jpg', '.jpeg'],
+    'image/jpg': ['.jpg', '.jpeg'],
+    'image/png': ['.png'],
+    'image/webp': ['.webp'],
+    'image/gif': ['.gif'],
+};
+
 // Configure storage
 const storage = multer.diskStorage({
     destination: function(req, file, cb) {
         cb(null, 'uploads/');
     },
     filename: function(req, file, cb) {
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
+        const uniqueSuffix = Date.now() + '-' + crypto.randomBytes(8).toString('hex');
+        cb(null, file.fieldname + '-' + uniqueSuffix + IMAGE_TYPES[file.mimetype][0]);
     }
 });
 
 
-// File filter
+// File filter: both the declared type and the file name's extension must be an allowed image
 const fileFilter = (req, file, cb) => {
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp', 'image/gif'];
-    
-    if (allowedTypes.includes(file.mimetype)) {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    if (IMAGE_TYPES[file.mimetype]?.includes(ext)) {
         cb(null, true);
     } else {
         cb(new AppError('Invalid file type. Only JPG, PNG, WEBP and GIF images are allowed.', 400), false);

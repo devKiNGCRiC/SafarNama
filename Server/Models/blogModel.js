@@ -39,10 +39,11 @@ const blogSchema = new Mongoose.Schema(
     //     type:Mongoose.Schema.Types.ObjectId,
     //     ref:"Comment"
     // }],
-    // likes:[{
-    //     type:Mongoose.Schema.Types.ObjectId,
-    //     ref:"User"
-    // }],
+    // Who liked it. Left out of every query unless asked for, so it never reaches a client.
+    likes: {
+      type: [{ type: Mongoose.Schema.Types.ObjectId, ref: "User" }],
+      select: false,
+    },
   },
   { timestamps: true },
 );
