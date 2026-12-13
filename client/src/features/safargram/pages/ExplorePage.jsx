@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Hash, MapPin, Search } from "lucide-react";
+import { Hash, MapPin, Search } from "lucide-react";
+import Scene from "../../../Components/Scene/Scene";
 import { getExplore, searchSafargram } from "../api";
 import PagedPostGrid from "../components/PagedPostGrid";
+import Back from "../components/Back";
 import PersonRow from "../components/PersonRow";
 import SafarLayout from "../components/SafarLayout";
 import "../safargram.scss";
@@ -92,23 +94,23 @@ const ExplorePage = () => {
   };
 
   return (
-    <SafarLayout grid>
-      <div className="sg-title">
-        <Link to="/safargram" className="sn-iconbtn" aria-label="Back to the feed">
-          <ArrowLeft size={22} />
-        </Link>
-        <h1>Explore</h1>
-      </div>
-
-      <div className="sg-searchbox">
-        <Search size={18} />
-        <input
-          type="search"
-          placeholder="Search people, #hashtags, places or posts…"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-        />
-      </div>
+    <SafarLayout
+      grid
+      scene={
+        <Scene photo="flowers" size="low" title="Explore" crumbs={<Back />}>
+          <div className="sg-searchbox">
+            <Search size={20} aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Search SafarGram"
+              placeholder="People, #hashtags, places or posts"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+            />
+          </div>
+        </Scene>
+      }
+    >
 
       {searching ? (
         <>

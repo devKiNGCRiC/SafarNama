@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { useSelector } from "react-redux";
 import { Plus } from "lucide-react";
 import { useStories } from "../StoriesProvider";
@@ -7,7 +8,7 @@ import StoryViewer from "./StoryViewer";
 import { openAt } from "../utils/storyFormat";
 import "../stories.scss";
 
-// The row of circles at the top of SafarGram: "Your story" (with an add button) plus everyone
+// The row of palace windows at the top of SafarGram: "Your story" (with an add button) plus everyone
 // you follow who has posted one in the last 24 hours, unseen people first.
 const StoryRing = () => {
   const me = useSelector((state) => state.auth.user);
@@ -34,8 +35,10 @@ const StoryRing = () => {
   return (
     <div className="st-ring">
       <button type="button" className="st-ring-item you" onClick={() => (mine ? open(myId) : setCreating(true))}>
-        <span className={`st-ring-avatar ${mine ? (mine.hasUnseen ? "unseen" : "seen") : "empty"}`}>
-          {me?.avatar ? <img src={me.avatar} alt="" /> : <b>{(me?.username || "?")[0]?.toUpperCase()}</b>}
+        <span className="st-window">
+          <span className={`arch ${mine?.hasUnseen ? "unseen" : ""}`}>
+            {me?.avatar ? <img src={me.avatar} alt="" /> : <b>{(me?.username || "?")[0]?.toUpperCase()}</b>}
+          </span>
           {!mine && <i className="st-ring-add" aria-hidden="true"><Plus size={13} /></i>}
         </span>
         <small>Your story</small>
@@ -48,23 +51,31 @@ const StoryRing = () => {
 
       {others.map((g) => (
         <button key={g.author._id} type="button" className="st-ring-item" onClick={() => open(g.author._id)}>
-          <span className={`st-ring-avatar ${g.hasUnseen ? "unseen" : "seen"}`}>
-            {g.author.avatar ? <img src={g.author.avatar} alt="" /> : <b>{g.author.username[0]?.toUpperCase()}</b>}
+          <span className="st-window">
+            <span className={`arch ${g.hasUnseen ? "unseen" : ""}`}>
+              {g.author.avatar ? <img src={g.author.avatar} alt="" /> : <b>{g.author.username[0]?.toUpperCase()}</b>}
+            </span>
           </span>
           <small>{g.author.username}</small>
         </button>
       ))}
 
-      {creating && <CreateStoryModal onClose={() => setCreating(false)} onCreated={onCreated} />}
-      {position && (
-        <StoryViewer
-          groups={groups}
-          position={position}
-          onMove={setPosition}
-          onClose={() => setPosition(null)}
-          onViewed={markViewed}
-          onDeleted={onDeleted}
-        />
+      {/* outside the page opening, which would keep them behind the rest of the page */}
+      {createPortal(
+        <>
+          {creating && <CreateStoryModal onClose={() => setCreating(false)} onCreated={onCreated} />}
+          {position && (
+            <StoryViewer
+              groups={groups}
+              position={position}
+              onMove={setPosition}
+              onClose={() => setPosition(null)}
+              onViewed={markViewed}
+              onDeleted={onDeleted}
+            />
+          )}
+        </>,
+        document.body,
       )}
     </div>
   );

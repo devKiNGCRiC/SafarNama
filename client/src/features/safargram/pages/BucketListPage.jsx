@@ -1,19 +1,20 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft, Bookmark } from "lucide-react";
+import Scene from "../../../Components/Scene/Scene";
 import { getSaved } from "../api";
+import Back from "../components/Back";
 import PagedPostGrid from "../components/PagedPostGrid";
 import SafarLayout from "../components/SafarLayout";
 import "../safargram.scss";
 
 const BucketListPage = () => (
-  <SafarLayout grid>
-    <div className="sg-title">
-      <Link to="/safargram" className="sn-iconbtn" aria-label="Back to the feed">
-          <ArrowLeft size={22} />
-        </Link>
-      <h1><Bookmark size={24} aria-hidden="true" /> My bucket list</h1>
-    </div>
+  <SafarLayout
+    grid
+    scene={
+      <Scene photo="paragliding" size="low" title="My bucket list" crumbs={<Back />}>
+        <p>Places you saved to see with your own eyes.</p>
+      </Scene>
+    }
+  >
     <PagedPostGrid
       fetchPage={(cursor) => getSaved(cursor)}
       deps={[]}

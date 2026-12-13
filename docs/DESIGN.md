@@ -8,8 +8,9 @@ A travel film set in a palace. Real photos and film of India fill the screen, fr
 ivory, with arches, painted doors and fort walls. The saffron sections, the big title and the glass cards
 come from the first SafarNama.
 
-The yellow-capped kilometre stone always carries a real number (the distance from the visitor's chosen
-city), so it is never just decoration.
+The yellow-capped kilometre stone always carries a real number (the distance by road from the visitor's
+chosen city), so it is never just decoration. Road data comes from OpenStreetMap: wherever it is shown, keep
+the "© OpenStreetMap contributors" credit on the page.
 
 ## Logo
 
@@ -121,6 +122,7 @@ Reuse these before writing new styles:
 - `client/src/styles/ui.scss`: buttons, fields, pills, panels, dialogs, empty and error messages (`sn-*` classes)
 - `client/src/Components/common/`: `Wordmark`, `Photo` (with a fallback when an image is missing), `TextField`
 - `client/src/Components/Place/`: the place card and kilometre stone
+- `client/src/Components/Scene/`: the photo that opens a page, with the title on it. SafarGram's stories stand on it as palace windows (`.arch`)
 - `client/src/Components/Map/IndiaMap.jsx`: the map of India
 
 ## Map of India

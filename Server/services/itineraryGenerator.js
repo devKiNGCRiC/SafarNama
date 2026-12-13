@@ -151,7 +151,7 @@ export function generateItinerary(destinations, options) {
     const legKm = index === 0 ? 0 : distanceKm(pointOf(route[index - 1].destination), pointOf(destination));
     if (legKm) totalKm += legKm;
     if (legKm && legKm > LONG_TRANSFER_KM) {
-      warnings.push(`The trip from ${route[index - 1].destination.name} to ${destination.name} is about ${legKm} km. Plan for a full travel day.`);
+      warnings.push(`The trip from ${route[index - 1].destination.name} to ${destination.name} is about ${legKm} km in a straight line, and more by road. Plan for a full travel day.`);
     }
     let note = "";
     if (month && entry.season === "good") note = `${monthName(month)} is a great time to visit.`;

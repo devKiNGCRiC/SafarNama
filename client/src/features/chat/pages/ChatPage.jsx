@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { MessageCircle, Users } from "lucide-react";
+import { PenSquare, Users } from "lucide-react";
+import majuli from "../../../Assets/india/majuli-900.webp";
 import { searchUsers, startDirect } from "../api";
 import ConversationList from "../components/ConversationList";
 import NewChatModal from "../components/NewChatModal";
@@ -62,11 +63,15 @@ const ChatPage = () => {
             <ThreadView key={conversationId} conversationId={conversationId} onBack={backToList} />
           ) : (
             <div className="chat-placeholder">
-              <MessageCircle size={56} />
-              <h3>Your messages</h3>
-              <p>{username ? "Opening your conversation…" : "Pick a conversation, or start a new one."}</p>
+              <span className="arch">
+                <img src={majuli} alt="" />
+              </span>
+              <h2>Find company for the road</h2>
+              <p>{username ? "Opening your conversation…" : "Open a conversation, or write to a traveller you met on SafarGram."}</p>
               {!username && (
-                <button className="chat-btn" onClick={() => setShowNew(true)}>New message</button>
+                <button type="button" className="sn-btn" onClick={() => setShowNew(true)}>
+                  <PenSquare size={20} aria-hidden="true" /> New message
+                </button>
               )}
             </div>
           )}

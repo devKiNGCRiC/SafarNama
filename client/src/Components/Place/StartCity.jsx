@@ -6,7 +6,7 @@ const StartCity = ({ city, onChange }) => {
   const id = useId();
   return (
     <div className="start-city">
-      <label htmlFor={id}>Air distance from</label>
+      <label htmlFor={id}>Distance from</label>
       <select id={id} className="sn-input" value={city} onChange={(e) => onChange(e.target.value)}>
         {Object.keys(START_CITIES).map((name) => (
           <option key={name}>{name}</option>

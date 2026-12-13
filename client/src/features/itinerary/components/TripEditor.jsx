@@ -31,7 +31,7 @@ const TripEditor = ({ title, setTitle, stops, setStops, plan, editing, saving, o
       <div className="it-summary" aria-live="polite">
         <span><b>{totalDays(stops)}</b> {totalDays(stops) === 1 ? "day" : "days"}</span>
         <span><b>{stops.length}</b> {stops.length === 1 ? "stop" : "stops"}</span>
-        {summary?.totalKm > 0 && <span>about <b>{summary.totalKm}</b> km between stops</span>}
+        {summary?.totalKm > 0 && <span>about <b>{summary.totalKm}</b> km between stops in a straight line</span>}
       </div>
 
       <div className="it-field">

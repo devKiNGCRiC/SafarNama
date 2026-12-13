@@ -2,9 +2,13 @@
 import Destination from '../Models/destinationModel.js';
 import Review from '../Models/ReviewModel.js';
 import { locationProblem } from '../utils/indiaCoordinates.js';
+import { roads } from '../services/roadDistance.js';
 
-// Review figures come from real reviews, so whatever an admin form sends for them is ignored.
-const withoutReviewStats = ({ reviewAverage, reviewCount, ...fields } = {}) => fields;
+// Review figures come from real reviews and distances from the routing server, so whatever an admin form sends for them is ignored.
+const withoutReviewStats = ({ reviewAverage, reviewCount, road, ...fields } = {}) => fields;
+
+// Takes about half a minute, so nobody waits for it. Until it is done the app shows the air distance.
+const findRoads = (id) => roads.refresh(id).catch((err) => console.error('Road distances not updated:', err.message));
 
 // Create new destination
 export const createDestination = async (req, res) => {
@@ -13,6 +17,7 @@ export const createDestination = async (req, res) => {
     if (problem) return res.status(400).json({ success: false, message: problem });
     const newDestination = new Destination(withoutReviewStats(req.body));
     const savedDestination = await newDestination.save();
+    findRoads(savedDestination._id);
     res.status(201).json({
       success: true,
       message: "Successfully created destination",
@@ -31,11 +36,15 @@ export const updateDestination = async (req, res) => {
   try {
     const problem = locationProblem(req.body?.location ?? (req.body?.['location.coordinates'] && { coordinates: req.body['location.coordinates'] }));
     if (problem) return res.status(400).json({ success: false, message: problem });
+    const point = req.body?.location?.coordinates ?? req.body?.['location.coordinates'];
+    const before = point && await Destination.findById(req.params.id).select('location').lean();
+    const moved = Boolean(before) && String(before.location?.coordinates) !== String(point);
     const updatedDestination = await Destination.findByIdAndUpdate(
       req.params.id,
-      { $set: withoutReviewStats(req.body) },
+      { $set: withoutReviewStats(req.body), ...(moved && { $unset: { road: 1 } }) },
       { new: true }
     );
+    if (moved) findRoads(req.params.id);
     res.status(200).json({
       success: true,
       message: "Successfully updated destination",

@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const MediaCarousel = ({ media = [] }) => {
+const MediaCarousel = ({ media = [], children }) => {
   const track = useRef(null);
   const [index, setIndex] = useState(0);
 
@@ -29,6 +29,7 @@ const MediaCarousel = ({ media = [] }) => {
           </div>
         ))}
       </div>
+      {children}
       {media.length > 1 && (
         <>
           {index > 0 && (

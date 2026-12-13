@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Copy, Heart, MessageCircle, Play } from "lucide-react";
+import { Copy, Heart, MapPin, MessageCircle, Play } from "lucide-react";
 import "../safargram.scss";
 
 const thumbOf = (post) => {
@@ -20,6 +20,11 @@ const PostGrid = ({ posts, loading, emptyText = "No posts yet." }) => {
           <img src={thumbOf(post)} alt="" loading="lazy" />
           {post.media?.[0]?.type === "video" && <Play className="sg-thumb-icon" size={18} />}
           {post.media?.length > 1 && <Copy className="sg-thumb-icon" size={18} />}
+          {post.destination?.name && (
+            <span className="sg-thumb-place">
+              <MapPin size={16} aria-hidden="true" /> {post.destination.name}
+            </span>
+          )}
           <span className="sg-thumb-stats">
             <span><Heart size={16} /> {post.likesCount}</span>
             <span><MessageCircle size={16} /> {post.commentsCount}</span>

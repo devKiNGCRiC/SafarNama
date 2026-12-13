@@ -200,6 +200,32 @@
     font-weight: 600;
   }
 }
+.dd-trip {
+  display: grid;
+  gap: 4px;
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  b {
+    font-size: var(--t-lg);
+  }
+  svg {
+    flex: none;
+    color: var(--leaf);
+  }
+  small {
+    margin-top: 4px;
+    color: var(--ink-soft);
+    font-size: var(--t-xs);
+    line-height: 1.5;
+  }
+  a {
+    text-decoration: underline;
+  }
+}
 .dd-map {
   display: grid;
   gap: var(--s-3);

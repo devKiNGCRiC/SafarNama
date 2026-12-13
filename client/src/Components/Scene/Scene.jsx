@@ -25,8 +25,9 @@ const OwnPhoto = ({ src, onBroken }) => {
    photo   a name from scenes.js, for a section of the site
    photos  addresses of a place's own photos; more than one gives a window for each
    size    "tall" for a place, tour or story, "low" for forms and personal pages
+   below   a full-width row under the words, still on the photo
    With no photo at all it is a maroon palace wall. */
-const Scene = ({ photo, photos, size = "", crumbs, title, children, action, narrow = false }) => {
+const Scene = ({ photo, photos, size = "", crumbs, title, children, action, below, narrow = false }) => {
   const [chosen, setChosen] = useState(0);
   const [broken, setBroken] = useState([]);
   const scene = SCENES[photo];
@@ -68,6 +69,7 @@ const Scene = ({ photo, photos, size = "", crumbs, title, children, action, narr
             {action}
           </div>
         )}
+        {below && <div className="scene-below">{below}</div>}
       </div>
       {scene?.place && (
         <p className="scene-place">

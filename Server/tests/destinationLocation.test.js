@@ -5,6 +5,9 @@ import request from "supertest";
 import { connectTestDb, clearTestDb, disconnectTestDb } from "./helpers/db.js";
 import { createDestination, updateDestination } from "../Controllers/destinationController.js";
 import Destination from "../Models/destinationModel.js";
+import { roads } from "../services/roadDistance.js";
+
+roads.refresh = async () => null; // no calls to the routing server from tests
 
 const app = express().use(express.json());
 app.post("/", createDestination);

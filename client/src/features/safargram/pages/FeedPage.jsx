@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Camera, Search } from "lucide-react";
+import Scene from "../../../Components/Scene/Scene";
 import { getFeed } from "../api";
 import useCursorList from "../hooks/useCursorList";
 import Wordmark from "../components/Wordmark";
@@ -88,21 +89,27 @@ const FeedPage = () => {
   };
 
   return (
-    <SafarLayout>
-      <div className="sg-header">
-        <h1>
-          <Wordmark />
-        </h1>
-        <Link to="/safargram/explore" className="sg-iconlink" aria-label="Explore and search">
-          <Search size={22} />
-        </Link>
-        <button className="sg-btn sg-share-inline" onClick={() => setShowCreate(true)}>
-          <Camera size={18} aria-hidden="true" /> Post
-        </button>
-      </div>
-
-      <StoryRing />
-
+    <SafarLayout
+      scene={
+        <Scene
+          photo="caravan"
+          title={<Wordmark />}
+          action={
+            <div className="sg-open">
+              <button type="button" className="sn-btn yellow" onClick={() => setShowCreate(true)}>
+                <Camera size={20} aria-hidden="true" /> Share your journey
+              </button>
+              <Link to="/safargram/explore" className="sg-iconlink" aria-label="Explore and search">
+                <Search size={22} />
+              </Link>
+            </div>
+          }
+          below={<StoryRing />}
+        >
+          <p>What travellers are seeing across India right now.</p>
+        </Scene>
+      }
+    >
       <div className="sg-tabs">
         <button className={tab === "discover" ? "active" : ""} onClick={() => setTab("discover")}>
           Discover

@@ -33,6 +33,10 @@ body.menu-open {
   background: var(--page);
   min-height: calc(100vh - var(--nav-h));
 }
+/* A dialog opened inside the page covers the navbar and the phone tab bar too */
+#main:has(.sg-overlay, .chat-overlay, .rp-overlay, .ev-overlay, .fm-overlay, .gl-overlay, .modal-overlay) {
+  z-index: 1100;
+}
 /* Every page opens under a saffron glow with a palace lattice, fading into the ivory */
 #main::before {
   content: "";

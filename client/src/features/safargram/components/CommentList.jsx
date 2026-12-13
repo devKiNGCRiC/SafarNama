@@ -68,6 +68,11 @@ const CommentList = ({ postId, postAuthorId, onCountChange }) => {
 
       {items.map((c) => (
         <div className="sg-comment" key={c._id}>
+          {c.author?.avatar ? (
+            <img className="sg-avatar" src={c.author.avatar} alt="" />
+          ) : (
+            <span className="sg-avatar">{(c.author?.username || "?")[0].toUpperCase()}</span>
+          )}
           <div className="sg-comment-body">
             <strong>
               {c.author ? <Link to={`/profile/${c.author.username}`}>{c.author.username}</Link> : "deleted user"}

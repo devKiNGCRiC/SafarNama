@@ -91,6 +91,14 @@ const destinationSchema = new mongoose.Schema(
         default: 'Point'
       }
     },
+    // By road from each start city. Filled in by services/roadDistance.js, never by hand.
+    road: {
+      type: new mongoose.Schema({
+        gapKm: Number, // how far from the place the road ends
+        from: { type: Map, of: new mongoose.Schema({ km: Number, minutes: Number }, { _id: false }) }
+      }, { _id: false }),
+      default: undefined
+    },
     healthSafety: {
       guidelines: [String],
       medicalFacilities: [{

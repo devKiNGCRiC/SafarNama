@@ -6,7 +6,7 @@ import "../chat.scss";
 const UnreadBadge = () => {
   const { totalUnread } = useChat();
   if (!totalUnread) return null;
-  return <span className="chat-badge nav">{totalUnread > 99 ? "99+" : totalUnread}</span>;
+  return <span className="chat-badge">{totalUnread > 99 ? "99+" : totalUnread}</span>;
 };
 
 export default UnreadBadge;

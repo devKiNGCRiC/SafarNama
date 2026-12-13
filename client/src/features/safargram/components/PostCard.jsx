@@ -19,6 +19,8 @@ const PostCard = ({ post, onChange, onDeleted, detail = false }) => {
   const authorName = author?.username || "deleted user";
   const canDelete = !!myId && (String(author?._id) === String(myId) || me?.role === "admin");
 
+  const hasVideo = post.media?.some((m) => m.type === "video"); // the player has its controls at the foot
+
   const toggle = async (flag, countKey, on, off) => {
     if (busy.current) return;
     busy.current = true;
@@ -57,11 +59,7 @@ const PostCard = ({ post, onChange, onDeleted, detail = false }) => {
         )}
         <div className="sg-author">
           {author ? <Link to={`/profile/${author.username}`}>{author.username}</Link> : <strong>{authorName}</strong>}
-          {post.destination && (
-            <Link className="sg-place" to={`/safargram/destination/${post.destination._id}`}>
-              <MapPin size={12} /> {post.destination.name}
-            </Link>
-          )}
+          <small>{timeAgo(post.createdAt)}</small>
         </div>
         {author && String(author._id) !== String(myId) && (
           <ReportButton type="SAFARGRAM_POST" targetId={post._id} label="" />
@@ -73,19 +71,28 @@ const PostCard = ({ post, onChange, onDeleted, detail = false }) => {
         )}
       </div>
 
-      <MediaCarousel media={post.media} />
+      <MediaCarousel media={post.media}>
+        {post.destination && (
+          <Link
+            className={`sg-place ${hasVideo ? "top" : ""}`}
+            to={`/safargram/destination/${post.destination._id}`}
+          >
+            <MapPin size={20} aria-hidden="true" /> {post.destination.name}
+          </Link>
+        )}
+      </MediaCarousel>
 
       <div className="sg-actions">
         <button
           type="button"
           className={`sg-like ${post.likedByMe ? "on" : ""}`}
-          aria-label={post.likedByMe ? "Unlike" : "Like"}
+          aria-label={`${post.likedByMe ? "Unlike" : "Like"}, ${post.likesCount} ${post.likesCount === 1 ? "like" : "likes"}`}
           onClick={() => toggle("likedByMe", "likesCount", likePost, unlikePost)}
         >
-          <Heart size={24} />
+          <Heart size={26} /> {post.likesCount > 0 && post.likesCount}
         </button>
-        <Link to={`/safargram/post/${post._id}`} aria-label="Comments">
-          <MessageCircle size={24} />
+        <Link to={`/safargram/post/${post._id}`} aria-label={`Comments, ${post.commentsCount}`}>
+          <MessageCircle size={26} /> {post.commentsCount > 0 && post.commentsCount}
         </Link>
         <button
           type="button"
@@ -97,21 +104,15 @@ const PostCard = ({ post, onChange, onDeleted, detail = false }) => {
       </div>
 
       <div className="sg-body">
-        <div className="sg-likes">
-          {post.likesCount} {post.likesCount === 1 ? "like" : "likes"}
-        </div>
         {post.caption && (
           <div className="sg-caption">
             <strong>{authorName}</strong> <CaptionText text={post.caption} />
           </div>
         )}
-        <div className="sg-meta">
-          {post.category && post.category !== "Other" && <span className="sg-badge">{post.category}</span>}
-          <span>{timeAgo(post.createdAt)}</span>
-        </div>
+        {post.category && post.category !== "Other" && <span className="sg-badge">{post.category}</span>}
         {!detail && post.commentsCount > 0 && (
           <Link className="sg-viewall" to={`/safargram/post/${post._id}`}>
-            View all {post.commentsCount} comments
+            {post.commentsCount === 1 ? "View 1 comment" : `View all ${post.commentsCount} comments`}
           </Link>
         )}
       </div>

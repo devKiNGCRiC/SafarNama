@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
-import { Bookmark, Camera, ExternalLink, MapPin, Share2, Star } from "lucide-react";
+import { Bookmark, Camera, Car, ExternalLink, Footprints, MapPin, Share2, Star } from "lucide-react";
 import { http } from "../../config/api";
 import { getSavedDestinations, saveDestination, unsaveDestination } from "../../api/profileRequest";
 import ReviewsSection from "../../features/reviews/components/ReviewsSection";
@@ -10,7 +10,7 @@ import { reviewStats } from "../../features/reviews/utils/reviewStats";
 import IndiaMap from "../../Components/Map/IndiaMap";
 import Loader from "../../Components/Loader/Loader";
 import StartCity from "../../Components/Place/StartCity";
-import { kmFrom } from "../../utils/distance";
+import { driveDays, driveTime, tripFrom } from "../../utils/distance";
 import useStartCity from "../../hooks/useStartCity";
 import { buildSections, known, list } from "./sections";
 import Scene from "../../Components/Scene/Scene";
@@ -147,7 +147,8 @@ const Facts = ({ destination: d }) => {
 
 const Aside = ({ destination: d }) => {
   const [city, setCity] = useStartCity();
-  const km = kmFrom(city, d);
+  const trip = tripFrom(city, d);
+  const days = trip?.minutes ? driveDays(trip.minutes) : null;
   return (
     <aside className="dd-aside">
       <div className="sn-panel">
@@ -160,13 +161,40 @@ const Aside = ({ destination: d }) => {
           Plan a trip
         </Link>
       </div>
-      {km !== null && (
+      {trip && (
         <div className="sn-panel dd-map">
           <h2>Where it is</h2>
           <IndiaMap places={[d]} label={`Map of India showing ${d.name}`} />
-          <p>
-            <b>{km.toLocaleString("en-IN")} km</b> from {city} in a straight line
-          </p>
+          {trip.byRoad ? (
+            <div className="dd-trip">
+              <p>
+                <b>{trip.km.toLocaleString("en-IN")} km</b> by road from {city}
+              </p>
+              <p>
+                <Car size={18} aria-hidden="true" /> About {driveTime(trip.minutes)} of driving{days && `, so plan ${days} days`}
+              </p>
+              {trip.gapKm >= 5 && (
+                <p>
+                  <Footprints size={18} aria-hidden="true" /> The road ends about {trip.gapKm} km away
+                </p>
+              )}
+              <small>
+                An estimate without stops; snow, rain and traffic add to it. Road data ©{" "}
+                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+                  OpenStreetMap
+                </a>{" "}
+                contributors (
+                <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">
+                  report a mistake
+                </a>
+                )
+              </small>
+            </div>
+          ) : (
+            <p>
+              <b>{trip.km.toLocaleString("en-IN")} km</b> from {city} in a straight line
+            </p>
+          )}
           <StartCity city={city} onChange={setCity} />
           <a
             className="sn-link"

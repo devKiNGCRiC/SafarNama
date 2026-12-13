@@ -33,5 +33,6 @@ export const SCENES = {
   rootBridge: { wide: rootBridge, small: rootBridgeSmall, at: "50% 45%", place: "Nongriat, Meghalaya" },
   spiti: { wide: spiti, small: spitiSmall, at: "50% 50%", place: "Key Monastery, Spiti" },
   thar: { wide: thar, small: tharSmall, at: "50% 50%", place: "Thar Desert, Rajasthan" },
+  caravan: { wide: thar, small: tharSmall, at: "50% 6%", place: "Thar Desert, Rajasthan" },
   varanasi: { wide: varanasi, small: varanasiSmall, at: "50% 55%", place: "Varanasi, Uttar Pradesh" },
 };

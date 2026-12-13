@@ -15,12 +15,10 @@ const ProfileRail = () => {
 
   return (
     <>
-      <div className="sg-panel sg-me">
-        {me.avatar ? (
-          <img className="sg-avatar big" src={me.avatar} alt="" />
-        ) : (
-          <span className="sg-avatar big">{me.username?.[0]?.toUpperCase()}</span>
-        )}
+      <div className="sg-panel sg-me dark">
+        <span className="arch">
+          {me.avatar ? <img src={me.avatar} alt="" /> : <b>{me.username?.[0]?.toUpperCase()}</b>}
+        </span>
         <div className="sg-me-text">
           <strong>{name}</strong>
           <small>@{me.username}</small>
@@ -48,7 +46,7 @@ const ProfileRail = () => {
         className="sg-btn sg-share-rail"
         onClick={() => navigate("/safargram", { state: { compose: true } })}
       >
-        <Camera size={16} style={{ verticalAlign: "-3px" }} /> Share your journey
+        <Camera size={16} aria-hidden="true" /> Share your journey
       </button>
     </>
   );

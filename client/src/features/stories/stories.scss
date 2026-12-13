@@ -4,98 +4,82 @@ $muted: var(--ink-soft);
 $green: var(--leaf);
 $sindoor: var(--red);
 
-// ---- the ring of circles
+// ---- the row of windows, on the photo that opens SafarGram
 .st-ring {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  padding: 14px 4px;
+  gap: var(--s-4);
   overflow-x: auto;
+  padding: 4px;
+  margin: -4px;
   scrollbar-width: none;
-  position: relative;
   &::-webkit-scrollbar {
     display: none;
   }
 }
 .st-ring-item {
   flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
   gap: 5px;
-  width: 68px;
-  border: 0;
-  background: none;
-  cursor: pointer;
+  width: 72px;
+  color: #fff;
   small {
-    max-width: 68px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: var(--t-xs);
-    color: $ink;
+    font-weight: 600;
+    text-shadow: 0 1px 6px #000;
   }
 }
-.st-ring-avatar {
+.st-window {
   position: relative;
-  width: 58px;
-  height: 58px;
+  .arch {
+    --frame: rgba(255, 246, 230, 0.6); // already seen
+    transition: translate 0.25s;
+    &.unseen {
+      --frame: linear-gradient(var(--yellow), var(--saffron-deep));
+      --rim: 4px;
+    }
+    img {
+      object-fit: cover;
+    }
+    b {
+      display: grid;
+      place-items: center;
+      padding-top: 12%;
+      background: radial-gradient(circle at 50% 40%, #a3263c, var(--night) 75%);
+      color: #ffe3ab;
+      font: 400 1.75rem var(--font-display);
+    }
+  }
+  &:hover .arch {
+    translate: 0 -3px;
+  }
+}
+.st-ring-add {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  padding: 2.5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--line); // "seen" / empty ring
-  img {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid #fff;
-  }
-  b {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    border: 2px solid #fff;
-    background: var(--main);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.3rem;
-  }
-  &.unseen {
-    background: var(--main);
-  }
-  .st-ring-add {
-    position: absolute;
-    right: -2px;
-    bottom: -2px;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: $saffron;
-    color: var(--ink);
-    border: 2px solid #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+  background: $saffron;
+  color: var(--ink);
+  border: 2px solid var(--night-deep);
+  display: grid;
+  place-items: center;
 }
 .st-ring-add-more {
   flex: 0 0 auto;
-  width: 30px;
-  height: 58px;
-  margin-top: 0;
-  border: 1px dashed var(--line-strong);
+  width: 36px;
+  height: 93px;
+  border: 1.5px dashed rgba(255, 246, 230, 0.7);
   border-radius: var(--r-md);
-  background: var(--paper);
-  color: $muted;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+  background: rgba(43, 3, 11, 0.5);
+  color: #fff;
+  display: grid;
+  place-items: center;
   &:hover {
     color: $saffron;
     border-color: $saffron;

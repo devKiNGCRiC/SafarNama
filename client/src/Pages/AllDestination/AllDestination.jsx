@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Map, Search, SlidersHorizontal } from "lucide-react";
 import { http } from "../../config/api";
-import { kmFrom } from "../../utils/distance";
+import { tripFrom } from "../../utils/distance";
 import useStartCity from "../../hooks/useStartCity";
 import DestinationCard from "../../Components/Place/DestinationCard";
 import Scene from "../../Components/Scene/Scene";
@@ -15,7 +15,7 @@ const SEASONS = ["Spring", "Summer", "Monsoon", "Autumn", "Winter"];
 const SORTS = {
   popular: ["Most reviewed", (a, b) => (b.reviewCount || 0) - (a.reviewCount || 0) || (b.rating || 0) - (a.rating || 0)],
   rating: ["Highest rated", (a, b) => (b.reviewAverage || 0) - (a.reviewAverage || 0) || (b.reviewCount || 0) - (a.reviewCount || 0)],
-  nearest: ["Nearest first", (a, b, city) => (kmFrom(city, a) ?? 1e9) - (kmFrom(city, b) ?? 1e9)],
+  nearest: ["Nearest first", (a, b, city) => (tripFrom(city, a)?.km ?? 1e9) - (tripFrom(city, b)?.km ?? 1e9)],
   newest: ["Newest first", (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)],
   name: ["Name, A to Z", (a, b) => a.name.localeCompare(b.name)],
 };
@@ -178,6 +178,15 @@ const AllDestinations = () => {
                   ? shown.map((d) => <DestinationCard key={d._id} destination={d} from={city} />)
                   : [1, 2, 3, 4, 5, 6].map((n) => <div key={n} className="sn-skel" />)}
               </div>
+            )}
+            {shown.some((d) => d.road) && (
+              <p className="dest-credit">
+                Road distances and driving times are estimates, without stops. Road data ©{" "}
+                <a className="sn-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+                  OpenStreetMap
+                </a>{" "}
+                contributors.
+              </p>
             )}
           </>
         )}

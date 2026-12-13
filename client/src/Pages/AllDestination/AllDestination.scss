@@ -19,6 +19,11 @@
     display: grid;
   }
 }
+.dest-credit {
+  margin-top: var(--s-5);
+  color: var(--ink-soft);
+  font-size: var(--t-sm);
+}
 .dest-count {
   display: flex;
   flex-wrap: wrap;

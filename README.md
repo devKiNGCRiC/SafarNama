@@ -124,6 +124,14 @@ cd Server
 ADMIN_PASSWORD='<a strong password>' npm run create-admin
 ```
 
+Road distances and driving times are looked up when a destination is created or moved. To fill in places
+that have none yet (slow on purpose, the free OpenStreetMap routing server allows one request a second):
+
+```bash
+cd Server
+npm run roads          # add -- --all to look every place up again
+```
+
 ### Environment variables
 
 Both `Server/.env.example` and `client/.env.example` are fully commented — copy them rather than

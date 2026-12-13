@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { getPost } from "../api";
+import Back from "../components/Back";
 import PostCard from "../components/PostCard";
 import CommentList from "../components/CommentList";
 import SafarLayout from "../components/SafarLayout";
@@ -30,13 +31,15 @@ const PostPage = () => {
 
   return (
     <SafarLayout>
-      <p><Link to="/safargram">← Back to SafarGram</Link></p>
+      <Back />
       {error && <div className="sg-state">{error}</div>}
       {!post && !error && <div className="sg-state">Loading…</div>}
       {post && (
         <>
+          <h1 className="sn-sr">Post by {post.author?.username || "a traveller"}</h1>
           <PostCard post={post} detail onChange={setPost} onDeleted={() => navigate("/safargram")} />
-          <div className="sg-card" style={{ padding: 14 }}>
+          <div className="sg-card sg-talk">
+            <h2>Comments</h2>
             <CommentList
               postId={post._id}
               postAuthorId={post.author?._id}

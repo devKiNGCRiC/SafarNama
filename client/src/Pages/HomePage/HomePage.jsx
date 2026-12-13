@@ -36,7 +36,7 @@ import { dateBadge } from "../../features/events/utils/eventFormat";
 import { getPhotos } from "../../features/gallery/api";
 import { getStories, readMinutes } from "../Blog/story";
 import { EVENTS_ENABLED, FORUM_ENABLED, GALLERY_ENABLED } from "../../config/features";
-import { kmFrom } from "../../utils/distance";
+import { tripFrom } from "../../utils/distance";
 import { groupByState } from "../../utils/states";
 import { RITUS, rituOn } from "../../utils/ritu";
 import useStartCity from "../../hooks/useStartCity";
@@ -211,7 +211,7 @@ const HomePage = () => {
   const picks = useMemo(() => {
     if (!featured || !all) return null;
     const list = category === "All" ? (featured.length ? featured : all) : all.filter((d) => [].concat(d.category || []).includes(category));
-    return [...list].sort((a, b) => (kmFrom(city, a) ?? 1e9) - (kmFrom(city, b) ?? 1e9)).slice(0, 6);
+    return [...list].sort((a, b) => (tripFrom(city, a)?.km ?? 1e9) - (tripFrom(city, b)?.km ?? 1e9)).slice(0, 6);
   }, [featured, all, city, category]);
 
   // full rows only: three across on a computer, two on a phone
@@ -295,7 +295,7 @@ const HomePage = () => {
                   </>
                 }
               >
-                Nearest to you first. The stones show the distance in a straight line; roads are longer.
+                Nearest to you first. The stones show the distance by road. Road data © OpenStreetMap contributors.
               </Head>
               <div className="discover-bar">
                 <div className="sn-chips" role="group" aria-label="Kind of place">
