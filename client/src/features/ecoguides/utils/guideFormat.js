@@ -5,22 +5,35 @@ export const CATEGORY_LABELS = {
 };
 
 export const CATEGORY_HINTS = {
-  SUSTAINABLE_TIPS: "Tips for eco-friendly travel",
-  BEST_PRACTICES: "Guidelines for responsible tourism",
-  LOCAL_GUIDE: "Local insights and recommendations",
+  SUSTAINABLE_TIPS: "Pack light, waste less",
+  BEST_PRACTICES: "Be a guest people want back",
+  LOCAL_GUIDE: "Know before you go",
 };
 
 export const categoryLabel = (category) => CATEGORY_LABELS[category] || "Guide";
 
 export const readTimeText = (minutes) => `${Math.max(1, Number(minutes) || 1)} min read`;
 
-// Article text is shown as plain paragraphs (blank line = new paragraph); it is never treated as HTML.
-export function splitParagraphs(content) {
-  if (typeof content !== "string") return [];
-  return content
-    .split(/\n\s*\n/)
-    .map((p) => p.trim())
-    .filter(Boolean);
+// Article text -> blocks to draw: "## " starts a heading, "- " a list item, a blank line a new paragraph.
+// Everything else is plain text; it is never treated as HTML.
+//   [{ type: "h", text, id }, { type: "p", text }, { type: "ul", items }]
+export function parseArticle(content) {
+  const blocks = [];
+  let open = null; // the paragraph or list that the next line may continue
+  for (const raw of (typeof content === "string" ? content : "").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) open = null;
+    else if (/^##\s+/.test(line)) {
+      blocks.push({ type: "h", text: line.replace(/^##\s+/, ""), id: `part-${blocks.filter((b) => b.type === "h").length + 1}` });
+      open = null;
+    } else if (/^-\s+/.test(line)) {
+      const item = line.replace(/^-\s+/, "");
+      if (open?.type === "ul") open.items.push(item);
+      else blocks.push((open = { type: "ul", items: [item] }));
+    } else if (open?.type === "p") open.text += `\n${line}`;
+    else blocks.push((open = { type: "p", text: line }));
+  }
+  return blocks;
 }
 
 export const tagsToInput = (tags) => (Array.isArray(tags) ? tags.join(", ") : "");

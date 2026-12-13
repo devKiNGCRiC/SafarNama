@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { categoryLabel, formatDay, readTimeText, splitParagraphs, tagsToInput } from "./guideFormat.js";
+import { categoryLabel, formatDay, readTimeText, parseArticle, tagsToInput } from "./guideFormat.js";
 
 test("categoryLabel knows the three categories and falls back safely", () => {
   assert.equal(categoryLabel("SUSTAINABLE_TIPS"), "Sustainable tips");
@@ -16,11 +16,17 @@ test("readTimeText is never zero or NaN", () => {
   assert.equal(readTimeText(undefined), "1 min read");
 });
 
-test("splitParagraphs splits on blank lines, trims, and keeps markup as text", () => {
-  assert.deepEqual(splitParagraphs("One\n\nTwo\nstill two\n\n\n  Three  "), ["One", "Two\nstill two", "Three"]);
-  assert.deepEqual(splitParagraphs("<b>hi</b>"), ["<b>hi</b>"]);
-  assert.deepEqual(splitParagraphs(""), []);
-  assert.deepEqual(splitParagraphs(null), []);
+test("parseArticle finds headings, lists and paragraphs, and leaves HTML as plain text", () => {
+  assert.deepEqual(parseArticle("Intro line\nsecond line\n\n## Pack\n- Bottle\n- Bag\nAfter <b>x</b>\n\n## Go\r\n- One"), [
+    { type: "p", text: "Intro line\nsecond line" },
+    { type: "h", text: "Pack", id: "part-1" },
+    { type: "ul", items: ["Bottle", "Bag"] },
+    { type: "p", text: "After <b>x</b>" },
+    { type: "h", text: "Go", id: "part-2" },
+    { type: "ul", items: ["One"] },
+  ]);
+  assert.deepEqual(parseArticle(undefined), []);
+  assert.deepEqual(parseArticle("-no space, so not a list"), [{ type: "p", text: "-no space, so not a list" }]);
 });
 
 test("tagsToInput joins tags for the edit form", () => {

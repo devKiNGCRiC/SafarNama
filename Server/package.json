@@ -8,6 +8,7 @@
     "start": "node index.js",
     "dev": "nodemon index.js",
     "create-admin": "node utils/createAdmin.js",
+    "starter-guides": "node utils/addStarterGuides.js",
     "roads": "node utils/updateRoads.js",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\""
   },

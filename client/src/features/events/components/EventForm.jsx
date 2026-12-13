@@ -67,11 +67,11 @@ const EventForm = ({ event, onClose, onSaved }) => {
 
   return (
     <div className="ev-overlay" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <form className="ev-modal" onSubmit={submit}>
-        <h2>{editing ? "Edit event" : "New event"}</h2>
+      <form className="ev-modal" onSubmit={submit} role="dialog" aria-modal="true" aria-labelledby="ev-form-title">
+        <h2 id="ev-form-title">{editing ? "Edit event" : "New event"}</h2>
 
         <label htmlFor="ev-title">Title</label>
-        <input id="ev-title" value={form.title} onChange={set("title")} maxLength={120} required />
+        <input id="ev-title" value={form.title} onChange={set("title")} maxLength={120} required autoFocus />
 
         <div className="ev-row">
           <div>
@@ -81,7 +81,7 @@ const EventForm = ({ event, onClose, onSaved }) => {
             </select>
           </div>
           <div>
-            <label htmlFor="ev-capacity">Capacity (people)</label>
+            <label htmlFor="ev-capacity">How many can join</label>
             <input id="ev-capacity" type="number" min={1} max={100000} value={form.capacity} onChange={set("capacity")} required />
           </div>
         </div>
@@ -98,19 +98,25 @@ const EventForm = ({ event, onClose, onSaved }) => {
         </div>
 
         <label htmlFor="ev-venue">Venue</label>
-        <input id="ev-venue" value={form.venue} onChange={set("venue")} maxLength={120} placeholder="e.g. Juhu Beach, Mumbai" />
+        <input id="ev-venue" value={form.venue} onChange={set("venue")} maxLength={120} placeholder="Juhu Beach, Mumbai" />
+        <small>Write the full place name: visitors can open it in a map.</small>
 
         <label htmlFor="ev-desc">Description</label>
         <textarea id="ev-desc" rows={5} value={form.description} onChange={set("description")} maxLength={2000} required />
 
         <label htmlFor="ev-impact">Environmental impact (optional)</label>
-        <input id="ev-impact" value={form.impact} onChange={set("impact")} maxLength={500} placeholder="e.g. Removes about 200 kg of plastic" />
+        <input id="ev-impact" value={form.impact} onChange={set("impact")} maxLength={500} placeholder="Last time we removed about 200 kg of plastic" />
 
         <label htmlFor="ev-cover">Cover photo (optional, JPG/PNG/WEBP up to 8 MB)</label>
         <input id="ev-cover" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setCover(e.target.files?.[0] || null)} />
         {preview && <img className="ev-cover-preview" src={preview} alt="Cover preview" />}
 
-        {error && <div className="ev-error">{error}</div>}
+        {editing && event.registeredCount > 0 && !event.isPast && (
+          <p className="sn-note">
+            If you change the date or venue, everyone registered ({event.registeredCount}) gets a notification.
+          </p>
+        )}
+        {error && <div className="ev-error" role="alert">{error}</div>}
         <div className="ev-modal-actions">
           <button type="button" className="ev-btn ghost" onClick={onClose} disabled={busy}>Cancel</button>
           <button className="ev-btn" disabled={busy}>{busy ? "Saving…" : editing ? "Save changes" : "Create event"}</button>

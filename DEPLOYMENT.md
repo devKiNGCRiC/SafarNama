@@ -38,7 +38,6 @@ node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 | `CLIENT_URL` | your website URL, e.g. `https://safarnama.vercel.app` (no trailing slash) |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | from Cloudinary |
 | `EMAIL_USERNAME`, `EMAIL_PASSWORD` | Gmail address + **app password** (for password-reset emails) |
-| `ENABLE_BOOKING` | `false` |
 
 The server refuses to start (and prints why) if `MONGO_DB`, `JWT_SECRET_KEY` or, in production, `CLIENT_URL` is missing.
 `PORT` is provided by Render. On the free plan the server sleeps when idle, so the first request after a pause is slow and chat connections drop; a paid instance avoids that.
@@ -51,9 +50,7 @@ The server refuses to start (and prints why) if `MONGO_DB`, `JWT_SECRET_KEY` or,
 | Variable | Value |
 |---|---|
 | `VITE_API_URL` | your Render URL, e.g. `https://safarnama-api.onrender.com` (no trailing slash) |
-| `VITE_ENABLE_BOOKING` | `false` |
 | `VITE_ENABLE_EVENTS`, `VITE_ENABLE_ECO_GUIDES`, `VITE_ENABLE_GALLERY`, `VITE_ENABLE_FORUM` | `true` (all finished; set `false` to hide one) |
-| `VITE_GOOGLE_CLIENT_ID` / `VITE_FACEBOOK_APP_ID` | only if you use social login |
 
 (Netlify works too: `client/Public/_redirects` provides the same page-refresh fix.)
 
@@ -61,10 +58,11 @@ The server refuses to start (and prints why) if `MONGO_DB`, `JWT_SECRET_KEY` or,
 - `https://<render-url>/health` returns `{"status":"ok","db":"up",...}`
 - Register, log in, upload a profile picture (it should get a `res.cloudinary.com` URL).
 - SafarGram: post a photo, like, comment; Chat: open two browsers and message each other.
-- Booking, payment and the *Book Now* buttons are hidden while `ENABLE_BOOKING` is `false`.
 
 ## Turning booking on later
-Set `ENABLE_BOOKING=true` on Render and `VITE_ENABLE_BOOKING=true` on Vercel, then redeploy both.
+Booking and payment are commented out in the code. Uncomment every block marked `NOT FINISHED` in
+`Server/index.js`, `client/src/App.jsx`, `client/src/config/features.js` and `TourDetail.jsx`, set
+`ENABLE_BOOKING=true` on Render and `VITE_ENABLE_BOOKING=true` on Vercel, then redeploy both.
 Note that payments are currently **simulated** — connect a real gateway (Razorpay is already installed) before enabling this for real customers.
 
 ## Limits to know about

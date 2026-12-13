@@ -36,3 +36,10 @@ test("thumbUrl handles photos, videos and missing media", () => {
   assert.equal(thumbUrl({ post: { thumb: { url: "https://x/v.mp4", type: "video" } } }), "https://x/v.jpg");
   assert.equal(thumbUrl({ post: null }), "");
 });
+
+test("event changes say what happened and open the event, or the calendar if it was cancelled", () => {
+  const text = "changed the date of “Lake clean-up”";
+  assert.equal(describe({ type: "event", text }), text);
+  assert.equal(targetPath({ type: "event", actor, event: { _id: "e1" } }), "/events/e1");
+  assert.equal(targetPath({ type: "event", actor, event: null }), "/events");
+});

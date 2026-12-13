@@ -6,7 +6,7 @@ import AdminLayout from "../../admin/components/AdminLayout";
 import { deleteEvent, getEvents } from "../api";
 import EventForm from "../components/EventForm";
 import AttendeesModal from "../components/AttendeesModal";
-import { TYPE_LABELS, formatDateRange } from "../utils/eventFormat";
+import { formatDateRange, typeLabel } from "../utils/eventFormat";
 import "../events.scss";
 
 // Admin screen: every event, with create / edit / delete and the attendee list.
@@ -31,7 +31,11 @@ const ManageEventsPage = () => {
   }, [load]);
 
   const remove = async (event) => {
-    if (!window.confirm(`Delete "${event.title}"? ${event.registeredCount} registration(s) will be lost.`)) return;
+    const question =
+      event.registeredCount && !event.isPast
+        ? `Cancel and delete "${event.title}"? Everyone registered (${event.registeredCount}) will be told.`
+        : `Delete "${event.title}"?`;
+    if (!window.confirm(question)) return;
     try {
       await deleteEvent(event._id);
       setEvents((list) => list.filter((e) => e._id !== event._id));
@@ -68,7 +72,7 @@ const ManageEventsPage = () => {
                 <tr key={e._id} className={e.isPast ? "past-row" : ""}>
                   <td>
                     <Link to={`/events/${e._id}`}><strong>{e.title}</strong></Link>
-                    <div><small>{TYPE_LABELS[e.type]}{e.isPast ? ", ended" : ""}</small></div>
+                    <div><small>{typeLabel(e.type)}{e.isPast ? ", ended" : ""}</small></div>
                   </td>
                   <td data-label="When">{formatDateRange(e.startDate, e.endDate)}</td>
                   <td data-label="Registered">{e.registeredCount}{e.capacity ? ` / ${e.capacity}` : ""}</td>

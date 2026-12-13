@@ -8,6 +8,7 @@ import { createUser } from "./helpers/users.js";
 import { createFakeMedia } from "./helpers/fakeMedia.js";
 import { createEventRouter } from "../Routes/eventRoutes.js";
 import Event from "../Models/eventModel.js";
+import Notification from "../Models/notificationModel.js";
 
 let app, media;
 before(connectTestDb);
@@ -278,4 +279,38 @@ test("a logged-in user with a bad token still sees the public list", async () =>
   const res = await request(app).get(base).set({ Authorization: "Bearer not-a-token" });
   assert.equal(res.status, 200);
   assert.equal(res.body.data.length, 1);
+});
+
+test("people who registered are told when the date or venue changes, or the event is cancelled", async () => {
+  const admin = await createUser({ role: "admin" });
+  const asha = await createUser();
+  const created = await request(app).post(base).set(admin.auth).send(valid());
+  const id = created.body.data._id;
+  await request(app).post(`${base}/register/${id}`).set(asha.auth);
+  const told = async () => (await Notification.find({ recipient: asha.user._id }).sort({ _id: 1 }).lean()).map((n) => n.text);
+
+  await request(app).put(`${base}/${id}`).set(admin.auth).send({ description: "Only the description is different now." });
+  assert.deepEqual(await told(), []); // not worth a message
+
+  await request(app).put(`${base}/${id}`).set(admin.auth).send({ venue: "Versova Beach, Mumbai" });
+  await request(app).put(`${base}/${id}`).set(admin.auth).send({ startDate: iso(4), endDate: iso(5) });
+  await request(app).delete(`${base}/${id}`).set(admin.auth);
+  assert.deepEqual(await told(), [
+    "changed the venue of “Beach clean-up drive”",
+    "changed the date of “Beach clean-up drive”",
+    "cancelled “Beach clean-up drive”",
+  ]);
+});
+
+test("nobody is told about changes to an event that is already over", async () => {
+  const admin = await createUser({ role: "admin" });
+  const asha = await createUser();
+  const event = await Event.create({
+    ...valid({ startDate: iso(-3), endDate: iso(-2) }),
+    organizer: admin.user._id,
+    registeredUsers: [{ user: asha.user._id, registrationDate: new Date() }],
+  });
+  await request(app).put(`${base}/${event._id}`).set(admin.auth).send({ venue: "Somewhere else" });
+  await request(app).delete(`${base}/${event._id}`).set(admin.auth);
+  assert.equal(await Notification.countDocuments(), 0);
 });

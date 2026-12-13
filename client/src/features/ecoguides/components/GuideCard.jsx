@@ -1,30 +1,44 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Heart, Leaf, MessageCircle } from "lucide-react";
-import { categoryLabel, formatDay, readTimeText } from "../utils/guideFormat";
+import { Heart, MessageCircle } from "lucide-react";
+import { categoryLabel, readTimeText } from "../utils/guideFormat";
+import Photo from "../../../Components/common/Photo";
 import "../guides.scss";
 
-const GuideCard = ({ guide }) => (
-  <article className="gd-card">
-    <Link to={`/eco-guides/${guide._id}`} className="gd-cover" aria-label={guide.title}>
-      {guide.cover ? (
-        <img src={guide.cover} alt="" loading="lazy" />
-      ) : (
-        <span className="gd-cover-fallback"><Leaf size={46} /></span>
-      )}
-      <span className="gd-cat">{categoryLabel(guide.category)}</span>
-    </Link>
-    <div className="gd-body">
-      <h3><Link to={`/eco-guides/${guide._id}`}>{guide.title}</Link></h3>
-      <p className="gd-excerpt">{guide.excerpt}</p>
-      <div className="gd-meta">
-        <span>{formatDay(guide.createdAt)}</span>
-        <span>{readTimeText(guide.readMinutes)}</span>
-        <span><Heart size={14} /> {guide.likeCount}</span>
-        <span><MessageCircle size={14} /> {guide.commentCount}</span>
+// A guide in the list. `lead` is the large version, for the newest one.
+const GuideCard = ({ guide, lead = false }) => {
+  const Title = lead ? "h2" : "h3";
+  return (
+    <article className={`gd-card ${lead ? "lead" : ""}`}>
+      <div className="gd-cover">
+        <Photo src={guide.cover} />
       </div>
-    </div>
-  </article>
-);
+      <div className="gd-body">
+        <p className="gd-kind">
+          {categoryLabel(guide.category)}, {readTimeText(guide.readMinutes)}
+        </p>
+        <Title>
+          <Link to={`/eco-guides/${guide._id}`}>{guide.title}</Link>
+        </Title>
+        <p className="gd-excerpt">{guide.excerpt}</p>
+        <p className="gd-meta">
+          <span>{guide.author ? `By ${guide.author.username}` : "By a former member"}</span>
+          {guide.likeCount > 0 && (
+            <span>
+              <Heart size={15} aria-hidden="true" /> {guide.likeCount}
+              <span className="sn-sr"> likes</span>
+            </span>
+          )}
+          {guide.commentCount > 0 && (
+            <span>
+              <MessageCircle size={15} aria-hidden="true" /> {guide.commentCount}
+              <span className="sn-sr"> comments</span>
+            </span>
+          )}
+        </p>
+      </div>
+    </article>
+  );
+};
 
 export default GuideCard;

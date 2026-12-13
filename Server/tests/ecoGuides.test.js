@@ -8,6 +8,9 @@ import { createFakeMedia } from "./helpers/fakeMedia.js";
 import { testLimits } from "./helpers/limits.js";
 import { createEcoGuideRouter } from "../Routes/ecoGuideRoutes.js";
 import EcoGuide from "../Models/ecoGuideModel.js";
+import { serializeCard } from "../Controllers/ecoGuideController.js";
+import { STARTER_GUIDES } from "../Data/starterGuides.js";
+import { addStarterGuides } from "../utils/addStarterGuides.js";
 
 let app, media;
 before(connectTestDb);
@@ -245,4 +248,22 @@ test("a guide cannot collect more than 200 comments", async () => {
   const res = await api.comment(guide._id, a, "one too many");
   assert.equal(res.status, 400);
   assert.match(res.body.message, /200/);
+});
+
+test("starter guides: valid, published by an admin, and never added twice or over an edited one", async () => {
+  await assert.rejects(addStarterGuides(), /No admin account/);
+  const admin = await createUser({ role: "admin" });
+  const first = await addStarterGuides();
+  assert.equal(first.added.length, STARTER_GUIDES.length);
+  assert.equal(first.author, admin.user.username);
+
+  await EcoGuide.updateOne({ title: STARTER_GUIDES[0].title }, { content: "Edited by hand, and it must stay that way. ".repeat(2) });
+  assert.deepEqual((await addStarterGuides()).added, []);
+  assert.equal(await EcoGuide.countDocuments(), STARTER_GUIDES.length);
+  assert.match((await EcoGuide.findOne({ title: STARTER_GUIDES[0].title })).content, /^Edited by hand/);
+});
+
+test("the teaser of an article leaves out its heading and list marks", () => {
+  const card = serializeCard({ title: "T", category: "LOCAL_GUIDE", content: "## Packing\n- A bottle\n- A bag\n\nWell-worn boots." });
+  assert.equal(card.excerpt, "Packing A bottle A bag Well-worn boots.");
 });

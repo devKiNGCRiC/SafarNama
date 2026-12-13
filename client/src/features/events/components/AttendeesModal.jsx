@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { Download, X } from "lucide-react";
 import { getEventAttendees } from "../api";
+import { attendeesCsv, saveFile } from "../utils/eventFormat";
 import "../events.scss";
+import "../../admin/admin.scss"; // the same table as the admin screens
+
+const formatDay = (d) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 // Who registered (organizer / admin only - the server refuses everyone else).
 const AttendeesModal = ({ event, onClose }) => {
@@ -26,28 +30,41 @@ const AttendeesModal = ({ event, onClose }) => {
 
   return (
     <div className="ev-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="ev-modal">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <h2>Attendees · {event.title}</h2>
-          <button type="button" className="ev-link" aria-label="Close" onClick={onClose}><X size={20} /></button>
-        </div>
+      <div className="ev-modal wide" role="dialog" aria-modal="true" aria-labelledby="ev-att-title">
+        <header>
+          <h2 id="ev-att-title">Who is coming to {event.title}</h2>
+          <button type="button" className="sn-iconbtn" aria-label="Close" onClick={onClose} autoFocus><X size={22} /></button>
+        </header>
         {error && <div className="ev-error">{error}</div>}
         {!people && !error && <p>Loading…</p>}
         {people && people.length === 0 && <p>Nobody has registered yet.</p>}
         {people && people.length > 0 && (
-          <table className="ev-admin-table">
-            <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Registered</th></tr></thead>
-            <tbody>
-              {people.map((p) => (
-                <tr key={p._id}>
-                  <td>{p.name || "—"}</td>
-                  <td>@{p.username}</td>
-                  <td>{p.email}</td>
-                  <td>{new Date(p.registeredAt).toLocaleDateString()}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <>
+            <div className="ad-table-wrap">
+              <table className="ad-table">
+                <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Registered</th></tr></thead>
+                <tbody>
+                  {people.map((p) => (
+                    <tr key={p._id}>
+                      <td><strong>{p.name || p.username}</strong></td>
+                      <td data-label="Username">@{p.username}</td>
+                      <td data-label="Email"><a href={`mailto:${p.email}`} className="sn-link">{p.email}</a></td>
+                      <td data-label="Registered">{formatDay(p.registeredAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="ev-modal-actions">
+              <button
+                type="button"
+                className="ev-btn"
+                onClick={() => saveFile("attendees.csv", "text/csv;charset=utf-8", `\ufeff${attendeesCsv(people)}`)}
+              >
+                <Download size={18} aria-hidden="true" /> Download list
+              </button>
+            </div>
+          </>
         )}
       </div>
     </div>

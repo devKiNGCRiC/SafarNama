@@ -18,7 +18,7 @@ const ManageGuidesPage = () => {
 
   const load = useCallback(async (after = null) => {
     try {
-      const page = await getGuides({ cursor: after });
+      const page = await getGuides(after ? { cursor: after } : {});
       setGuides((list) => (after ? [...(list || []), ...page.data] : page.data));
       setCursor(page.nextCursor);
       setError("");

@@ -36,10 +36,11 @@ import reportRoutes from "./Routes/reportRoutes.js";
 import UserRoute from "./Routes/UserRoute.js";
 import profileRoutes from "./Routes/profileRoutes.js";
 import forumRoutes from "./Routes/forumRoutes.js";
-import bookingRoutes from "./Routes/bookingRoutes.js";
+// import bookingRoutes from "./Routes/bookingRoutes.js"; // NOT FINISHED
 import feedbackRoutes from "./Routes/feedbackRoutes.js";
 import contactRoutes from "./Routes/contactRoutes.js";
-import paymentRoutes from "./Routes/paymentRoutes.js";
+// import paymentRoutes from "./Routes/paymentRoutes.js"; // NOT FINISHED
+// import socialAuthRoutes from "./Routes/socialAuthRoutes.js"; // NOT FINISHED
 import blogRoutes from "./Routes/BlogRoutes.js";
 import safargramRoutes from "./Routes/safargramRoutes.js";
 import newsletterRoutes from "./Routes/newsletterRoutes.js";
@@ -60,7 +61,7 @@ import { attachChatSocket } from "./services/chatSocket.js";
 
 import connectDB from "./config/db.js";
 import { trustProxySetting, validateEnv } from "./config/env.js";
-import { featureGate } from "./Middleware/featureGate.js";
+// import { featureGate } from "./Middleware/featureGate.js"; // only for booking and payment
 import { createHealthRouter } from "./Routes/healthRoutes.js";
 import mongoose from "mongoose";
 //import DestinationsRouter from "./Routes/DestinationsRoute.js";
@@ -200,11 +201,13 @@ app.use("/api/v1/reports", reportRoutes);
 app.use("/user", UserRoute);
 app.use("/api/v1/forum", forumRoutes);
 // Routes
-// Booking and payment are not finished yet: switched off unless ENABLE_BOOKING=true
-app.use("/api/v1/booking", featureGate("ENABLE_BOOKING", "Booking"), bookingRoutes);
+// NOT FINISHED: tour booking, payment and Google/Facebook login. Uncomment these lines and their
+// imports above to bring them back (booking and payment also need ENABLE_BOOKING=true).
+// app.use("/api/v1/booking", featureGate("ENABLE_BOOKING", "Booking"), bookingRoutes);
+// app.use("/api/v1/payment", featureGate("ENABLE_BOOKING", "Payment"), paymentRoutes);
+// app.use("/api/v1/auth/social", socialAuthRoutes);
 app.use("/api/v1/feedback", feedbackRoutes);
 app.use("/api/v1/contact", contactRoutes);
-app.use("/api/v1/payment", featureGate("ENABLE_BOOKING", "Payment"), paymentRoutes);
 app.use("/api/v1/tours", tourRoute);
 app.use("/api/v1/review", reviewRoute);
 //app.use('/destinations', DestinationsRouter);

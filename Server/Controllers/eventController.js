@@ -6,6 +6,7 @@ import { assertObjectId } from "../utils/cursor.js";
 import { escapeRegex } from "../utils/regex.js";
 import { EVENT_TYPES, parseEventInput } from "../utils/eventInput.js";
 import { removeTempFiles } from "../Middleware/safargramUpload.js";
+import { notify } from "../services/notifier.js";
 
 // What the public gets to see: counts, never who registered (that is private).
 export function serializeEvent(doc, viewerId, now = new Date()) {
@@ -42,6 +43,20 @@ async function loadEvent(rawId) {
   const event = await Event.findById(id);
   if (!event) throw new AppError("Event not found", 404);
   return event;
+}
+
+// Tells everyone who registered that the plan changed. Never for events that are already over.
+async function tellAttendees(event, actor, what, { link = true } = {}) {
+  if (event.endDate < new Date()) return;
+  const text = `${what} “${event.title}”`;
+  const people = event.registeredUsers.map((r) => r.user);
+  for (let i = 0; i < people.length; i += 25) {
+    await Promise.all(
+      people.slice(i, i + 25).map((recipient) =>
+        notify({ recipient, actor, type: "event", event: link ? event._id : undefined, text }),
+      ),
+    );
+  }
 }
 
 export function makeEventController({ media }) {
@@ -131,6 +146,8 @@ export function makeEventController({ media }) {
 
       const cover = await uploadCover(req.file);
       const oldCover = event.imagePublicId;
+      const dateMoved = ["startDate", "endDate"].some((key) => data[key] && +data[key] !== +event[key]);
+      const venueMoved = data.venue !== undefined && data.venue !== (event.venue || "");
       Object.assign(event, data);
       if (cover) {
         event.images = [cover.url];
@@ -143,6 +160,10 @@ export function makeEventController({ media }) {
         throw error;
       }
       if (cover && oldCover) await media.remove([{ type: "image", publicId: oldCover }]);
+      if (dateMoved || venueMoved) {
+        const what = dateMoved && venueMoved ? "date and venue" : dateMoved ? "date" : "venue";
+        await tellAttendees(event, req.user._id, `changed the ${what} of`);
+      }
 
       const populated = await withOrganizer(Event.findById(event._id));
       res.status(200).json({ success: true, message: "Event updated", data: serializeEvent(populated, req.user._id) });
@@ -155,6 +176,7 @@ export function makeEventController({ media }) {
     const event = await loadEvent(req.params.id);
     if (!isManager(event, req.user)) throw new AppError("Not authorized to delete this event", 403);
     await event.deleteOne();
+    await tellAttendees(event, req.user._id, "cancelled", { link: false });
     if (event.imagePublicId) await media.remove([{ type: "image", publicId: event.imagePublicId }]);
     res.status(200).json({ success: true, message: "Event deleted" });
   });

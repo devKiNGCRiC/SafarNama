@@ -15,6 +15,8 @@ export function describe(notification) {
       return "started following you";
     case "reply":
       return notification.text ? `replied to your discussion: “${notification.text}”` : "replied to your discussion";
+    case "event": // the server says what happened: changed the date of …, cancelled …
+      return notification.text || "changed an event you joined";
     default:
       return "did something";
   }
@@ -26,6 +28,9 @@ export function targetPath(notification) {
   }
   if (notification.type === "reply") {
     return notification.thread?._id ? `/forum/${notification.thread._id}` : "/notifications";
+  }
+  if (notification.type === "event") {
+    return notification.event?._id ? `/events/${notification.event._id}` : "/events";
   }
   // like / comment -> the post (if it still exists)
   return notification.post?._id ? `/safargram/post/${notification.post._id}` : "/notifications";

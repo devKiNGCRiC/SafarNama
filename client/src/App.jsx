@@ -19,7 +19,7 @@ import { Toaster } from "react-hot-toast";
 import { ChatProvider } from "./features/chat/ChatProvider";
 import { NotificationsProvider } from "./features/notifications/NotificationsProvider";
 import { StoriesProvider } from "./features/stories/StoriesProvider";
-import { BOOKING_ENABLED, ECO_GUIDES_ENABLED, EVENTS_ENABLED, FORUM_ENABLED, GALLERY_ENABLED } from "./config/features";
+import { ECO_GUIDES_ENABLED, EVENTS_ENABLED, FORUM_ENABLED, GALLERY_ENABLED } from "./config/features";
 import RouteEffects from "./Components/Routing/RouteEffects";
 import AdminRoute from "./Components/Routing/AdminRoute";
 
@@ -70,9 +70,11 @@ const SafarDestination = lazy(
   () => import("./features/safargram/pages/DestinationPostsPage"),
 );
 
-const TourBooking = lazy(() => import("./Pages/Booking/TourBooking"));
-const Payment = lazy(() => import("./Pages/Payment/Payment"));
-const ThankYou = lazy(() => import("./Pages/Thankyou/ThankYou"));
+// NOT FINISHED: tour booking and payment (see config/features.js)
+// const TourBooking = lazy(() => import("./Pages/Booking/TourBooking"));
+// const Payment = lazy(() => import("./Pages/Payment/Payment"));
+// const ThankYou = lazy(() => import("./Pages/Thankyou/ThankYou"));
+// const BookingHistory = lazy(() => import("./Pages/BookingHistory/BookingHistory"));
 const Blogs = lazy(() => import("./Pages/Blog/Blogs"));
 const MyBlog = lazy(() => import("./Pages/Blog/MyBlog"));
 const BlogView = lazy(() => import("./Pages/Blog/BlogView"));
@@ -81,9 +83,6 @@ const TourDetail = lazy(() => import("./Pages/Tours/TourDetail/TourDetail"));
 const CreateBlog = lazy(() => import("./Pages/Blog/CreateBlog"));
 const BlogDetails = lazy(() => import("./Pages/Blog/BlogDetails"));
 const Profile = lazy(() => import("./Pages/Profile/Profile"));
-const BookingHistory = lazy(
-  () => import("./Pages/BookingHistory/BookingHistory"),
-);
 
 // Route groups: everything inside needs a login, an admin, or a switched-on feature.
 const LoggedIn = () => <ProtectedRoute><Outlet /></ProtectedRoute>;
@@ -165,13 +164,14 @@ const AppContent = () => {
             <Route path="/me" element={<Navigate to="/profile" replace />} />
             <Route path="/homegram" element={<Navigate to="/safargram" replace />} />
 
-            {/* Booking is only reachable when the feature is switched on */}
+            {/* NOT FINISHED: tour booking and payment
             <Route element={<Feature on={BOOKING_ENABLED} />}>
               <Route path="/booking" element={<ProtectedRoute><TourBooking /></ProtectedRoute>} />
               <Route path="/payment" element={<Payment />} />
               <Route path="/thank-you" element={<ThankYou />} />
               <Route path="/bookings" element={<BookingHistory />} />
             </Route>
+            */}
 
             {/* Admins only */}
             <Route element={<AdminOnly />}>

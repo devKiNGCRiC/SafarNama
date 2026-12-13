@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
+import { CircleCheck } from "lucide-react";
 import { cancelEventRegistration, registerForEvent } from "../api";
 import { eventState } from "../utils/eventFormat";
 import "../events.scss";
@@ -54,12 +55,12 @@ const RegisterButton = ({ event, onChange }) => {
     }
   };
 
-  if (state === "ended") return <button className="ev-btn" disabled>Event ended</button>;
-  if (state === "full") return <button className="ev-btn" disabled>Event full</button>;
+  if (state === "ended") return <p className="ev-closed">This event is over.</p>;
+  if (state === "full") return <button type="button" className="ev-btn" disabled>Event full</button>;
   if (state === "registered") {
     return (
       <div className="ev-registered">
-        <span className="ev-tick">✓ You are registered</span>
+        <span className="ev-tick"><CircleCheck size={20} aria-hidden="true" /> You are going</span>
         <button type="button" className="ev-link" onClick={cancel} disabled={busy}>
           {busy ? "Cancelling…" : "Cancel registration"}
         </button>

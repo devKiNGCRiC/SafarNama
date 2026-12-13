@@ -8,7 +8,9 @@ import { MAX_COMMENTS, parseGuideInput, readMinutes } from "../utils/ecoGuideInp
 import { removeTempFiles } from "../Middleware/safargramUpload.js";
 
 const person = (u) => (u ? { _id: u._id, username: u.username, avatar: u.avatar || "" } : null);
-const excerptOf = (g) => (g.summary || g.content.replace(/\s+/g, " ")).slice(0, 200);
+// the article's own "## heading" and "- list" marks don't belong in a teaser
+const excerptOf = (g) =>
+  (g.summary || g.content.replace(/^\s*(##|-)\s+/gm, "").replace(/\s+/g, " ")).slice(0, 200);
 const likedBy = (g, viewerId) => (viewerId ? (g.likes || []).some((id) => String(id) === String(viewerId)) : false);
 
 // The list only carries a teaser, never the whole article.

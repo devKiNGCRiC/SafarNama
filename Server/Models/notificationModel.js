@@ -1,18 +1,19 @@
 import mongoose from "mongoose";
 
-// "Someone liked / commented on your post", "someone followed you" and "someone replied to your
-// forum thread".
+// "Someone liked / commented on your post", "someone followed you", "someone replied to your
+// forum thread" and "an event you registered for was changed or cancelled".
 // Chat messages are NOT notifications: chat has its own unread badge.
 const notificationSchema = new mongoose.Schema(
   {
     recipient: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     actor: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-    type: { type: String, enum: ["like", "comment", "follow", "reply"], required: true },
+    type: { type: String, enum: ["like", "comment", "follow", "reply", "event"], required: true },
     post: { type: mongoose.Schema.Types.ObjectId, ref: "SafarPost" },
     comment: { type: mongoose.Schema.Types.ObjectId, ref: "SafarComment" },
     thread: { type: mongoose.Schema.Types.ObjectId, ref: "ForumThread" },
     reply: { type: mongoose.Schema.Types.ObjectId, ref: "ForumReply" },
-    text: { type: String, maxlength: 120 }, // comment / reply snippet
+    event: { type: mongoose.Schema.Types.ObjectId, ref: "Event" },
+    text: { type: String, maxlength: 120 }, // comment / reply snippet, or what happened to the event
     readAt: { type: Date, default: null },
   },
   { timestamps: true },

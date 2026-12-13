@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { useSelector } from "react-redux";
-import toast from "react-hot-toast";
+import { Link, useParams } from "react-router-dom";
 import { Minus, Plus } from "lucide-react";
 import { http } from "../../../config/api";
-import { BOOKING_ENABLED } from "../../../config/features";
+// NOT FINISHED: tour booking (see config/features.js)
+// import { useNavigate } from "react-router-dom";
+// import { useSelector } from "react-redux";
+// import toast from "react-hot-toast";
+// import { BOOKING_ENABLED } from "../../../config/features";
 import Loader from "../../../Components/Loader/Loader";
 import ReviewsSection from "../../../features/reviews/components/ReviewsSection";
 import Scene from "../../../Components/Scene/Scene";
@@ -17,8 +19,8 @@ const formatDate = (d) => new Date(d).toLocaleDateString("en-IN", { weekday: "sh
 const Cost = ({ tour }) => {
   const [date, setDate] = useState("");
   const [people, setPeople] = useState(1);
-  const { isAuthenticated } = useSelector((state) => state.auth);
-  const navigate = useNavigate();
+  // const { isAuthenticated } = useSelector((state) => state.auth); // tour booking
+  // const navigate = useNavigate(); // tour booking
 
   const spots = (s) => s.maxParticipants - (s.bookedParticipants || 0);
   const dates = (tour.schedule || []).filter((s) => new Date(s.date) > new Date());
@@ -36,32 +38,33 @@ const Cost = ({ tour }) => {
     if (next) setPeople((n) => Math.max(1, Math.min(n, spots(next))));
   };
 
-  const book = () => {
-    if (!date) {
-      toast.error("Choose a date first");
-      return;
-    }
-    if (!isAuthenticated) {
-      toast.error("Log in to book this tour");
-      navigate("/auth", { state: { from: { pathname: `/tours/${tour._id}` } } });
-      return;
-    }
-    navigate("/booking", {
-      state: {
-        tourId: tour._id,
-        tourName: tour.name,
-        selectedDate: date,
-        participants: people,
-        totalPrice: base - off,
-        image: tour.images[0],
-        destination: tour.destination?.name,
-        duration: tour.duration.days,
-        pricing: tour.pricing,
-        userEmail: localStorage.getItem("userEmail"),
-        userId: localStorage.getItem("userId"),
-      },
-    });
-  };
+  // NOT FINISHED: tour booking
+  // const book = () => {
+  //   if (!date) {
+  //     toast.error("Choose a date first");
+  //     return;
+  //   }
+  //   if (!isAuthenticated) {
+  //     toast.error("Log in to book this tour");
+  //     navigate("/auth", { state: { from: { pathname: `/tours/${tour._id}` } } });
+  //     return;
+  //   }
+  //   navigate("/booking", {
+  //     state: {
+  //       tourId: tour._id,
+  //       tourName: tour.name,
+  //       selectedDate: date,
+  //       participants: people,
+  //       totalPrice: base - off,
+  //       image: tour.images[0],
+  //       destination: tour.destination?.name,
+  //       duration: tour.duration.days,
+  //       pricing: tour.pricing,
+  //       userEmail: localStorage.getItem("userEmail"),
+  //       userId: localStorage.getItem("userId"),
+  //     },
+  //   });
+  // };
 
   return (
     <aside className="sn-panel tour-cost">
@@ -121,19 +124,18 @@ const Cost = ({ tour }) => {
           <dd>{rupees(base - off)}</dd>
         </div>
       </dl>
-      {BOOKING_ENABLED ? (
-        <button type="button" className="sn-btn wide" onClick={book}>
-          Book this tour
-        </button>
-      ) : (
-        <p className="tour-soon">
-          Online booking is not open yet.{" "}
-          <Link to="/contact-Us" className="sn-link">
-            Write to us
-          </Link>{" "}
-          to ask about this tour.
-        </p>
-      )}
+      {/* NOT FINISHED: tour booking
+      <button type="button" className="sn-btn wide" onClick={book}>
+        Book this tour
+      </button>
+      */}
+      <p className="tour-soon">
+        Online booking is not open yet.{" "}
+        <Link to="/contact-Us" className="sn-link">
+          Write to us
+        </Link>{" "}
+        to ask about this tour.
+      </p>
     </aside>
   );
 };

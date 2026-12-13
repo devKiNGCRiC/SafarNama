@@ -57,6 +57,12 @@ Everything below the hero is one page, not a stack of bands:
   - Personal pages and forms use `size="low"`. Settings and notifications have no photo, only the maroon lattice wall.
 - **Lists of places, tours and stories** use the same photo card as the home page: `.tiles` and `.tile` in `place.scss`.
   `.tiles.long` alternates rows of two and three so a long list has some rhythm.
+- **Events** read like a wall calendar: the next event large, then one line per event under its month, each with a
+  tear-off leaf (`CalendarLeaf`). One event has a ticket with the date, places left and the register button.
+  The festival list below (`features/events/data/festivals.js`) is general knowledge; give a season there, never an exact date
+  that moves with the moon.
+- **Eco-guides** are for reading: a wide photo and short text in the list, then one column of at most 70 characters with the
+  contents beside it. In the article, `## ` starts a heading and `- ` a list item.
 - **The foot of every page** warms to sunset before the footer (`#main::after` in `base.css`).
 
 ## Colours

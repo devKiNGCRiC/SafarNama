@@ -59,12 +59,12 @@ notifications and presence.
   inbox, and content management for destinations, events, eco-guides and curated itinerary
   templates.
 
-### What's intentionally off by default
-- **Booking & payment** — the models and routes exist but are switched off
-  (`ENABLE_BOOKING=false`) until a real payment gateway is wired in; the UI hides every booking
-  entry point while it's off.
-- **Google/Facebook login** — the client components exist but are gated behind
-  `VITE_ENABLE_SOCIAL_LOGIN` and need your own OAuth app credentials to turn on.
+### Not finished, commented out in the code
+Search the code for `NOT FINISHED` to find every line.
+- **Tour booking and payment:** the pages, models and routes are written, but payments are only
+  simulated. They stay commented out until a real payment gateway is connected. The tour page
+  tells visitors to write in instead.
+- **Google/Facebook login:** only a first draft of the server code exists, and it cannot run yet.
 
 ## Tech stack
 
@@ -124,6 +124,13 @@ cd Server
 ADMIN_PASSWORD='<a strong password>' npm run create-admin
 ```
 
+Fill an empty Eco-guides page with six starter guides, published under the admin's name (safe to run twice):
+
+```bash
+cd Server
+npm run starter-guides
+```
+
 Road distances and driving times are looked up when a destination is created or moved. To fill in places
 that have none yet (slow on purpose, the free OpenStreetMap routing server allows one request a second):
 
@@ -141,7 +148,7 @@ retyping. The ones worth knowing about up front:
   to start and explains why if they're missing. `EMAIL_USERNAME`/`EMAIL_PASSWORD` are a Gmail
   address and an **app password** (not your login password), used for password-reset emails.
 - `client/.env`: `VITE_API_URL` points at the server. The `VITE_ENABLE_*` flags turn whole sections
-  of the UI on or off (booking/payment, social login) without a code change.
+  of the UI on or off (events, eco-guides, gallery, forum) without a code change.
 
 ## Tests and checks
 
@@ -173,8 +180,7 @@ Map boundaries: Survey of India, via [DataMeet](https://github.com/datameet/maps
 - A destination only appears on the map, and only shows a distance, once its latitude and longitude
   are filled in (Admin → Destinations → Edit).
 
-- Booking/payment and social login are built but switched off by default (see above) — turning
-  them on needs a real payment gateway and your own OAuth credentials respectively.
+- Tour booking, payment and social login are not finished and are commented out (see above).
 - Chat/presence state lives in the server's memory, so run a single server instance (see
   `DEPLOYMENT.md` if you need to scale that out).
 - The itinerary planner is only as good as the destination data behind it — thin or missing

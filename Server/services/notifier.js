@@ -1,6 +1,7 @@
 import UserModel from "../Models/userModel.js"; // also needed by populate()
 import "../Models/safargramPostModel.js";
 import "../Models/forumThreadModel.js";
+import "../Models/eventModel.js";
 import Notification from "../Models/notificationModel.js";
 import ChatBlock from "../Models/chatBlockModel.js";
 
@@ -24,6 +25,7 @@ export function serializeNotification(doc) {
     type: n.type,
     actor: n.actor,
     thread: n.thread ? { _id: n.thread._id, title: n.thread.title } : null,
+    event: n.event ? { _id: n.event._id, title: n.event.title } : null,
     post: n.post ? { _id: n.post._id, thumb: first ? { url: first.url, type: first.type } : null } : null,
     text: n.text || "",
     createdAt: n.createdAt,
@@ -32,20 +34,21 @@ export function serializeNotification(doc) {
 }
 
 export const populateNotification = (query) =>
-  query.populate("actor", ACTOR_FIELDS).populate("post", "media").populate("thread", "title");
+  query.populate("actor", ACTOR_FIELDS).populate("post", "media").populate("thread", "title").populate("event", "title");
 
 // Creates a notification and pushes it live. It must NEVER break the action that caused
 // it (a like should succeed even if notifying fails), so all errors are swallowed.
-export async function notify({ recipient, actor, type, post, comment, thread, reply, text }) {
+export async function notify({ recipient, actor, type, post, comment, thread, reply, event, text }) {
   try {
     if (!recipient || !actor || String(recipient) === String(actor)) return null; // never yourself
-    if (await ChatBlock.exists({ blocker: recipient, blocked: actor })) return null; // they blocked you
+    // they blocked you (but a cancelled event is something they still need to know)
+    if (type !== "event" && (await ChatBlock.exists({ blocker: recipient, blocked: actor }))) return null;
     const prefs = await UserModel.findById(recipient).select("preferences.notifications").lean();
     if (prefs?.preferences?.notifications?.[PREF_FOR[type]] === false) return null; // turned off in Settings
 
     let doc;
     try {
-      doc = await Notification.create({ recipient, actor, type, post, comment, thread, reply, text: text?.slice(0, 120) });
+      doc = await Notification.create({ recipient, actor, type, post, comment, thread, reply, event, text: text?.slice(0, 120) });
     } catch (error) {
       if (error.code === 11000) return null; // already notified (like / follow toggled again)
       throw error;
