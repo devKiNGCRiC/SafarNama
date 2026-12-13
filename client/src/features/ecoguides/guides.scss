@@ -20,7 +20,7 @@ $sindoor: var(--red);
   background: var(--paper);
   border-radius: var(--r-lg);
   overflow: hidden;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
   display: flex;
   flex-direction: column;
   .gd-cover {
@@ -103,7 +103,7 @@ $sindoor: var(--red);
   background: var(--paper);
   border-radius: var(--r-lg);
   overflow: hidden;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
   .gd-hero {
     max-height: 340px;
     overflow: hidden;
@@ -170,7 +170,7 @@ $sindoor: var(--red);
   background: var(--paper);
   border-radius: var(--r-lg);
   padding: 18px 22px 22px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
   h2 {
     margin: 0 0 12px;
     font-size: 1.15rem;

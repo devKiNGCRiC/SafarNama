@@ -53,7 +53,7 @@ $sindoor: var(--red);
   background: var(--paper);
   border-radius: var(--r-lg);
   padding: 20px 22px 22px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
   h2 {
     display: flex;
     align-items: center;
@@ -211,7 +211,7 @@ $sindoor: var(--red);
   gap: 8px;
   button {
     padding: 7px 14px;
-    border: 1.5px solid var(--ink);
+    border: 1px solid var(--edge);
     border-radius: var(--r-pill);
     background: var(--paper);
     font: inherit;
@@ -236,16 +236,15 @@ $sindoor: var(--red);
   justify-content: center;
   gap: 6px;
   border: 1px solid transparent;
-  border-radius: var(--r-md);
+  border-radius: var(--r-pill);
   padding: 8px 16px;
   font: inherit;
   font-weight: 700;
   font-size: var(--t-sm);
   cursor: pointer;
   color: #fff;
-  background: var(--main);
-  border: 2px solid var(--ink);
-  box-shadow: 0 3px 0 var(--ink);
+  background: linear-gradient(95deg, #cf4307, var(--main) 70%) border-box;
+  border: 1px solid transparent;
   &.big {
     width: 100%;
     padding: 13px 20px;
@@ -347,7 +346,7 @@ $sindoor: var(--red);
   gap: 12px;
 }
 .it-stop {
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
   border-radius: var(--r-lg);
   background: var(--paper);
   overflow: hidden;

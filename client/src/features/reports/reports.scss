@@ -24,7 +24,7 @@ $sindoor: var(--red);
   position: fixed;
   inset: 0;
   z-index: 3000;
-  background: rgba(8, 14, 61, 0.6);
+  background: rgba(30, 4, 10, 0.65);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -80,14 +80,13 @@ $sindoor: var(--red);
 .rp-btn {
   min-height: 44px;
   line-height: 1.2;
-  border-radius: var(--r-md);
+  border-radius: var(--r-pill);
   padding: 8px 18px;
   font-weight: 700;
   cursor: pointer;
   color: #fff;
-  background: var(--main);
-  border: 2px solid var(--ink);
-  box-shadow: 0 3px 0 var(--ink);
+  background: linear-gradient(95deg, #cf4307, var(--main) 70%) border-box;
+  border: 1px solid transparent;
   &.ghost {
     background: var(--paper);
     color: $ink;

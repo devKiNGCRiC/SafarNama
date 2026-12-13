@@ -34,16 +34,15 @@ $sindoor: var(--red);
 .ev-btn {
   min-height: 44px;
   line-height: 1.2;
-  border-radius: var(--r-md);
+  border-radius: var(--r-pill);
   padding: 9px 20px;
   font-weight: 700;
   cursor: pointer;
   color: #fff;
-  background: var(--main);
+  background: linear-gradient(95deg, #cf4307, var(--main) 70%) border-box;
   text-decoration: none;
   display: inline-block;
-  border: 2px solid var(--ink);
-  box-shadow: 0 3px 0 var(--ink);
+  border: 1px solid transparent;
   &:disabled {
     opacity: 0.55;
     cursor: not-allowed;
@@ -118,7 +117,7 @@ $sindoor: var(--red);
     scrollbar-width: none;
     button {
       flex: 0 0 auto;
-      border: 1.5px solid var(--ink);
+      border: 1px solid var(--edge);
       background: var(--paper);
       border-radius: var(--r-pill);
       padding: 6px 14px;
@@ -144,7 +143,7 @@ $sindoor: var(--red);
   background: var(--paper);
   border-radius: var(--r-lg);
   overflow: hidden;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
   display: flex;
   flex-direction: column;
   &.past {
@@ -266,7 +265,7 @@ $sindoor: var(--red);
   background: var(--paper);
   border-radius: var(--r-lg);
   overflow: hidden;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
   .ev-hero {
     height: 280px;
     background: var(--leaf);
@@ -321,7 +320,7 @@ $sindoor: var(--red);
   background: var(--paper);
   border-radius: var(--r-lg);
   overflow: hidden;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
   th,
   td {
     padding: 11px 14px;
@@ -343,7 +342,7 @@ $sindoor: var(--red);
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: rgba(8, 14, 61, 0.6);
+  background: rgba(30, 4, 10, 0.65);
   display: flex;
   align-items: center;
   justify-content: center;

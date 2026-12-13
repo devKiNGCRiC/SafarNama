@@ -36,7 +36,7 @@ $link: var(--leaf);
 
 .rv-form {
   background: var(--paper);
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
   border-radius: var(--r-lg);
   padding: 18px;
   margin-bottom: 20px;
@@ -103,14 +103,13 @@ $link: var(--leaf);
 .rv-btn {
   min-height: 44px;
   padding: 0 22px;
-  border-radius: var(--r-md);
-  background: var(--main);
+  border-radius: var(--r-pill);
+  background: linear-gradient(95deg, #cf4307, var(--main) 70%) border-box;
   color: #fff;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  border: 2px solid var(--ink);
-  box-shadow: 0 3px 0 var(--ink);
+  border: 1px solid transparent;
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;

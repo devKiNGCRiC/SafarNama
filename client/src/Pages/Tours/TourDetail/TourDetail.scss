@@ -10,7 +10,7 @@
   color: var(--ink-soft);
 }
 .tour-photo {
-  border: 3px solid var(--ink);
+  border: 1px solid var(--edge);
   width: 100%;
   height: clamp(220px, 38vw, 460px);
   object-fit: cover;

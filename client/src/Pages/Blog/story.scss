@@ -12,7 +12,7 @@
   }
   img,
   .sn-nophoto {
-    border: 3px solid var(--ink);
+    border: 1px solid var(--edge);
     width: 100%;
     aspect-ratio: 3 / 2;
     object-fit: cover;
@@ -86,7 +86,7 @@
   max-height: 560px;
   aspect-ratio: 3 / 2;
   object-fit: cover;
-  border: 3px solid var(--ink);
+  border: 1px solid var(--edge);
   border-radius: var(--r-lg);
   margin-block: var(--s-5);
 }
@@ -145,7 +145,7 @@
     border-color: var(--line);
   }
   img {
-    border: 3px solid var(--ink);
+    border: 1px solid var(--edge);
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;

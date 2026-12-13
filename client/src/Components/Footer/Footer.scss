@@ -1,7 +1,7 @@
 .foot {
-  background: var(--night);
+  background: linear-gradient(var(--night), var(--night-deep));
   color: var(--on-dark);
-  border-bottom: 10px solid;
+  border-bottom: 6px solid;
   border-image: linear-gradient(90deg, var(--saffron) 33.4%, #fff 0 66.7%, var(--leaf-bright) 0) 10;
   font-size: var(--t-sm);
   a:hover {
@@ -20,7 +20,7 @@
     font-size: var(--t-md);
     font-stretch: 100%;
     font-size: var(--t-lg);
-    color: var(--yellow);
+    color: var(--gold);
     margin-bottom: var(--s-1);
   }
   li a {
@@ -61,7 +61,11 @@
     display: flex;
     margin-inline: -12px;
   }
-  a {
+  p a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  ul a {
     display: inline-flex;
     align-items: center;
     justify-content: center;

@@ -59,16 +59,15 @@ $sindoor: var(--red);
   min-height: 44px;
   line-height: 1.2;
   display: inline-block;
-  border-radius: var(--r-md);
+  border-radius: var(--r-pill);
   padding: 7px 16px;
   font-weight: 700;
   font-size: var(--t-sm);
   cursor: pointer;
   color: #fff;
-  background: var(--main);
+  background: linear-gradient(95deg, #cf4307, var(--main) 70%) border-box;
   text-decoration: none;
-  border: 2px solid var(--ink);
-  box-shadow: 0 3px 0 var(--ink);
+  border: 1px solid transparent;
   &.ghost {
     background: var(--paper);
     color: $ink;
@@ -149,7 +148,7 @@ $sindoor: var(--red);
   padding: 14px 16px;
   color: $ink;
   text-decoration: none;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
   b {
     font-size: 1.7rem;
   }
@@ -176,7 +175,7 @@ a.ad-stat:hover {
   background: var(--paper);
   border-radius: var(--r-lg);
   padding: 4px 18px 14px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
 }
 .ad-row {
   display: flex;
@@ -225,7 +224,7 @@ a.ad-stat:hover {
   background: var(--paper);
   border-radius: var(--r-lg);
   overflow: hidden;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
   th,
   td {
     padding: 10px 14px;
@@ -257,7 +256,7 @@ a.ad-stat:hover {
   gap: 8px;
   margin-bottom: 14px;
   button {
-    border: 1.5px solid var(--ink);
+    border: 1px solid var(--edge);
     background: var(--paper);
     border-radius: var(--r-pill);
     padding: 6px 16px;
@@ -276,7 +275,7 @@ a.ad-stat:hover {
   border-radius: var(--r-lg);
   padding: 14px 18px;
   margin-bottom: 12px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
 }
 .ad-report {
   display: flex;

@@ -22,7 +22,7 @@
 .sg-panel {
   background: var(--paper);
   border-radius: var(--r-lg);
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
   padding: 16px;
   margin-bottom: 16px;
   h4 {
@@ -215,14 +215,13 @@
 .sg-btn {
   min-height: 44px;
   line-height: 1.2;
-  border-radius: var(--r-md);
+  border-radius: var(--r-pill);
   padding: 9px 18px;
   font-weight: 600;
   cursor: pointer;
-  background: var(--main);
+  background: linear-gradient(95deg, #cf4307, var(--main) 70%) border-box;
   color: #fff;
-  border: 2px solid var(--ink);
-  box-shadow: 0 3px 0 var(--ink);
+  border: 1px solid transparent;
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
@@ -257,7 +256,7 @@
 .sg-card {
   background: var(--paper);
   border-radius: var(--r-lg);
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
   margin-bottom: 20px;
   overflow: hidden;
 }
@@ -492,7 +491,7 @@
 .sg-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(8, 14, 61, 0.6);
+  background: rgba(30, 4, 10, 0.65);
   z-index: 2000;
   display: flex;
   align-items: center;
@@ -728,7 +727,7 @@
   scrollbar-color: var(--line-strong) transparent;
   button {
     flex: 0 0 auto;
-    border: 1.5px solid var(--ink);
+    border: 1px solid var(--edge);
     background: var(--paper);
     border-radius: var(--r-pill);
     padding: 6px 14px;

@@ -4,11 +4,12 @@ How SafarNama looks, and where each part is decided in the code.
 
 ## The idea
 
-Indian highway truck art, the "Horn OK Please" kind. Flat bright colours, black painted edges, lotus
-borders, marigold garlands and a painted lorry on the road. It should feel festive and hand-painted.
+A travel film set in a palace. Real photos and film of India fill the screen, framed by maroon, gold and
+ivory, with arches, painted doors and fort walls. The saffron sections, the big title and the glass cards
+come from the first SafarNama.
 
-The yellow-capped kilometre stone is the second thing people remember. It always carries a real number
-(the distance from the visitor's chosen city), so it is never just decoration.
+The yellow-capped kilometre stone always carries a real number (the distance from the visitor's chosen
+city), so it is never just decoration.
 
 ## Wordmark
 
@@ -27,38 +28,46 @@ Defined once in `client/src/styles/tokens.css`. Stylesheets use the names.
 
 | Name | Value | Used for |
 |---|---|---|
-| `--saffron` | `#ff9933` | Sunburst rays, large painted areas |
-| `--yellow` | `#ffc812` | Current tab, stones, secondary buttons |
-| `--red` | `#cf1020` | Main buttons, likes, errors, deleting |
-| `--leaf` / `--leaf-bright` | `#0c6b06` / `#138808` | Links and green text / large green areas |
-| `--blue` | `#1746c8` | Illustrations, tags |
-| `--night` | `#0f1a63` | Footer and dark sections |
-| `--page` / `--paper` | `#fffcf5` / `#ffffff` | Page background / cards and fields |
-| `--ink` / `--ink-soft` | `#17110d` / `#54453d` | Text and painted edges / secondary text |
+| `--night` / `--night-deep` | `#4a0a18` / `#2b030b` | Maroon: navbar, footer, dark sections, page titles |
+| `--gold` | `#e3b556` | Titles on maroon, arch frames, buttons on dark ground |
+| `--edge` | `#dcbf86` | The fine line around cards and chips |
+| `--page` / `--paper` | `#fffaf0` / `#ffffff` | Ivory page / cards and fields |
+| `--saffron` | `#ff9933` | Saffron sections and icon stones |
+| `--red` | `#cf1020` | Main buttons (with an orange start), likes, errors, deleting |
+| `--yellow` | `#ffc812` | Current tab, milestones, stars |
+| `--leaf` / `--leaf-bright` | `#0c6b06` / `#138808` | Links / large green areas |
+| `--peacock` / `--blue` | `#0d4f4c` / `#1b3d7a` | Doors, stories section, season cards |
+| `--ink` / `--ink-soft` | `#17110d` / `#54453d` | Text / secondary text |
 
-Text on yellow, saffron or white is `--ink`. White text only goes on red, green, blue and night.
-Saffron, white and green may sit together as colours, but the national flag and the Ashoka Chakra are
-never used as decoration.
+Text on yellow, gold, saffron or ivory is dark. White text only goes on maroon, red, green, peacock, blue
+or a darkened photo. The national flag and the Ashoka Chakra are never used as decoration; the three
+colours may be used as a thin line.
 
 ## Type
 
-- **Yatra One** (`--font-display`): `h1` and `h2` only. It has one weight and includes Devanagari.
-- **Anek Latin**, with Anek Devanagari for Hindi: everything else.
+- **Rozha One** (`--font-display`): `h1`, `h2`, card titles and big Hindi names. One weight, Latin and Devanagari.
+- **Mukta** (`--font`): everything else, in both scripts.
 
 Sizes run from `--t-xs` (13px) to `--t-3xl`. Nothing is smaller than `--t-xs` apart from the lettering
 on a stone or a tab label. Headings and buttons use sentence case.
 
-## Painted parts
+## Royal parts
 
-- **Edges**: cards, buttons, chips and photos have a 2 or 3px `--ink` border. Buttons also have a solid
-  `--ink` drop under them. Soft grey shadows are for menus and dialogs only.
-- **Ornaments**: `client/src/Assets/art/` has the lotus border, marigold toran, rangoli, jaali lattice and the
-  hero road scene, all as SVG. `.sn-trim` and `.sn-jaali` in `ui.scss` place the border and the lattice.
-- **Inner pages** get sunburst rays and a corner rangoli from `#main` in `base.css`. Give a page its own
-  background only when it needs one, or it will hide them.
+- `.arch`: a palace window with a gold frame. Put one image or one wrapper inside it.
+- `.fort`: a maroon band whose top edge is a fort wall. `.sn-jaali` adds the lattice.
+- `.sn-trim`: the red and gold lace above the footer.
+- `client/src/Assets/art/`: the door, lace, lattice, jaali and rangoli, all SVG.
 - **Icons** come from `lucide-react`. Don't use emojis.
-- **Motion**: the lorry drives in once. Anything that moves by itself must stop for visitors who have asked
-  their device for reduced motion.
+
+## Photos and film
+
+- `client/src/Assets/india/` holds the home page photos (900px and 1600 to 1920px wide, WebP) and a 2.3 MB looping film.
+- Every photo there needs a line in `client/src/config/photoCredits.js`. The list is shown on the About page
+  because the licences ask for it. If you replace a photo with your own, remove its line.
+- A caption may only name a place if the photo was taken there.
+- Text on a photo always has a dark gradient behind it.
+- **Motion**: the hero scenes have a pause button, and stay still for visitors who have asked their device for
+  reduced motion. Anything new that moves by itself must do the same.
 
 ## Layout
 

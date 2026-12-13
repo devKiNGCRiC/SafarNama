@@ -1,22 +1,27 @@
-// White bar with a strip of painted lorry trim along the bottom.
+// Dark glass over the page, with a thread of the three colours along the bottom.
 .nav {
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: var(--paper);
-  color: var(--ink);
-  &::after {
+  color: var(--on-dark);
+  // on a layer of its own: a filter on .nav itself would trap the full-screen drawer inside the bar
+  &::before {
     content: "";
-    display: block;
-    height: 12px;
-    background: url("../../Assets/art/border.svg") center / auto 12px repeat-x var(--ink);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(38, 5, 12, 0.93);
+    backdrop-filter: blur(14px);
+    border-bottom: 3px solid;
+    border-image: linear-gradient(90deg, var(--saffron) 33.3%, #fff 0 66.6%, var(--leaf-bright) 0) 1;
   }
 }
 .nav-bar {
   display: flex;
   align-items: center;
   gap: var(--s-5);
-  height: calc(var(--nav-h) - 12px);
+  height: var(--nav-h);
+  padding-bottom: 3px;
 }
 .nav-logo {
   display: flex;
@@ -41,14 +46,15 @@
     gap: 4px;
     min-height: 44px;
     padding: 0 0.8rem;
-    border-radius: var(--r-md);
+    border-radius: var(--r-pill);
     font-weight: 600;
     &:hover {
-      background: var(--tint);
+      background: rgba(255, 255, 255, 0.13);
     }
   }
   > a.active {
     background: var(--yellow);
+    color: var(--ink);
   }
 }
 .nav-actions {
@@ -66,7 +72,7 @@
   height: 44px;
   border-radius: var(--r-md);
   &:hover {
-    background: var(--tint);
+    background: rgba(255, 255, 255, 0.13);
   }
   .chat-badge {
     position: absolute;
@@ -89,7 +95,7 @@
     align-items: center;
     justify-content: center;
     background: var(--saffron);
-    border: 2px solid var(--ink);
+    border: 1px solid var(--edge);
     color: var(--ink);
     font-weight: 700;
   }
@@ -167,7 +173,7 @@
 .nav-scrim {
   position: absolute;
   inset: 0;
-  background: rgba(8, 14, 61, 0.6);
+  background: rgba(30, 4, 10, 0.65);
 }
 .nav-drawer {
   position: absolute;

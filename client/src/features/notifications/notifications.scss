@@ -28,9 +28,9 @@ $sindoor: var(--red);
     width: 44px;
     height: 44px;
     border-radius: var(--r-md);
-    color: var(--ink);
+    color: inherit;
     &:hover {
-      background: var(--tint);
+      background: rgba(255, 255, 255, 0.13);
     }
     .nt-count {
       position: absolute;
@@ -146,14 +146,13 @@ $sindoor: var(--red);
   cursor: pointer;
 }
 .nt-btn {
-  border-radius: var(--r-md);
+  border-radius: var(--r-pill);
   padding: 8px 16px;
   font-weight: 600;
   cursor: pointer;
   color: #fff;
-  background: var(--main);
-  border: 2px solid var(--ink);
-  box-shadow: 0 3px 0 var(--ink);
+  background: linear-gradient(95deg, #cf4307, var(--main) 70%) border-box;
+  border: 1px solid transparent;
   &.ghost {
     background: var(--paper);
     color: $ink;
@@ -178,7 +177,7 @@ $sindoor: var(--red);
   margin: 0 auto;
   background: var(--paper);
   border-radius: var(--r-lg);
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
   overflow: hidden;
   .nt-page-head {
     display: flex;

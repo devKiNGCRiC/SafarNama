@@ -37,10 +37,47 @@
     opacity: 0.09;
   }
 }
-// Painted lorry trim between bands
+// Gold and red lace between bands
 .sn-trim {
-  height: 24px;
-  background: url("../Assets/art/border.svg") center / auto 24px repeat-x var(--ink);
+  height: 22px;
+  background: url("../Assets/art/lace.svg") center / auto 22px repeat-x #a81226;
+}
+// A dark band that starts with the leaf-shaped battlements of a Rajput fort, over whatever is above it
+.fort {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: -27px 0 auto;
+    height: 28px;
+    background: var(--night);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cpath d='M0 30V22H4C4 11 14 10 20 0C26 10 36 11 36 22H40V30Z'/%3E%3C/svg%3E") 50% 0 / auto 100% repeat-x;
+    pointer-events: none;
+  }
+}
+// A palace window: a gold edge around whatever is inside
+.arch {
+  --frame: var(--gold);
+  --window: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V36Q0 28 7.5 27.5Q7 19.5 16.5 18Q16.5 11 26.5 10.5Q28.5 5 38.5 5Q46.5 4.5 50 0Q53.5 4.5 61.5 5Q71.5 5 73.5 10.5Q83.5 11 83.5 18Q93 19.5 92.5 27.5Q100 28 100 36V100Z'/%3E%3C/svg%3E");
+  position: relative;
+  display: block;
+  aspect-ratio: 10 / 13;
+  background: var(--frame);
+  mask: var(--window) center / 100% 100% no-repeat;
+  > * {
+    position: absolute;
+    inset: var(--rim, 3px) var(--rim, 3px) 0;
+    width: calc(100% - 2 * var(--rim, 3px));
+    height: calc(100% - var(--rim, 3px));
+    overflow: hidden;
+    background: var(--night-deep);
+    mask: inherit;
+  }
+  img,
+  .sn-nophoto {
+    object-fit: cover;
+  }
 }
 
 // Title row at the top of every inner page
@@ -79,60 +116,54 @@
   }
 }
 
-// Buttons: painted signs with a black edge. Red for the main action, yellow on dark or red ground.
+// Buttons: saffron to red for the main action, gold on dark ground.
 .sn-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
   min-height: 46px;
-  padding: 0.5rem 1.25rem;
-  border: 2px solid var(--ink);
-  border-radius: var(--r-md);
-  background: var(--main);
+  padding: 0.5rem 1.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  background: linear-gradient(95deg, #cf4307, var(--main) 70%) border-box;
   color: #fff;
-  box-shadow: 0 3px 0 var(--ink);
   font-weight: 700;
   font-size: var(--t-md);
   line-height: 1.2;
   text-align: center;
-  transition: background-color 0.15s;
+  transition:
+    filter 0.15s,
+    background-color 0.15s;
   svg {
     flex: none;
   }
   &:hover {
-    background: var(--main-deep);
+    filter: brightness(0.9);
   }
   &:active {
-    translate: 0 3px;
-    box-shadow: none;
+    translate: 0 1px;
   }
   &.yellow {
-    background: var(--yellow);
-    color: var(--ink);
-    &:hover {
-      background: #ffdb5c;
-    }
+    background: linear-gradient(#f8d27c, #dca73c) border-box;
+    color: var(--night-deep);
   }
   &.ghost {
     background: var(--paper);
+    border-color: var(--edge);
     color: var(--ink);
     &:hover {
       background: var(--yellow-tint);
     }
   }
+  &.dark-btn,
   &.danger {
-    background: var(--ink);
-    &:hover {
-      background: var(--main-deep);
-    }
+    background: var(--night);
   }
   &.small {
     min-height: 40px;
     padding: 0.35rem 0.875rem;
     font-size: var(--t-sm);
-    border-width: 1.5px;
-    box-shadow: 0 2px 0 var(--ink);
   }
   &.wide {
     width: 100%;
@@ -185,7 +216,7 @@
   gap: var(--s-2);
   min-height: 40px;
   padding: 0.25rem 1rem;
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--edge);
   border-radius: var(--r-pill);
   background: var(--paper);
   color: var(--ink);
@@ -198,7 +229,7 @@
   &.active,
   &[aria-pressed="true"] {
     background: var(--main);
-    border-color: var(--ink);
+    border-color: transparent;
     color: #fff;
   }
 }
@@ -315,8 +346,9 @@ textarea.sn-input {
 
 .sn-panel {
   background: var(--paper);
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
   border-radius: var(--r-lg);
+  box-shadow: 0 10px 30px -18px rgba(74, 10, 24, 0.45);
   padding: clamp(1rem, 0.6rem + 1.6vw, 1.75rem);
 }
 .sn-grid {
@@ -483,7 +515,7 @@ textarea.sn-input {
   box-shadow: var(--shadow-pop);
   overscroll-behavior: contain;
   &::backdrop {
-    background: rgba(8, 14, 61, 0.6);
+    background: rgba(30, 4, 10, 0.65);
   }
   > header {
     position: sticky;

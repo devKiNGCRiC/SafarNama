@@ -110,15 +110,14 @@ $sindoor: var(--red);
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: var(--r-md);
+  border-radius: var(--r-pill);
   padding: 9px 20px;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
   color: #fff;
-  background: var(--main);
-  border: 2px solid var(--ink);
-  box-shadow: 0 3px 0 var(--ink);
+  background: linear-gradient(95deg, #cf4307, var(--main) 70%) border-box;
+  border: 1px solid transparent;
   &.ghost {
     background: var(--paper);
     color: $ink;

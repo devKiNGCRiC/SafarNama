@@ -1,74 +1,112 @@
-// The hero: sunburst, marigold toran, painted lettering, and the road with a lorry on it.
+// Full-screen scenes of India behind the name, with palace-window buttons to change them.
 .hero {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  min-height: min(860px, calc(100svh - var(--nav-h)));
-  background: var(--saffron);
-  text-align: center;
+  min-height: max(100svh, 620px);
+  margin-top: calc(-1 * var(--nav-h)); // the picture runs up behind the glass navbar
+  padding: calc(var(--nav-h) + var(--s-5)) var(--gutter) 46px;
+  overflow: hidden;
+  background: #14222e;
+  color: #fff;
+  @media (max-width: 768px) {
+    min-height: max(calc(100svh - 60px), 620px);
+  }
 }
-.hero-rays {
+.hero-scenes {
   position: absolute;
-  z-index: -2;
-  left: 50%;
-  bottom: 12%;
-  width: 300vmax;
-  height: 300vmax;
-  translate: -50% 50%;
-  background:
-    radial-gradient(circle, #fff3b8 0 5%, transparent 22%),
-    repeating-conic-gradient(var(--yellow) 0 6deg, var(--saffron) 6deg 12deg);
-  animation: hero-turn 240s linear infinite;
-}
-.hero-toran {
-  height: clamp(84px, 13svh, 130px);
-  margin-bottom: clamp(-3rem, -4svh, -1.5rem);
-  background: url("../../Assets/art/toran.svg") top center / auto 100% repeat-x;
-  filter: drop-shadow(0 4px 3px rgba(23, 17, 13, 0.25));
-}
-.hero-board {
-  position: relative;
-  z-index: 1;
-  padding: var(--s-5) var(--gutter) var(--s-4);
-  // the middle of the picture is open sky, so it can rise behind the search box
-  margin-bottom: -72px;
-  @media (min-width: 900px) {
-    margin-bottom: max(-9vw, -150px);
+  inset: var(--nav-h) 0 0;
+  z-index: -1;
+  > div {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.4s;
+    &.on {
+      opacity: 1;
+    }
   }
-  .sn-wordmark {
-    display: block;
-    font-size: min(14.2vw, 16svh, 10rem);
-    --lift: 0.045em;
+  img,
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .on img {
+    animation: hero-drift 14s linear both;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(60% 45% at 50% 50%, rgba(16, 8, 14, 0.36), transparent),
+      linear-gradient(rgba(16, 8, 14, 0.3), transparent 30%, transparent 55%, rgba(30, 4, 10, 0.55) 80%, rgba(30, 4, 10, 0.95));
   }
 }
-.hero-hindi {
-  display: block;
-  margin-top: 0.2em;
-  font-size: clamp(1.5rem, 1rem + 2.2vw, 2.5rem);
-  line-height: 1.2;
-  color: var(--night);
+@keyframes hero-drift {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.12);
+  }
 }
-.hero-line {
-  max-width: 80ch;
-  margin: var(--s-1) auto 0;
-  font-size: var(--t-lg);
+
+.hero-main {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  h1 {
+    font-size: clamp(3.25rem, min(14vw, 21svh), 11.5rem);
+    line-height: 1;
+    .sn-wordmark {
+      filter: drop-shadow(0 0 40px rgba(255, 153, 51, 0.45));
+    }
+  }
+}
+.hero-tag {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 var(--s-4);
+  margin: var(--s-3) 0 var(--s-5);
+  font-size: clamp(1.125rem, 1rem + 0.8vw, 1.625rem);
   font-weight: 600;
-  line-height: 1.4;
-  text-wrap: balance;
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.8),
+    0 2px 14px rgba(0, 0, 0, 0.8);
+  [lang] {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.45em;
+    color: #ffd591;
+  }
+  @media (min-width: 620px) {
+    [lang] {
+      padding-right: var(--s-4);
+      border-right: 2px solid rgba(255, 255, 255, 0.55);
+      line-height: 1.2;
+    }
+  }
 }
 .hero-search {
   display: flex;
   align-items: center;
-  gap: var(--s-2);
-  max-width: 640px;
-  margin: var(--s-4) auto 0;
-  padding: 6px 6px 6px 16px;
-  background: #fff;
-  border: 3px solid var(--ink);
+  gap: var(--s-3);
+  width: min(700px, 100%);
+  padding: 7px 7px 7px var(--s-5);
   border-radius: var(--r-pill);
-  box-shadow: 0 5px 0 var(--ink);
+  background: #fff;
+  color: var(--ink);
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 0 8px rgba(255, 255, 255, 0.2),
+    0 18px 50px rgba(0, 0, 0, 0.45);
   > svg {
     flex: none;
     color: var(--red);
@@ -78,25 +116,31 @@
     min-width: 0;
     height: 48px;
     border: 0;
+    outline: 0;
     background: none;
-    font-weight: 500;
-    &:focus {
-      outline: none;
-    }
+    font-size: var(--t-md);
   }
   &:focus-within {
     box-shadow:
-      0 5px 0 var(--ink),
-      0 0 0 6px var(--night);
+      0 0 0 4px var(--yellow),
+      0 18px 50px rgba(0, 0, 0, 0.45);
   }
   .sn-btn {
-    border-radius: var(--r-pill);
-    min-height: 48px;
-    box-shadow: none;
-    translate: none;
+    min-height: 50px;
+    padding-inline: 1.6rem;
+  }
+  @media (max-width: 520px) {
+    padding-left: var(--s-4);
+    .sn-btn {
+      width: 50px;
+      padding: 0;
+      span {
+        display: none;
+      }
+    }
   }
 }
-.hero-tags {
+.hero-links {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -105,110 +149,108 @@
   a {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    min-height: 40px;
-    padding: 0 0.9rem;
-    border: 2px solid var(--ink);
+    gap: var(--s-2);
+    min-height: 42px;
+    padding: 0.25rem 1.1rem;
+    border: 1px solid rgba(255, 255, 255, 0.45);
     border-radius: var(--r-pill);
-    background: var(--night);
-    color: #fff;
+    background: rgba(24, 12, 18, 0.5);
+    backdrop-filter: blur(10px);
     font-weight: 600;
-    font-size: var(--t-sm);
+    transition: background-color 0.2s;
+    &:hover {
+      background: var(--red);
+    }
   }
-  li:nth-child(2) a {
-    background: var(--leaf);
-  }
-  li:nth-child(3) a {
-    background: var(--red);
-  }
-  li:nth-child(4) a {
-    background: var(--blue);
-  }
-  a:hover {
-    background: var(--ink) !important;
-  }
-}
-
-.hero-scene {
-  position: relative;
-  margin-top: auto;
-  > img {
-    display: block;
-    // never smaller than this, so phones see the middle of the picture rather than a tiny strip
-    width: max(100%, 1200px);
-    max-width: none;
-    height: auto;
-    position: relative;
-    left: 50%;
-    translate: -50% 0;
-    margin-bottom: -1px;
-  }
-  .truck {
-    position: absolute;
-    bottom: 14px;
-    left: 4%;
-    width: clamp(190px, 21vw, 400px);
-    animation: truck-in 2.6s cubic-bezier(0.15, 0.7, 0.25, 1) backwards;
-  }
-}
-.hero-road {
-  height: clamp(44px, 5vw, 72px);
-  border-top: 8px solid;
-  border-image: repeating-linear-gradient(90deg, var(--yellow) 0 28px, var(--ink) 28px 56px) 8;
-  background:
-    repeating-linear-gradient(90deg, #fff 0 48px, transparent 48px 96px) center / 100% 4px no-repeat,
-    #2b2622;
-}
-
-.truck {
-  position: relative;
-  z-index: 1;
-  container-type: inline-size;
   svg {
+    color: #ffc46b;
+  }
+}
+
+.hero-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-4) var(--s-6);
+  width: 100%;
+  max-width: 1500px;
+  margin: var(--s-4) auto 0;
+}
+.hero-place {
+  font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.4rem);
+  font-weight: 500;
+  line-height: 1.3;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
+  animation: hero-rise 0.8s both;
+  [lang] {
     display: block;
-    width: 100%;
-    overflow: visible;
+    font-family: var(--font-display);
+    font-size: clamp(3rem, min(7.5vw, 14svh), 7rem);
+    line-height: 1.25;
+    font-weight: 400;
   }
-  .truck-name {
-    position: absolute;
-    left: 5%;
-    top: 31%;
-    width: 61%;
-    display: flex;
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+.hero-pick {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-3);
+  button:not(.hero-pause) {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    font-size: var(--t-sm);
+    font-weight: 600;
+    text-shadow: 0 1px 6px #000;
+    transition: translate 0.3s;
+  }
+  .arch {
+    --frame: rgba(255, 255, 255, 0.75);
+    width: clamp(62px, 6vw, 92px);
+  }
+  [aria-pressed="true"] {
+    translate: 0 -10px;
+    .arch {
+      --frame: var(--yellow);
+    }
+  }
+}
+.hero-pause {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: var(--s-1);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  background: rgba(24, 12, 18, 0.5);
+}
+@media (max-width: 860px) {
+  .hero-foot {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+  .hero-place [lang] {
+    font-size: clamp(2.5rem, 8svh, 4rem);
+  }
+  .hero-pick {
     justify-content: center;
-    font-size: 10cqw;
-    --lift: 0.04em;
+    gap: clamp(6px, 2vw, 14px);
+    .arch {
+      width: clamp(44px, 12.5vw, 80px);
+    }
+    button:not(.hero-pause) {
+      font-size: var(--t-xs);
+    }
   }
-  .truck-hindi {
-    font: 400 25px var(--font-display);
-    fill: #fff;
-  }
-}
-.truck-wheel {
-  animation: wheel 2.6s cubic-bezier(0.15, 0.7, 0.25, 1);
-}
-@keyframes truck-in {
-  from {
-    transform: translateX(-70vw);
-  }
-}
-@keyframes wheel {
-  from {
-    transform: rotate(-1440deg);
-  }
-}
-@keyframes hero-turn {
-  to {
-    rotate: 360deg;
-  }
-}
-@media (max-width: 768px) {
-  .hero {
-    min-height: min(860px, calc(100svh - var(--nav-h) - 60px)); // the tab bar covers the rest
-  }
-}
-@media (max-width: 480px) {
-  .hero-search .sn-btn span {
-    display: none;
+  .hero-pause {
+    margin: 0;
+    align-self: center;
   }
 }

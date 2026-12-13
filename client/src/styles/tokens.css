@@ -1,8 +1,7 @@
 /* SafarNama design tokens: the only place colours, type, spacing and corners are decided.
    Component stylesheets use these names and never their own hex values. */
 :root {
-  /* Truck-art palette: the flag's saffron, white, green and navy, plus the red, yellow and black every
-     painted highway truck wears. */
+  /* Film and palace: saffron, red and green from the flag, with maroon, peacock and gold from old palaces */
   --saffron: #ff9933;
   --saffron-deep: #e8590c;
   --yellow: #ffc812;
@@ -14,28 +13,31 @@
   --red-tint: #ffe4e1;
   --leaf: #0c6b06; /* flag green, darker so it can carry text on white and on yellow */
   --leaf-bright: #138808;
-  --blue: #1746c8;
+  --blue: #1b3d7a;
+  --peacock: #0d4f4c;
+  --gold: #e3b556;
 
   /* The main action colour */
   --main: var(--red);
   --main-deep: var(--red-deep);
 
-  /* Surfaces: warm white pages, navy for dark areas */
+  /* Surfaces: ivory pages, maroon for dark areas */
   --paper: #ffffff;
-  --page: #fffcf5;
-  --tint: #ffeccc;
-  --night: #0f1a63;
-  --night-deep: #080e3d;
-  --night-lift: #22329a;
+  --page: #fffaf0;
+  --tint: #fbeacb;
+  --night: #4a0a18;
+  --night-deep: #2b030b;
+  --night-lift: #7c1a2d;
 
   /* Text */
   --ink: #17110d;
-  --ink-soft: #54453d; /* 9:1 on white, 5.5:1 on the saffron rays */
-  --on-dark: #fff8ea;
-  --on-dark-soft: #d3d6f5;
+  --ink-soft: #54453d; /* 9:1 on white, and readable on saffron */
+  --on-dark: #fff6e6;
+  --on-dark-soft: #f0d8c4;
 
   /* Lines */
-  --line: #f0d9b5;
+  --line: #efdcb8;
+  --edge: #dcbf86; /* the fine gold edge on cards and buttons */
   --line-strong: #a98d68;
 
   /* Wordmark only (see docs/DESIGN.md) */
@@ -43,9 +45,9 @@
   --brand-yellow: #f4e809;
 
   /* Type */
-  --font: "Anek Latin", "Anek Devanagari", system-ui, "Segoe UI", sans-serif;
-  --font-display: "Yatra One", "Anek Devanagari", "Anek Latin", system-ui, sans-serif; /* painted railway-sign lettering */
-  --font-wordmark: "Shrikhand", "Anek Latin", cursive;
+  --font: "Mukta", system-ui, "Segoe UI", sans-serif;
+  --font-display: "Rozha One", "Mukta", Georgia, serif; /* film-title lettering, Latin and Devanagari */
+  --font-wordmark: "Shrikhand", "Mukta", cursive;
   --t-xs: 0.8125rem;
   --t-sm: 0.9375rem;
   --t-md: 1.0625rem;
@@ -66,8 +68,8 @@
 
   /* Corners: controls, panels, pills. --r-stone is the milestone shape. */
   --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 14px;
+  --r-md: 12px;
+  --r-lg: 18px;
   --r-pill: 999px;
   --r-stone: 999px 999px 6px 6px;
 

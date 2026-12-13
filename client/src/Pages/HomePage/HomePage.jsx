@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Binoculars,
-  BookOpen,
   CalendarDays,
+  Camera,
   CloudRain,
   Compass,
   Flower2,
@@ -11,20 +11,19 @@ import {
   HandHeart,
   Landmark,
   Leaf,
+  MapPin,
   MapPinned,
   Mountain,
   MountainSnow,
   Plus,
   Route,
   Snowflake,
-  Sparkles,
   Star,
   Sun,
   Tent,
   TreePine,
   Trees,
   Umbrella,
-  Users,
   Waves,
   Wheat,
   Wind,
@@ -46,24 +45,29 @@ import usePublicStats from "../../Components/Home/usePublicStats";
 import Hero from "../../Components/Home/Hero";
 import Photo from "../../Components/common/Photo";
 import Wordmark from "../../Components/common/Wordmark";
-import DestinationCard from "../../Components/Place/DestinationCard";
 import StartCity from "../../Components/Place/StartCity";
 import IndiaMap from "../../Components/Map/IndiaMap";
 import india from "../../Components/Map/india-paths.json";
 import Subscribe from "../../Components/Subscribe/Subscribe";
 import whyPhoto from "../../Assets/why-safarnama.webp";
+import flowersPhoto from "../../Assets/india/flowers-900.webp";
+import flowersWide from "../../Assets/india/flowers-1920.webp";
+import raftingPhoto from "../../Assets/india/rafting-900.webp";
+import rhinoPhoto from "../../Assets/india/rhino-900.webp";
+import campingPhoto from "../../Assets/india/camping-900.webp";
+import paraglidingPhoto from "../../Assets/india/paragliding-900.webp";
+import rootPhoto from "../../Assets/india/root-bridge-900.webp";
+import camelPhoto from "../../Assets/india/camel-900.webp";
+import camelWide from "../../Assets/india/camel-1920.webp";
 import "./HomePage.scss";
 
 const STATES = india.states.map((s) => s.name);
 
-const DOORS = [
+const GATES = [
   { to: "/destinations", title: "Explore destinations", text: "Valleys, forests, forts and beaches", icon: Compass },
   { to: "/itinerary", title: "Plan your yatra", text: "A day-by-day route, made for you", icon: Route },
-  { to: "/safargram", title: "Join SafarGram", text: "Photos and stories from the road", icon: Sparkles },
+  { to: "/safargram", title: "Join SafarGram", text: "Photos and stories from the road", icon: Camera },
 ];
-
-// What Indian lorries have always said to the car behind
-const SIGNS = ["Horn OK please", "शुभ यात्रा", "Use dipper at night", "फिर मिलेंगे", "Awaaz do", "धीरे चलें", "Keep distance", "यात्रा मंगलमय हो"];
 
 const CATEGORIES = [
   { name: "All", icon: Globe },
@@ -74,14 +78,17 @@ const CATEGORIES = [
   { name: "Beach", icon: Umbrella },
 ];
 
+// `to` is the activity name stored on destinations
 const ACTIVITIES = [
-  { name: "Trekking", to: "Trekking", text: "Find trails", icon: MountainSnow },
-  { name: "River rafting", to: "Rafting", text: "Find rapids", icon: Waves },
-  { name: "Wildlife safari", to: "Wildlife Safari", text: "Find parks", icon: Binoculars },
-  { name: "Camping", to: "Camping", text: "Find campsites", icon: Tent },
-  { name: "Paragliding", to: "Paragliding", text: "Find launch sites", icon: Wind },
-  { name: "Hiking", to: "Hiking", text: "Find easy walks", icon: TreePine },
+  { name: "Trekking", to: "Trekking", text: "Walk into the Valley of Flowers", photo: flowersPhoto, icon: MountainSnow },
+  { name: "River rafting", to: "Rafting", text: "Ride the Beas at Manali", photo: raftingPhoto, icon: Waves },
+  { name: "Wildlife safari", to: "Wildlife Safari", text: "Meet the one-horned rhino", photo: rhinoPhoto, icon: Binoculars },
+  { name: "Camping", to: "Camping", text: "Wake up at Triund", photo: campingPhoto, icon: Tent },
+  { name: "Paragliding", to: "Paragliding", text: "Fly over the hills of Bir", photo: paraglidingPhoto, icon: Wind },
+  { name: "Hiking", to: "Hiking", text: "Cross a living root bridge", photo: rootPhoto, icon: TreePine },
 ];
+
+const STOPS = ["Rishikesh", "Badrinath", "Mana Village", "Valley of Flowers", "Hemkund Sahib"];
 
 const RITU_ICONS = { Vasant: Flower2, Grishma: Sun, Varsha: CloudRain, Sharad: Wheat, Hemant: Wind, Shishir: Snowflake };
 
@@ -139,9 +146,58 @@ const Stars = ({ rating }) => (
   </span>
 );
 
+// A photo card with the distance on a small kilometre stone
+const PlaceTile = ({ place: d, from }) => {
+  const km = kmFrom(from, d);
+  return (
+    <Link to={`/destinations/${d._id}`} className="tile">
+      <Photo src={d.images?.[0]} alt="" />
+      {km !== null && (
+        <span className="sn-stone" aria-label={`${km} km from ${from} in a straight line`}>
+          <span className="cap">{from}</span>
+          <span className="body">
+            <b>{km.toLocaleString("en-IN")}</b> km
+          </span>
+        </span>
+      )}
+      <span className="tile-text">
+        <h3>{d.name}</h3>
+        <span>
+          <MapPin size={17} aria-hidden="true" /> {d.address}
+        </span>
+        {d.reviewCount > 0 && (
+          <span>
+            <Star size={17} fill="currentColor" aria-hidden="true" /> {d.reviewAverage.toFixed(1)} from {d.reviewCount} {d.reviewCount === 1 ? "review" : "reviews"}
+          </span>
+        )}
+      </span>
+    </Link>
+  );
+};
+
+// Where there is no mouse to hover with, the doors open as they scroll into view.
+const useOpenDoors = (count) => {
+  const list = useRef(null);
+  useEffect(() => {
+    if (!count || !window.matchMedia("(hover: none)").matches) return undefined;
+    const watcher = new IntersectionObserver(
+      (entries) =>
+        entries.filter((e) => e.isIntersecting).forEach((e) => {
+          e.target.classList.add("open");
+          watcher.unobserve(e.target);
+        }),
+      { threshold: 0.75 },
+    );
+    list.current?.querySelectorAll("a").forEach((a) => watcher.observe(a));
+    return () => watcher.disconnect();
+  }, [count]);
+  return list;
+};
+
 const HomePage = () => {
   const [city, setCity] = useStartCity();
   const [category, setCategory] = useState("All");
+  const [activity, setActivity] = useState(0);
   const stats = usePublicStats();
   const featured = useLoad(() => http.get("/api/v1/destinations/featured").then((r) => r.data.data));
   const all = useLoad(() => http.get("/api/v1/destinations/map/filtered").then((r) => r.data.data));
@@ -159,120 +215,65 @@ const HomePage = () => {
     return [...list].sort((a, b) => (kmFrom(city, a) ?? 1e9) - (kmFrom(city, b) ?? 1e9)).slice(0, 6);
   }, [featured, all, city, category]);
 
-  // full rows of four (two on phones); fewer than four states are shown as they are
+  // full rows only: three across on a computer, two on a phone
   const states = useMemo(() => {
     const list = groupByState(all || [], STATES);
-    return list.length < 4 ? list : list.slice(0, list.length < 8 ? 4 : 8);
+    return list.length < 3 ? list : list.slice(0, list.length < 6 ? 3 : 6);
   }, [all]);
+  const doors = useOpenDoors(states.length);
 
   const totals = stats && [
-    [stats.destinations, "destinations", MapPinned],
-    [stats.tours, "tours", Route],
-    [stats.blogs, "travel stories", BookOpen],
-    [stats.travellers, "travellers", Users],
+    [stats.destinations, "destinations"],
+    [stats.tours, "tours"],
+    [stats.blogs, "travel stories"],
+    [stats.travellers, "travellers"],
   ].filter(([n]) => n > 0);
 
   return (
     <>
       <Hero />
-      <div className="sn-trim" />
 
-      <section className="home-doors">
+      <section className="home-first sn-section dark sn-jaali fort">
         <div className="sn-wrap">
-          <ul className="doors">
-            {DOORS.map(({ to, title, text, icon: Icon }) => (
+          <ul className="gates">
+            {GATES.map(({ to, title, text, icon: Icon }) => (
               <li key={to}>
                 <Link to={to}>
-                  <span className="door-icon">
-                    <Icon size={34} aria-hidden="true" />
+                  <span className="jewel">
+                    <Icon size={30} aria-hidden="true" />
                   </span>
-                  <h2>{title}</h2>
-                  <p>{text}</p>
+                  <span>
+                    <h2>{title}</h2>
+                    <p>{text}</p>
+                  </span>
                 </Link>
               </li>
             ))}
           </ul>
           {totals?.length > 0 && (
-            <dl className="meter" aria-label="SafarNama so far">
-              {totals.map(([n, label, Icon]) => (
+            <dl className="totals" aria-label="SafarNama so far">
+              {totals.map(([n, label]) => (
                 <div key={label}>
-                  <dd>
-                    {[...String(n).padStart(3, "0")].map((digit, i) => (
-                      <span key={i} aria-hidden="true">
-                        {digit}
-                      </span>
-                    ))}
-                    <span className="sn-sr">{n}</span>
-                  </dd>
-                  <dt>
-                    <Icon size={18} aria-hidden="true" /> {label}
-                  </dt>
+                  <dd>{n.toLocaleString("en-IN")}</dd>
+                  <dt>{label}</dt>
                 </div>
               ))}
             </dl>
           )}
-        </div>
-      </section>
-
-      <div className="home-signs" aria-hidden="true">
-        <div>
-          {[0, 1].map((half) => (
-            <ul key={half}>
-              {SIGNS.map((s) => (
-                <li key={s}>
-                  {s} <Flower2 size={22} />
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
-      </div>
-
-      {(picks === null || all.length > 0) && (
-        <section className="sn-section home-far">
-          <div className="sn-wrap">
-            <div className="sn-head">
-              <div>
-                <h2>How far will you go?</h2>
-                <p>Nearest first. The milestones show the straight-line distance; roads are longer.</p>
-              </div>
-              <StartCity city={city} onChange={setCity} />
-            </div>
-            <div className="sn-chips home-cats" role="group" aria-label="Kind of place">
-              {CATEGORIES.map(({ name, icon: Icon }) => (
-                <button key={name} type="button" className="sn-chip" aria-pressed={category === name} onClick={() => setCategory(name)}>
-                  <Icon size={18} aria-hidden="true" /> {name}
-                </button>
-              ))}
-            </div>
-            <div className="place-grid">
-              {picks === null ? (
-                [1, 2, 3].map((n) => <div key={n} className="sn-skel" style={{ height: 320 }} />)
-              ) : picks.length ? (
-                picks.map((d) => <DestinationCard key={d._id} destination={d} from={city} />)
-              ) : (
-                <p className="sn-note">No places of this kind yet. Try another one.</p>
-              )}
-            </div>
-            <p className="home-more">
-              <Link to="/destinations" className="sn-btn">
-                See all destinations
-              </Link>
-            </p>
-          </div>
-        </section>
-      )}
-
-      <section className="home-adventure">
-        <div className="sn-wrap">
-          <h2>Adventure awaits</h2>
-          <ul className="tiles">
-            {ACTIVITIES.map(({ name, to, text, icon: Icon }) => (
-              <li key={name}>
-                <Link to={`/destinations?activity=${encodeURIComponent(to)}`}>
-                  <Icon size={44} strokeWidth={1.8} aria-hidden="true" />
-                  <h3>{name}</h3>
-                  <span>{text}</span>
+          <h2 className="home-title">Adventure awaits</h2>
+          <ul className="panels">
+            {ACTIVITIES.map(({ name, to, text, photo, icon: Icon }, i) => (
+              <li key={name} className={i === activity ? "on" : ""}>
+                <Link to={`/destinations?activity=${encodeURIComponent(to)}`} onMouseEnter={() => setActivity(i)} onFocus={() => setActivity(i)}>
+                  <img src={photo} alt="" loading="lazy" />
+                  <span className="panel-side" aria-hidden="true">
+                    {name}
+                  </span>
+                  <Icon size={26} aria-hidden="true" />
+                  <span className="panel-text">
+                    <h3>{name}</h3>
+                    <span>{text}</span>
+                  </span>
                 </Link>
               </li>
             ))}
@@ -280,8 +281,72 @@ const HomePage = () => {
         </div>
       </section>
 
-      <div className="sn-trim" />
-      <section className="sn-section dark sn-jaali">
+      {(picks === null || all.length > 0) && (
+        <section className="sn-section home-discover">
+          <div className="sn-wrap">
+            <h2 className="home-title">
+              Discover <Wordmark /> destinations
+            </h2>
+            <div className="discover-bar">
+              <div className="sn-chips" role="group" aria-label="Kind of place">
+                {CATEGORIES.map(({ name, icon: Icon }) => (
+                  <button key={name} type="button" className="sn-chip" aria-pressed={category === name} onClick={() => setCategory(name)}>
+                    <Icon size={18} aria-hidden="true" /> {name}
+                  </button>
+                ))}
+              </div>
+              <StartCity city={city} onChange={setCity} />
+            </div>
+            <div className={`tiles ${picks === null || picks.length === 6 ? "six" : ""}`}>
+              {picks === null ? (
+                [1, 2, 3, 4, 5, 6].map((n) => <div key={n} className="sn-skel" />)
+              ) : picks.length ? (
+                picks.map((d) => <PlaceTile key={d._id} place={d} from={city} />)
+              ) : (
+                <p className="sn-note">No places of this kind yet. Try another one.</p>
+              )}
+            </div>
+            <div className="discover-end">
+              <p>Nearest first. The stones show the distance in a straight line; roads are longer.</p>
+              <Link to="/destinations" className="sn-btn dark-btn">
+                See all destinations
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {states.length > 1 && (
+        <section className="sn-section home-states">
+          <div className="sn-wrap">
+            <h2 className="home-title">Open a door to a state</h2>
+            <p className="home-sub">New food, new language, new sky behind every one.</p>
+            <ul className="royal-doors" ref={doors}>
+              {states.map(({ name, places }) => (
+                <li key={name}>
+                  <Link to={`/destinations?location=${encodeURIComponent(name)}`}>
+                    <span className="arch">
+                      <span>
+                        <Photo src={places[0].images?.[0]} alt="" />
+                        <i />
+                        <i />
+                      </span>
+                    </span>
+                    <span className="plate">
+                      <h3>{name}</h3>
+                      <span>
+                        {places.length} {places.length === 1 ? "place" : "places"}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <section className="sn-section dark sn-jaali fort home-mapband">
         <div className="sn-wrap home-map">
           <div>
             <h2>From Ladakh to the Nicobars</h2>
@@ -293,31 +358,6 @@ const HomePage = () => {
           <IndiaMap places={all || []} link label="Map of India with our destinations" />
         </div>
       </section>
-      <div className="sn-trim" />
-
-      {states.length > 1 && (
-        <section className="sn-section home-states">
-          <div className="sn-wrap">
-            <h2>A new India in every state</h2>
-            <p className="home-sub">New food, new language, new sky. Step through a window.</p>
-            <ul className="windows">
-              {states.map(({ name, places }) => (
-                <li key={name}>
-                  <Link to={`/destinations?location=${encodeURIComponent(name)}`}>
-                    <span className="window">
-                      <Photo src={places[0].images?.[0]} alt="" />
-                    </span>
-                    <h3>{name}</h3>
-                    <span>
-                      {places.length} {places.length === 1 ? "place" : "places"}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
 
       <section className="sn-section home-ritu">
         <div className="sn-wrap">
@@ -330,9 +370,11 @@ const HomePage = () => {
                 <li key={r.name} className={r.name.toLowerCase()}>
                   <Link to={`/destinations?season=${r.season}`}>
                     {r === now && <span className="ritu-now">Now</span>}
-                    <Icon size={40} strokeWidth={1.8} aria-hidden="true" />
+                    <span className="ritu-name" lang="hi">
+                      {r.hindi}
+                    </span>
                     <h3>
-                      <span lang="hi">{r.hindi}</span> {r.name}
+                      <Icon size={22} aria-hidden="true" /> {r.name}
                     </h3>
                     <strong>{r.months}</strong>
                     <p>{r.text}</p>
@@ -344,46 +386,20 @@ const HomePage = () => {
         </div>
       </section>
 
-      <section className="sn-section home-plan">
+      <section className="cinema home-route">
+        <img src={flowersWide} srcSet={`${flowersPhoto} 900w, ${flowersWide} 1600w`} sizes="100vw" alt="" loading="lazy" />
         <div className="sn-wrap">
-          <div className="ticket">
-            <div className="ticket-main">
-              <p className="ticket-top">
-                <span lang="hi">यात्रा टिकट</span> <span>Journey ticket</span>
-              </p>
-              <h2>Tell us your days. Get a day-by-day plan.</h2>
-              <ol>
-                <li>
-                  <b>Days and month</b> How long you have, and when
-                </li>
-                <li>
-                  <b>Pace and interests</b> Slow or packed, treks or temples
-                </li>
-                <li>
-                  <b>Your route</b> Change it, save it, go
-                </li>
-              </ol>
-            </div>
-            <div className="ticket-stub">
-              <dl>
-                <div>
-                  <dt>From</dt>
-                  <dd>{city}</dd>
-                </div>
-                <div>
-                  <dt>To</dt>
-                  <dd>Anywhere</dd>
-                </div>
-                <div>
-                  <dt>Fare</dt>
-                  <dd>Free</dd>
-                </div>
-              </dl>
-              <Link to="/itinerary" className="sn-btn">
-                Plan a trip
-              </Link>
-            </div>
-          </div>
+          <h2>One road, five stops</h2>
+          <p>Rishikesh to Hemkund Sahib, travelled solo in July 2024 without a guide.</p>
+          <ol>
+            {STOPS.map((stop) => (
+              <li key={stop}>{stop}</li>
+            ))}
+          </ol>
+          <p>Now yours. Tell us your days, your month and what you enjoy, and get a day-by-day plan you can change and save. It is free.</p>
+          <Link to="/itinerary" className="sn-btn">
+            <Route size={20} aria-hidden="true" /> Plan your own route
+          </Link>
         </div>
       </section>
 
@@ -399,7 +415,7 @@ const HomePage = () => {
             <ul>
               {REASONS.map(({ title, text, icon: Icon }) => (
                 <li key={title}>
-                  <span>
+                  <span className="jewel">
                     <Icon size={28} aria-hidden="true" />
                   </span>
                   <div>
@@ -449,9 +465,9 @@ const HomePage = () => {
         <section className="sn-section home-photos">
           <div className="sn-wrap">
             <h2>Seen on the way</h2>
-            <p className="home-sub">Photos shared by travellers. Hang yours here too.</p>
+            <p className="home-sub">Photos shared by travellers. Add yours to the reel.</p>
           </div>
-          <ul className="washing-line">
+          <ul className="film-strip">
             {photos.map((p) => (
               <li key={p._id}>
                 <Link to={`/gallery/${p._id}`}>
@@ -462,7 +478,7 @@ const HomePage = () => {
             ))}
           </ul>
           <p className="sn-wrap home-more">
-            <Link to="/gallery" className="sn-btn ghost">
+            <Link to="/gallery" className="sn-btn yellow">
               Open the gallery
             </Link>
           </p>
@@ -530,10 +546,10 @@ const HomePage = () => {
       )}
 
       {reviews?.length > 0 && (
-        <section className="sn-section home-post">
+        <section className="sn-section dark sn-jaali fort home-post">
           <div className="sn-wrap">
-            <h2>Postcards from travellers</h2>
-            <ul className="postcards">
+            <h2>What travellers say</h2>
+            <ul className="letters">
               {reviews.map((r) => (
                 <li key={r._id}>
                   <div>
@@ -544,10 +560,6 @@ const HomePage = () => {
                       {r.productId?.name && <> from {r.productId.name}</>}
                     </p>
                   </div>
-                  <span className="stamp" aria-hidden="true">
-                    <MountainSnow size={30} />
-                    <small>SafarNama</small>
-                  </span>
                 </li>
               ))}
             </ul>
@@ -576,21 +588,12 @@ const HomePage = () => {
         </div>
       </section>
 
-      <section className="home-tailgate">
-        <div className="tailgate">
-          <p className="tail-top" aria-hidden="true">
-            <span>Horn</span> <b>OK</b> <span>Please</span>
-          </p>
-          <blockquote>
-            If you don&rsquo;t suffer in Safar,
-            <br /> then your Safar is Sifar.
-          </blockquote>
-          <div className="tail-low" aria-hidden="true">
-            <i />
-            <span lang="hi">फिर मिलेंगे</span>
-            <i />
-          </div>
-        </div>
+      <section className="cinema home-motto">
+        <img src={camelWide} srcSet={`${camelPhoto} 900w, ${camelWide} 1920w`} sizes="100vw" alt="" loading="lazy" />
+        <blockquote className="sn-wrap">
+          If you don&rsquo;t suffer in Safar,
+          <br /> then your Safar is Sifar.
+        </blockquote>
       </section>
 
       <Subscribe />

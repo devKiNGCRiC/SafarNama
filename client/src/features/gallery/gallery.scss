@@ -31,14 +31,13 @@ $sindoor: var(--red);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border-radius: var(--r-md);
+  border-radius: var(--r-pill);
   padding: 8px 18px;
   font-weight: 700;
   cursor: pointer;
   color: #fff;
-  background: var(--main);
-  border: 2px solid var(--ink);
-  box-shadow: 0 3px 0 var(--ink);
+  background: linear-gradient(95deg, #cf4307, var(--main) 70%) border-box;
+  border: 1px solid transparent;
   &:disabled {
     opacity: 0.55;
     cursor: not-allowed;
@@ -115,7 +114,7 @@ $sindoor: var(--red);
   cursor: pointer;
   break-inside: avoid;
   background: var(--line);
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge);
   .gl-tile-frame {
     display: block;
     position: relative;
@@ -219,7 +218,7 @@ $sindoor: var(--red);
   display: flex;
   &.inline {
     max-height: none;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--edge);
   }
 }
 .gl-view {

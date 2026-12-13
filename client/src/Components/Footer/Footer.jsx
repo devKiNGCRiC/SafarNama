@@ -62,7 +62,7 @@ const Footer = () => (
       ))}
     </div>
     <div className="sn-wrap foot-end">
-      <p>© {new Date().getFullYear()} SafarNama, part of RKC Bharat</p>
+      <p>© {new Date().getFullYear()} SafarNama, part of RKC Bharat. <Link to="/aboutus#photo-credits">Photo credits</Link></p>
       <ul>
         {SOCIALS.map(({ name, icon: Icon, href }) => (
           <li key={name}>

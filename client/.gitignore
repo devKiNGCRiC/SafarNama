@@ -14,6 +14,7 @@ dist-ssr
 
 # Large video files (host on Cloudinary/YouTube instead)
 *.mp4
+!src/Assets/india/*.mp4
 *.mov
 *.avi
 *.webm

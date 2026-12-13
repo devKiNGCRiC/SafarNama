@@ -53,3 +53,15 @@
     grid-template-columns: 1fr 1.2fr;
   }
 }
+.about-credits {
+  margin-top: var(--s-8);
+  p {
+    margin: var(--s-2) 0 var(--s-4);
+  }
+  ul {
+    display: grid;
+    gap: var(--s-2) var(--s-5);
+    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+    font-size: var(--t-sm);
+  }
+}

@@ -10,7 +10,7 @@
   height: clamp(150px, 24vw, 300px);
   margin-inline: calc(-1 * var(--gutter));
   background: var(--night) center / cover;
-  border-bottom: 3px solid var(--ink);
+  border-bottom: 1px solid var(--edge);
   &:not(.has-image) {
     background:
       url("../../Assets/art/rangoli.svg") 50% 50% / auto 190% no-repeat,
