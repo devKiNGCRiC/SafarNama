@@ -204,13 +204,14 @@ const AllDestinations = () => {
     result.sort((a, b) => {
       switch (sortBy) {
         case "rating":
-          return (b.rating || 0) - (a.rating || 0);
+          return (b.reviewAverage || 0) - (a.reviewAverage || 0) || (b.reviewCount || 0) - (a.reviewCount || 0);
         case "price-low":
           return (a.price || 0) - (b.price || 0);
         case "price-high":
           return (b.price || 0) - (a.price || 0);
         case "popular":
-          return (b.views || b.rating || 0) - (a.views || a.rating || 0);
+          // Most reviewed first; the editors' pick score only breaks ties
+          return (b.reviewCount || 0) - (a.reviewCount || 0) || (b.rating || 0) - (a.rating || 0);
         case "newest":
           return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
         case "name":
@@ -522,12 +523,14 @@ const AllDestinations = () => {
                           <span>{dest.address}</span>
                         </p>
                       </div>
-                      <div className="rating-badge">
-                        <FiStar
-                          style={{ display: "inline", marginRight: "4px" }}
-                        />
-                        {dest.rating ? Number(dest.rating).toFixed(1) : "4.5"}
-                      </div>
+                      {dest.reviewCount > 0 && (
+                        <div className="rating-badge">
+                          <FiStar
+                            style={{ display: "inline", marginRight: "4px" }}
+                          />
+                          {dest.reviewAverage.toFixed(1)}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </Link>

@@ -36,6 +36,7 @@ import { AiOutlineSwapRight } from 'react-icons/ai';
 import { API_URL } from '../../config/api';
 import { BOOKING_ENABLED } from '../../config/features';
 import ReviewsSection from '../../features/reviews/components/ReviewsSection';
+import { reviewStats } from '../../features/reviews/utils/reviewStats';
 
 // Configure Leaflet icons
 delete L.Icon.Default.prototype._getIconUrl;
@@ -46,7 +47,11 @@ L.Icon.Default.mergeOptions({
 });
 
 // Hero Section Component
-const HeroSection = ({ destination }) => {
+const HeroSection = ({ destination, reviews }) => {
+  // Live figures once the reviews below have loaded, the saved ones until then
+  const { count, average } = reviews
+    ? reviewStats(reviews)
+    : { count: destination.reviewCount || 0, average: (destination.reviewAverage || 0).toFixed(1) };
   const [isSaved, setIsSaved] = useState(false);
   
   const handleShare = () => {
@@ -131,19 +136,17 @@ const HeroSection = ({ destination }) => {
         </div>
 
         {/* Rating & Category */}
-        {(destination.rating || (destination.category && destination.category.length > 0)) && (
+        {(count > 0 || (destination.category && destination.category.length > 0)) && (
           <div className="hero-meta" data-aos="fade-up" data-aos-delay="250">
-            {destination.rating && (
+            {count > 0 && (
               <div className="rating-display">
                 {[...Array(5)].map((_, i) => (
-                  i < Math.floor(Number(destination.rating)) ?
+                  i < Math.round(Number(average)) ?
                     <FiStar key={i} className="star filled" /> :
                     <FiStar key={i} className="star empty" />
                 ))}
-                <span className="rating-text">{Number(destination.rating).toFixed(1)}</span>
-                {destination.reviews && destination.reviews.length > 0 && (
-                  <span className="review-count">({destination.reviews.length} reviews)</span>
-                )}
+                <span className="rating-text">{average}</span>
+                <span className="review-count">({count} {count === 1 ? 'review' : 'reviews'})</span>
               </div>
             )}
             
@@ -1131,6 +1134,7 @@ const TipsRecommendationsSection = ({ destination }) => {
 // Main Component
 const DestinationDetail = () => {
   const [destination, setDestination] = useState(null);
+  const [reviews, setReviews] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { id } = useParams();
@@ -1197,7 +1201,7 @@ const DestinationDetail = () => {
       <Navbar />
       <Sidebar />
       <div className="destination-detail-page">
-        <HeroSection destination={destination} />
+        <HeroSection destination={destination} reviews={reviews} />
         <QuickInfoSection destination={destination} />
         <AboutSection destination={destination} />
         <WeatherClimateSection destination={destination} />
@@ -1211,7 +1215,7 @@ const DestinationDetail = () => {
         <TipsRecommendationsSection destination={destination} />
         <EducationalSection destination={destination} />
         <MapSection destination={destination} />
-        <ReviewsSection kind="destination" targetId={destination._id} />
+        <ReviewsSection kind="destination" targetId={destination._id} onReviews={setReviews} />
         <BookingCTASection destination={destination} />
       </div>
       <Footer />

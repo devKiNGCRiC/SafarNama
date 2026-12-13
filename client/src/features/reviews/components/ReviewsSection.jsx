@@ -19,7 +19,8 @@ const Stars = ({ rating }) => (
 const formatDate = (d) => new Date(d).toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" });
 
 // Reviews for a tour or a destination. kind: "tour" | "destination"
-const ReviewsSection = ({ kind, targetId }) => {
+// onReviews (optional, must be stable) gets the current list, or null while loading.
+const ReviewsSection = ({ kind, targetId, onReviews }) => {
   const { isAuthenticated, user } = useSelector((state) => state.auth);
   const requireLogin = useRequireLogin();
   const myId = isAuthenticated ? user?.id || user?._id : null;
@@ -41,6 +42,10 @@ const ReviewsSection = ({ kind, targetId }) => {
       alive = false;
     };
   }, [kind, targetId, attempt]);
+
+  useEffect(() => {
+    onReviews?.(reviews);
+  }, [reviews, onReviews]);
 
   const save = async (fields, mine) => {
     try {

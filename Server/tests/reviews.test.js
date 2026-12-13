@@ -119,3 +119,43 @@ test("deleting a destination removes its reviews", async () => {
   assert.equal((await request(places).delete(`/d/${place}`).set(admin.auth)).status, 200);
   assert.equal(await Review.countDocuments(), 0);
 });
+
+test("a destination carries its real average and count as reviews come, change and go", async () => {
+  const place = await makePlace();
+  const [a, b] = [await createUser(), await createUser()];
+  const stats = async () => {
+    const d = await Destination.findById(place).lean();
+    return [d.reviewAverage, d.reviewCount];
+  };
+  const first = (await post(`/destination/${place}`, a, { rating: 5, reviewText: "x" })).body.data._id;
+  const second = (await post(`/destination/${place}`, b, { rating: 2, reviewText: "x" })).body.data._id;
+  assert.deepEqual(await stats(), [3.5, 2]);
+  await request(app).put(`${BASE}/${second}`).set(b.auth).send({ rating: 4, reviewText: "x" });
+  assert.deepEqual(await stats(), [4.5, 2]);
+  await request(app).delete(`${BASE}/${first}`).set(a.auth);
+  assert.deepEqual(await stats(), [4, 1]);
+  await request(app).delete(`${BASE}/${second}`).set(b.auth);
+  assert.deepEqual(await stats(), [0, 0]);
+});
+
+test("an admin cannot type in a review average, and the map and category lists include the real one", async () => {
+  const admin = await createUser({ role: "admin" });
+  const places = buildApp("/d", destinationRoutes);
+  const fake = { reviewAverage: 5, reviewCount: 999 };
+  const created = await request(places).post("/d").set(admin.auth).send({
+    name: "Ziro", address: "Arunachal", description: "Valley", history: "Old", significance: "Apatani", images: ["https://x.test/a.jpg"], category: ["Nature"],
+    location: { type: "Point", coordinates: [93.8, 27.6] }, featured: true, ...fake,
+  });
+  assert.equal(created.status, 201, created.body.message);
+  const id = created.body.data._id;
+  assert.equal(created.body.data.reviewCount, 0);
+
+  const updated = await request(places).put(`/d/${id}`).set(admin.auth).send({ address: "Lower Subansiri", ...fake });
+  assert.deepEqual([updated.body.data.address, updated.body.data.reviewCount], ["Lower Subansiri", 0]);
+
+  await post(`/destination/${id}`, admin, { rating: 4, reviewText: "x" });
+  for (const path of ["/d", "/d/featured", "/d/category/Nature", "/d/map/filtered"]) {
+    const [row] = (await request(places).get(path)).body.data;
+    assert.deepEqual([row.reviewAverage, row.reviewCount], [4, 1], path);
+  }
+});

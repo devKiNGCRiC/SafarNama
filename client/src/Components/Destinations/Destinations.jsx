@@ -136,12 +136,14 @@ const Destinations = () => {
                             </span>
                           </p>
                         </div>
-                        <div className="dest-rating">
-                          <FiStar
-                            style={{ display: "inline", marginRight: "4px" }}
-                          />
-                          {destination.rating || "4.5"}
-                        </div>
+                        {destination.reviewCount > 0 && (
+                          <div className="dest-rating">
+                            <FiStar
+                              style={{ display: "inline", marginRight: "4px" }}
+                            />
+                            {destination.reviewAverage.toFixed(1)}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </Link>

@@ -1,21 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap, GeoJSON, ZoomControl } from 'react-leaflet';
 import L from 'leaflet';
-import axios from 'axios';
+import { http } from '../../config/api';
 import { useNavigate } from 'react-router-dom';
 import 'leaflet/dist/leaflet.css';
 import './EcoMap.css';
 import indiaGeoJSON from './india.json';
 
-// Custom marker icon with shadow
+// Custom marker icon
 const customIcon = new L.Icon({
     iconUrl: '/images/marker-icon.png',
     iconSize: [25, 41],
     iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowUrl: '/images/marker-shadow.png',
-    shadowSize: [41, 41],
-    shadowAnchor: [12, 41]
+    popupAnchor: [1, -34]
 });
 
 // Enhanced MapBoundsRestrictor component
@@ -58,10 +55,31 @@ const EcoMap = () => {
     const [destinations, setDestinations] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
     const [hoveredState, setHoveredState] = useState(null);
     const navigate = useNavigate();
     
     const categories = ['All', 'Mountain', 'Nature', 'Park', 'Beach', 'Recommended'];
+
+    useEffect(() => {
+        let alive = true; // ignore an older category's answer arriving late
+        setLoading(true);
+        setFailed(false);
+        http.get('/api/v1/destinations/map/filtered', { params: { category: selectedCategory } })
+            .then((res) => {
+                // A place without coordinates cannot be drawn
+                if (alive) setDestinations(res.data.data.filter((d) => d.location?.coordinates?.length === 2));
+            })
+            .catch(() => {
+                if (!alive) return;
+                setDestinations([]);
+                setFailed(true);
+            })
+            .finally(() => alive && setLoading(false));
+        return () => {
+            alive = false;
+        };
+    }, [selectedCategory]);
 
     const handleCategoryChange = (category) => setSelectedCategory(category);
 
@@ -133,6 +151,12 @@ const EcoMap = () => {
                 </div>
             )}
             
+            {!loading && (failed || destinations.length === 0) && (
+                <div className="map-loading" role="status">
+                    <p>{failed ? 'Could not load destinations. Please try again later.' : 'No destinations in this category yet.'}</p>
+                </div>
+            )}
+
             <div className="map-filters">
                 <div className="category-filters">
                     {categories.map((category) => (
@@ -199,14 +223,14 @@ const EcoMap = () => {
                                 <div className="popup-content">
                                     <h3>{destination.name}</h3>
                                     <p className="address">{destination.address}</p>
-                                    <div className="rating">
+                                    {destination.reviewCount > 0 && <div className="rating">
                                         {[...Array(5)].map((_, i) => (
-                                            <span key={i} className={`star ${i < Math.floor(destination.rating) ? 'filled' : ''}`}>
+                                            <span key={i} className={`star ${i < Math.round(destination.reviewAverage) ? 'filled' : ''}`}>
                                                 ★
                                             </span>
                                         ))}
-                                        <span className="rating-number">({destination.rating})</span>
-                                    </div>
+                                        <span className="rating-number">{destination.reviewAverage.toFixed(1)} ({destination.reviewCount})</span>
+                                    </div>}
                                     <button
                                         className="view-details-btn"
                                         onClick={() => navigate(`/destinations/${destination._id}`)}

@@ -62,6 +62,7 @@ function makeHandlers(Model, label) {
     } catch (error) {
       throw error.code === 11000 ? duplicate() : error;
     }
+    await refreshStats(saved);
     res.status(200).json({ success: true, message: "Review submitted", data: saved });
   });
 
@@ -73,6 +74,20 @@ export const { list: getDestinationReviews, create: createDestinationReview } = 
   Destination,
   "destination",
 );
+
+// Keeps the average and count stored on a destination in step with its reviews.
+async function refreshStats({ productId, productModel }) {
+  if (productModel !== "Destination") return;
+  const [stats] = await Review.aggregate([
+    { $match: { productId } },
+    { $group: { _id: null, avg: { $avg: "$rating" }, count: { $sum: 1 } } },
+  ]);
+  await Destination.updateOne(
+    { _id: productId },
+    { $set: { reviewAverage: stats?.avg || 0, reviewCount: stats?.count || 0 } },
+    { timestamps: false },
+  );
+}
 
 async function loadReview(rawId) {
   const review = await Review.findById(assertObjectId(rawId, "review id"));
@@ -87,6 +102,7 @@ export const updateReview = catchAsync(async (req, res) => {
   if (!isAuthor(review, req.user)) throw new AppError("You can only edit your own review", 403);
   review.set(parseReview(req.body));
   await review.save();
+  await refreshStats(review);
   res.status(200).json({ success: true, message: "Review updated", data: review });
 });
 
@@ -96,6 +112,7 @@ export const deleteReview = catchAsync(async (req, res) => {
     throw new AppError("You can only delete your own review", 403);
   }
   await review.deleteOne();
+  await refreshStats(review);
   res.status(200).json({ success: true, message: "Review deleted" });
 });
 

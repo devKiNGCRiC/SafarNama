@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import "./Subscribe.scss";
 import { http } from "../../config/api";
 
@@ -115,7 +116,7 @@ const Subscribe = () => {
                 </p>
               )}
               <p className="privacy-text">
-                🔒 We respect your privacy. Unsubscribe anytime.
+                🔒 We respect your privacy. <Link to="/unsubscribe">Unsubscribe</Link> anytime.
               </p>
             </form>
           </div>

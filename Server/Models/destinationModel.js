@@ -69,12 +69,17 @@ const destinationSchema = new mongoose.Schema(
       enum: ['Mountain', 'Nature', 'Park', 'Beach', 'Recommended'],
       required: true
     }],
+    // Editors' pick score: only steers the itinerary planner and breaks ties when sorting.
+    // It is never shown as a rating; visitors see reviewAverage.
     rating: {
       type: Number,
       min: 0,
       max: 5,
       default: 0
     },
+    // Worked out from the Review collection by reviewController. Never set by hand.
+    reviewAverage: { type: Number, default: 0 },
+    reviewCount: { type: Number, default: 0 },
     location: {
       coordinates: {
         type: [Number], // [longitude, latitude]

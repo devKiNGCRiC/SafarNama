@@ -48,3 +48,34 @@ test("signups are rate limited per visitor", async () => {
   assert.equal((await post("c@d.co")).status, 201);
   assert.equal((await post("e@f.co")).status, 429);
 });
+
+const unsubscribe = (email) => request(app).post("/api/v1/newsletter/unsubscribe").send({ email });
+
+test("unsubscribing removes the address, whatever its capitals, and leaves others alone", async () => {
+  await subscribe("asha@example.com");
+  await subscribe("ravi@example.com");
+  const res = await unsubscribe(" Asha@Example.com ");
+  assert.equal(res.status, 200);
+  assert.deepEqual((await Subscriber.find()).map((s) => s.email), ["ravi@example.com"]);
+  assert.equal((await subscribe("asha@example.com")).status, 201); // and may come back
+});
+
+test("the answer is the same for an address that was never subscribed", async () => {
+  await subscribe("a@b.co");
+  const known = await unsubscribe("a@b.co");
+  const unknown = await unsubscribe("a@b.co");
+  assert.deepEqual([unknown.status, unknown.body], [known.status, known.body]);
+});
+
+test("unsubscribing refuses anything that is not an email", async () => {
+  await subscribe("a@b.co");
+  for (const bad of ["", "nope", null, { $gt: "" }]) assert.equal((await unsubscribe(bad)).status, 400);
+  assert.equal(await Subscriber.countDocuments(), 1);
+});
+
+test("someone who used up their sign-ups can still unsubscribe", async () => {
+  const limited = buildApp("/n", createNewsletterRouter({ limit: { windowMs: 60_000, max: 1 } }));
+  assert.equal((await request(limited).post("/n").send({ email: "a@b.co" })).status, 201);
+  assert.equal((await request(limited).post("/n").send({ email: "c@d.co" })).status, 429);
+  assert.equal((await request(limited).post("/n/unsubscribe").send({ email: "a@b.co" })).status, 200);
+});

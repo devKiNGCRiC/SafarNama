@@ -2,10 +2,13 @@
 import Destination from '../Models/destinationModel.js';
 import Review from '../Models/ReviewModel.js';
 
+// Review figures come from real reviews, so whatever an admin form sends for them is ignored.
+const withoutReviewStats = ({ reviewAverage, reviewCount, ...fields } = {}) => fields;
+
 // Create new destination
 export const createDestination = async (req, res) => {
   try {
-    const newDestination = new Destination(req.body);
+    const newDestination = new Destination(withoutReviewStats(req.body));
     const savedDestination = await newDestination.save();
     res.status(201).json({
       success: true,
@@ -25,7 +28,7 @@ export const updateDestination = async (req, res) => {
   try {
     const updatedDestination = await Destination.findByIdAndUpdate(
       req.params.id,
-      { $set: req.body },
+      { $set: withoutReviewStats(req.body) },
       { new: true }
     );
     res.status(200).json({
@@ -107,7 +110,7 @@ export const getFeaturedDestinations = async (req, res) => {
   try {
     const destinations = await Destination.find({ featured: true })
       .limit(8)
-      .select('name location images rating category address');
+      .select('name location images reviewAverage reviewCount category address');
     
     if (!destinations.length) {
       return res.status(404).json({
@@ -137,7 +140,7 @@ export const getDestinationsByCategory = async (req, res) => {
     const destinations = await Destination.find({ 
       category: category === 'All' ? { $exists: true } : category 
     })
-    .select('name location images rating address');
+    .select('name location images reviewAverage reviewCount address');
     
     if (!destinations || destinations.length === 0) {
       return res.status(200).json({
@@ -178,7 +181,7 @@ export const getNearbyDestinations = async (req, res) => {
                   $maxDistance: radius * 1000 // Convert to meters
               }
           }
-      }).select('name location images rating category address description');
+      }).select('name location images reviewAverage reviewCount category address description');
 
       res.status(200).json({
           success: true,
@@ -208,7 +211,7 @@ export const getDestinationsInBounds = async (req, res) => {
                   ]
               }
           }
-      }).select('name location images rating category address');
+      }).select('name location images reviewAverage reviewCount category address');
 
       res.status(200).json({
           success: true,
@@ -240,7 +243,7 @@ export const getFilteredDestinations = async (req, res) => {
       }
       
       const destinations = await Destination.find(query)
-          .select('name location images rating category address activities');
+          .select('name location images reviewAverage reviewCount category address activities');
           
       res.status(200).json({
           success: true,

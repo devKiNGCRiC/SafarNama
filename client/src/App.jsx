@@ -57,6 +57,7 @@ const SafarSaved = lazy(() => import("./features/safargram/pages/BucketListPage"
 const SafarExplore = lazy(() => import("./features/safargram/pages/ExplorePage"));
 const ChatPage = lazy(() => import("./features/chat/pages/ChatPage"));
 const ForgotPassword = lazy(() => import("./Pages/Auth/ForgotPassword"));
+const Unsubscribe = lazy(() => import("./Pages/Unsubscribe/Unsubscribe"));
 const ResetPassword = lazy(() => import("./Pages/Auth/ResetPassword"));
 const NotFound = lazy(() => import("./Pages/NotFound/NotFound"));
 const GalleryPage = lazy(() => import("./features/gallery/pages/GalleryPage"));
@@ -417,6 +418,7 @@ const AppContent = () => {
               path="/forgot-password"
               element={<div><Navbar /><ForgotPassword /><Footer /></div>}
             />
+            <Route path="/unsubscribe" element={<div><Navbar /><Unsubscribe /><Footer /></div>} />
             <Route
               path="/reset-password/:token"
               element={<div><Navbar /><ResetPassword /><Footer /></div>}
