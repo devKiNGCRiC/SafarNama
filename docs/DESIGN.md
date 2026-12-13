@@ -99,7 +99,8 @@ on a stone or a tab label. Headings and buttons use sentence case.
 ## Photos and film
 
 - `client/src/Assets/india/` holds the site's photos (900px and 1600 to 1920px wide, WebP) and a 2.3 MB looping film.
-- Every photo there needs a line in `client/src/config/photoCredits.js`. The list is shown on the About page
+- `client/Public/photos/` holds photos that places, tours and stories link to as `/photos/name.webp`.
+- Every photo in these two folders needs a line in `client/src/config/photoCredits.js`. The list is shown on the About page
   because the licences ask for it. If you replace a photo with your own, remove its line.
 - A caption may only name a place if the photo was taken there.
 - Text on a photo always has a dark gradient behind it.
