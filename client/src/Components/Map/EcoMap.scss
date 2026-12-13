@@ -30,7 +30,7 @@
   z-index: 0; // keeps Leaflet's own layers below the navbar
   min-height: 0;
   height: 100%;
-  background: var(--mist);
+  background: #bfe3ff; // the sea
   font-family: var(--font);
   // state outlines are scenery here, not buttons
   .leaflet-interactive:not(.map-stone) {
@@ -39,7 +39,7 @@
   }
   .leaflet-control-attribution {
     padding: 3px 8px;
-    background: var(--mist);
+    background: var(--page);
     font-size: 0.75rem;
     color: var(--ink-soft);
     a {
@@ -53,7 +53,7 @@
   border: 0;
   background: none;
   box-shadow: none;
-  color: #5d7c6f;
+  color: var(--ink);
   font-size: 0.8125rem;
   font-weight: 600;
   opacity: 0 !important;
@@ -67,7 +67,7 @@
     display: block;
     width: 26px;
     height: 34px;
-    border: 2px solid var(--pine-deep);
+    border: 2px solid var(--night-deep);
     border-radius: 13px 13px 3px 3px;
     background: linear-gradient(var(--yellow) 42%, #fff 42%);
   }
@@ -104,7 +104,7 @@
   bottom: 40px;
   z-index: 1000;
   display: grid;
-  border: 1px solid var(--line);
+  border: 2px solid var(--ink);
   border-radius: var(--r-md);
   overflow: hidden;
   background: var(--paper);

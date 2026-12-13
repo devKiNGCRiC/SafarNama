@@ -1,13 +1,12 @@
 $saffron: var(--yellow);
 $ink: var(--ink);
 $muted: var(--ink-soft);
-$green: var(--teal);
-$sindoor: var(--rhodo);
+$green: var(--leaf);
+$sindoor: var(--red);
 
 .it-page {
   min-height: 100vh;
   padding: var(--s-6) var(--gutter) var(--s-8);
-  background: var(--mist);
   color: $ink;
 }
 .it-wrap {
@@ -54,7 +53,7 @@ $sindoor: var(--rhodo);
   background: var(--paper);
   border-radius: var(--r-lg);
   padding: 20px 22px 22px;
-  box-shadow: 0 0 0 1px var(--line);
+  border: 2px solid var(--ink);
   h2 {
     display: flex;
     align-items: center;
@@ -122,7 +121,7 @@ $sindoor: var(--rhodo);
     min-height: 48px;
     &:focus {
       outline: 3px solid var(--yellow);
-      border-color: var(--pine);
+      border-color: var(--night);
     }
   }
 }
@@ -212,7 +211,7 @@ $sindoor: var(--rhodo);
   gap: 8px;
   button {
     padding: 7px 14px;
-    border: 1px solid var(--line);
+    border: 1.5px solid var(--ink);
     border-radius: var(--r-pill);
     background: var(--paper);
     font: inherit;
@@ -221,7 +220,7 @@ $sindoor: var(--rhodo);
     color: $ink;
     cursor: pointer;
     &.on {
-      background: var(--pine);
+      background: var(--main);
       color: #fff;
       border-color: transparent;
     }
@@ -244,7 +243,9 @@ $sindoor: var(--rhodo);
   font-size: var(--t-sm);
   cursor: pointer;
   color: #fff;
-  background: var(--pine);
+  background: var(--main);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   &.big {
     width: 100%;
     padding: 13px 20px;
@@ -281,7 +282,7 @@ $sindoor: var(--rhodo);
   border: 0;
   background: none;
   min-height: 40px;
-  color: var(--teal);
+  color: var(--leaf);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -346,7 +347,7 @@ $sindoor: var(--rhodo);
   gap: 12px;
 }
 .it-stop {
-  border: 1px solid var(--line);
+  border: 2px solid var(--ink);
   border-radius: var(--r-lg);
   background: var(--paper);
   overflow: hidden;
@@ -363,7 +364,7 @@ $sindoor: var(--rhodo);
     height: 52px;
     border-radius: var(--r-md);
     object-fit: cover;
-    background: var(--teal);
+    background: var(--leaf);
   }
 }
 .it-stop-num {
@@ -387,7 +388,7 @@ $sindoor: var(--rhodo);
     font-weight: 700;
     text-decoration: none;
     &:hover {
-      color: var(--teal);
+      color: var(--leaf);
     }
   }
   small {
@@ -495,7 +496,7 @@ $sindoor: var(--rhodo);
     padding: 6px;
     border: 0;
     background: none;
-    color: var(--teal);
+    color: var(--leaf);
     cursor: pointer;
     &:disabled {
       opacity: 0.35;
@@ -508,7 +509,7 @@ $sindoor: var(--rhodo);
   margin: 4px 0 18px;
   padding: 14px;
   border-radius: var(--r-lg);
-  background: var(--mist);
+  background: var(--page);
   > label {
     display: flex;
     align-items: center;
@@ -547,7 +548,7 @@ $sindoor: var(--rhodo);
       height: 40px;
       border-radius: var(--r-md);
       object-fit: cover;
-      background: var(--teal);
+      background: var(--leaf);
     }
     span {
       flex: 1;
@@ -585,7 +586,7 @@ $sindoor: var(--rhodo);
     b {
       flex: none;
       min-width: 52px;
-      color: var(--teal);
+      color: var(--leaf);
     }
     span {
       min-width: 0;
@@ -652,7 +653,7 @@ $sindoor: var(--rhodo);
   flex: none;
   padding: 2px 10px;
   border-radius: var(--r-pill);
-  background: rgba(23, 97, 79, 0.12);
+  background: var(--tint);
   color: $green;
   font-size: var(--t-xs);
   font-weight: 700;

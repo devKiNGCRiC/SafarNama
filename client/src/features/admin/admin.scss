@@ -1,13 +1,12 @@
 $saffron: var(--yellow);
 $ink: var(--ink);
 $muted: var(--ink-soft);
-$green: var(--teal);
-$sindoor: var(--rhodo);
+$green: var(--leaf);
+$sindoor: var(--red);
 
 .ad-page {
   min-height: 100vh;
   padding: var(--s-6) var(--gutter) var(--s-8);
-  background: var(--mist);
 }
 .ad-wrap {
   max-width: var(--page-w);
@@ -38,7 +37,7 @@ $sindoor: var(--rhodo);
     border-bottom: 3px solid transparent;
     &.active {
       color: $ink;
-      border-bottom-color: $saffron;
+      border-bottom-color: var(--red);
     }
   }
 }
@@ -60,17 +59,18 @@ $sindoor: var(--rhodo);
   min-height: 44px;
   line-height: 1.2;
   display: inline-block;
-  border: 0;
   border-radius: var(--r-md);
   padding: 7px 16px;
   font-weight: 700;
   font-size: var(--t-sm);
   cursor: pointer;
   color: #fff;
-  background: var(--pine);
+  background: var(--main);
   text-decoration: none;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   &.ghost {
-    background: transparent;
+    background: var(--paper);
     color: $ink;
     border: 1px solid var(--line-strong);
   }
@@ -87,7 +87,7 @@ $sindoor: var(--rhodo);
   border: 0;
   min-height: 40px;
   padding: 0;
-  color: var(--teal);
+  color: var(--leaf);
   font-weight: 600;
   cursor: pointer;
   &.danger {
@@ -149,7 +149,7 @@ $sindoor: var(--rhodo);
   padding: 14px 16px;
   color: $ink;
   text-decoration: none;
-  box-shadow: 0 0 0 1px var(--line);
+  border: 2px solid var(--ink);
   b {
     font-size: 1.7rem;
   }
@@ -176,7 +176,7 @@ a.ad-stat:hover {
   background: var(--paper);
   border-radius: var(--r-lg);
   padding: 4px 18px 14px;
-  box-shadow: 0 0 0 1px var(--line);
+  border: 2px solid var(--ink);
 }
 .ad-row {
   display: flex;
@@ -225,7 +225,7 @@ a.ad-stat:hover {
   background: var(--paper);
   border-radius: var(--r-lg);
   overflow: hidden;
-  box-shadow: 0 0 0 1px var(--line);
+  border: 2px solid var(--ink);
   th,
   td {
     padding: 10px 14px;
@@ -257,14 +257,14 @@ a.ad-stat:hover {
   gap: 8px;
   margin-bottom: 14px;
   button {
-    border: 1px solid var(--line);
+    border: 1.5px solid var(--ink);
     background: var(--paper);
     border-radius: var(--r-pill);
     padding: 6px 16px;
     font-weight: 600;
     cursor: pointer;
     &.active {
-      background: var(--pine);
+      background: var(--main);
       color: #fff;
       border-color: transparent;
     }
@@ -276,7 +276,7 @@ a.ad-stat:hover {
   border-radius: var(--r-lg);
   padding: 14px 18px;
   margin-bottom: 12px;
-  box-shadow: 0 0 0 1px var(--line);
+  border: 2px solid var(--ink);
 }
 .ad-report {
   display: flex;
@@ -320,7 +320,7 @@ a.ad-stat:hover {
       color: $muted;
     }
     a {
-      color: var(--teal);
+      color: var(--leaf);
     }
   }
   p {

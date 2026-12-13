@@ -4,7 +4,7 @@
   "description": "Experience the soul of Incredible India through sustainable travel and eco-tourism",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#12382e",
-  "theme_color": "#12382e",
+  "background_color": "#ff9933",
+  "theme_color": "#cf1020",
   "orientation": "portrait-primary"
 }

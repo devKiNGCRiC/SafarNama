@@ -1,6 +1,6 @@
 $ink: var(--ink);
 $muted: var(--ink-soft);
-$sindoor: var(--rhodo);
+$sindoor: var(--red);
 
 .rp-trigger {
   display: inline-flex;
@@ -24,7 +24,7 @@ $sindoor: var(--rhodo);
   position: fixed;
   inset: 0;
   z-index: 3000;
-  background: rgba(12, 42, 34, 0.6);
+  background: rgba(8, 14, 61, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -80,15 +80,16 @@ $sindoor: var(--rhodo);
 .rp-btn {
   min-height: 44px;
   line-height: 1.2;
-  border: 0;
   border-radius: var(--r-md);
   padding: 8px 18px;
   font-weight: 700;
   cursor: pointer;
   color: #fff;
-  background: var(--pine);
+  background: var(--main);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   &.ghost {
-    background: transparent;
+    background: var(--paper);
     color: $ink;
     border: 1px solid var(--line-strong);
   }

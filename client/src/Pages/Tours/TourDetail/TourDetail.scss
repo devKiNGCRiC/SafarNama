@@ -10,6 +10,7 @@
   color: var(--ink-soft);
 }
 .tour-photo {
+  border: 3px solid var(--ink);
   width: 100%;
   height: clamp(220px, 38vw, 460px);
   object-fit: cover;
@@ -69,7 +70,7 @@
     position: relative;
     width: 60px;
     font-size: 0.8125rem;
-    border: 2px solid var(--pine);
+    border: 2px solid var(--night);
   }
   p {
     max-width: 62ch;

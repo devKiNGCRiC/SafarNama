@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import india from "./india-paths.json";
+import { STATE_COLOR } from "./stateColors";
 import "./IndiaMap.scss";
 
 // India drawn from Survey of India boundaries (DataMeet, CC BY 4.0), projected ahead of time into
@@ -23,7 +24,7 @@ const IndiaMap = ({ places = [], link = false, label = "Map of India" }) => {
     <figure className="india">
       <svg viewBox={`0 -8 ${india.width} ${india.height + 8}`} role={link ? "group" : "img"} aria-label={label}>
         {india.states.map((s) => (
-          <path key={s.name} d={s.d} className="india-state" />
+          <path key={s.name} d={s.d} className={`india-state ${STATE_COLOR[s.name]}`} />
         ))}
         {[...shown]
           .sort((a, b) => b.location.coordinates[1] - a.location.coordinates[1]) // southern stones overlap northern ones

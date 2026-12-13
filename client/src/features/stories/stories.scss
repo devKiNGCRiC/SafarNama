@@ -1,8 +1,8 @@
 $saffron: var(--yellow);
 $ink: var(--ink);
 $muted: var(--ink-soft);
-$green: var(--teal);
-$sindoor: var(--rhodo);
+$green: var(--leaf);
+$sindoor: var(--red);
 
 // ---- the ring of circles
 .st-ring {
@@ -58,7 +58,7 @@ $sindoor: var(--rhodo);
     height: 100%;
     border-radius: 50%;
     border: 2px solid #fff;
-    background: var(--pine);
+    background: var(--main);
     color: #fff;
     display: flex;
     align-items: center;
@@ -66,7 +66,7 @@ $sindoor: var(--rhodo);
     font-size: 1.3rem;
   }
   &.unseen {
-    background: var(--pine);
+    background: var(--main);
   }
   .st-ring-add {
     position: absolute;
@@ -110,16 +110,17 @@ $sindoor: var(--rhodo);
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border: 0;
   border-radius: var(--r-md);
   padding: 9px 20px;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
   color: #fff;
-  background: var(--pine);
+  background: var(--main);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   &.ghost {
-    background: transparent;
+    background: var(--paper);
     color: $ink;
     border: 1px solid var(--line-strong);
   }
@@ -183,7 +184,7 @@ $sindoor: var(--rhodo);
   border-radius: var(--r-lg);
   cursor: pointer;
   overflow: hidden;
-  background: var(--mist);
+  background: var(--page);
   span {
     color: $muted;
     font-weight: 600;
@@ -215,7 +216,7 @@ $sindoor: var(--rhodo);
   span {
     display: block;
     height: 100%;
-    background: var(--pine);
+    background: var(--main);
     transition: width 0.2s;
   }
 }
@@ -285,7 +286,7 @@ $sindoor: var(--rhodo);
   height: 34px;
   border-radius: 50%;
   overflow: hidden;
-  background: var(--pine);
+  background: var(--main);
   display: flex;
   align-items: center;
   justify-content: center;

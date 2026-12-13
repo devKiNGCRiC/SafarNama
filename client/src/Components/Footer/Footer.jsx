@@ -37,7 +37,8 @@ const COLUMNS = [
 ];
 
 const Footer = () => (
-  <footer className="foot pine">
+  <footer className="foot dark sn-jaali">
+    <div className="sn-trim foot-trim" />
     <div className="sn-wrap foot-grid">
       <div className="foot-brand">
         <Wordmark />

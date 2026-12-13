@@ -13,19 +13,28 @@
       text-decoration: underline;
       text-underline-offset: 3px;
     }
-    .pine & {
-      color: var(--on-pine-soft);
+    .dark & {
+      color: var(--on-dark-soft);
     }
   }
 }
 .india-state {
-  fill: #cfe0d5;
-  stroke: var(--mist);
-  stroke-width: 0.9;
+  fill: #ffd9a6;
+  stroke: #fff;
+  stroke-width: 1;
   stroke-linejoin: round;
-  .pine & {
-    fill: #2a5d4d;
-    stroke: var(--pine);
+  .dark & {
+    fill: var(--saffron);
+    stroke: var(--night);
+    &.white {
+      fill: #fff;
+    }
+    &.green {
+      fill: #3fae33;
+    }
+    &.yellow {
+      fill: var(--yellow);
+    }
   }
 }
 .india-hit {
@@ -33,12 +42,12 @@
 }
 .india-stone {
   fill: #fff;
-  stroke: var(--pine-deep);
+  stroke: var(--night-deep);
   stroke-width: 1.2;
 }
 .india-cap {
   fill: var(--yellow);
-  stroke: var(--pine-deep);
+  stroke: var(--night-deep);
   stroke-width: 1.2;
 }
 .india-pin text {
@@ -46,7 +55,7 @@
   font-weight: 600;
   fill: var(--ink);
   paint-order: stroke;
-  stroke: var(--mist);
+  stroke: var(--page);
   stroke-width: 5px;
   stroke-linejoin: round;
   pointer-events: none;

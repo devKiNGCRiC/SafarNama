@@ -2,7 +2,6 @@
 .sg-page {
   min-height: 100vh;
   padding: var(--s-6) var(--gutter) var(--s-8);
-  background: var(--mist);
 }
 
 // Phones and tablets: one centred column, side rails hidden.
@@ -23,7 +22,7 @@
 .sg-panel {
   background: var(--paper);
   border-radius: var(--r-lg);
-  box-shadow: 0 0 0 1px var(--line);
+  border: 2px solid var(--ink);
   padding: 16px;
   margin-bottom: 16px;
   h4 {
@@ -65,7 +64,7 @@
     a {
       margin-top: 2px;
       font-size: var(--t-xs);
-      color: var(--teal);
+      color: var(--leaf);
       text-decoration: none;
       font-weight: 600;
     }
@@ -87,7 +86,7 @@
     }
     &.active {
       background: var(--tint);
-      color: var(--teal);
+      color: var(--leaf);
     }
   }
 }
@@ -101,7 +100,7 @@
   gap: 8px;
   .sg-tagchip {
     background: var(--tint);
-    color: var(--teal);
+    color: var(--leaf);
     border-radius: var(--r-pill);
     display: inline-flex;
     align-items: center;
@@ -129,7 +128,7 @@
     align-items: center;
     min-height: 44px;
     padding: 8px 4px;
-    color: var(--teal);
+    color: var(--leaf);
     text-decoration: none;
     font-weight: 600;
     border-bottom: 1px solid var(--line);
@@ -200,7 +199,7 @@
   padding: 12px 16px;
   min-height: 60px;
   border-radius: var(--r-lg);
-  background: var(--pine);
+  background: var(--night);
   .sg-wordmark {
     font-size: 1.75rem;
   }
@@ -216,19 +215,20 @@
 .sg-btn {
   min-height: 44px;
   line-height: 1.2;
-  border: 0;
   border-radius: var(--r-md);
   padding: 9px 18px;
   font-weight: 600;
   cursor: pointer;
-  background: var(--pine);
+  background: var(--main);
   color: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
   }
   &.ghost {
-    background: transparent;
+    background: var(--paper);
     color: var(--ink);
     border: 1px solid var(--line);
   }
@@ -249,7 +249,7 @@
     cursor: pointer;
     &.active {
       color: var(--ink);
-      border-bottom-color: var(--yellow);
+      border-bottom-color: var(--red);
     }
   }
 }
@@ -257,7 +257,7 @@
 .sg-card {
   background: var(--paper);
   border-radius: var(--r-lg);
-  box-shadow: 0 0 0 1px var(--line);
+  border: 2px solid var(--ink);
   margin-bottom: 20px;
   overflow: hidden;
 }
@@ -278,7 +278,7 @@
     }
     .sg-place {
       font-size: var(--t-xs);
-      color: var(--teal);
+      color: var(--leaf);
       display: inline-flex;
       align-items: center;
       gap: 3px;
@@ -301,7 +301,7 @@
   height: 38px;
   border-radius: 50%;
   object-fit: cover;
-  background: var(--teal);
+  background: var(--leaf);
   color: #fff;
   font-weight: 700;
   display: inline-flex;
@@ -391,8 +391,8 @@
     gap: 5px;
   }
   .sg-like.on svg {
-    fill: var(--rhodo);
-    color: var(--rhodo);
+    fill: var(--red);
+    color: var(--red);
   }
   .sg-save {
     margin-left: auto;
@@ -413,7 +413,7 @@
     white-space: pre-wrap;
     word-break: break-word;
     a.sg-tag {
-      color: var(--teal);
+      color: var(--leaf);
       text-decoration: none;
       font-weight: 600;
     }
@@ -428,7 +428,7 @@
   }
   .sg-badge {
     background: rgba(23, 97, 79, 0.1);
-    color: var(--teal);
+    color: var(--leaf);
     border-radius: var(--r-pill);
     padding: 2px 9px;
     font-weight: 600;
@@ -492,7 +492,7 @@
 .sg-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(12, 42, 34, 0.6);
+  background: rgba(8, 14, 61, 0.6);
   z-index: 2000;
   display: flex;
   align-items: center;
@@ -555,7 +555,7 @@
     }
   }
   .sg-error {
-    color: var(--rhodo);
+    color: var(--red);
     margin-top: 10px;
   }
   .sg-progress {
@@ -566,7 +566,7 @@
     overflow: hidden;
     div {
       height: 100%;
-      background: var(--pine);
+      background: var(--main);
       transition: width 0.2s;
     }
   }
@@ -601,7 +601,7 @@
     padding: 4px 10px;
     border-radius: var(--r-pill);
     background: rgba(23, 97, 79, 0.1);
-    color: var(--teal);
+    color: var(--leaf);
     button {
       background: none;
       border: 0;
@@ -707,7 +707,7 @@
   padding: 0 14px;
   margin-bottom: 14px;
   &:focus-within {
-    border-color: var(--pine);
+    border-color: var(--night);
     outline: 3px solid var(--yellow);
   }
   input {
@@ -728,7 +728,7 @@
   scrollbar-color: var(--line-strong) transparent;
   button {
     flex: 0 0 auto;
-    border: 1px solid var(--line);
+    border: 1.5px solid var(--ink);
     background: var(--paper);
     border-radius: var(--r-pill);
     padding: 6px 14px;
@@ -736,7 +736,7 @@
     font-weight: 600;
     cursor: pointer;
     &.active {
-      background: var(--pine);
+      background: var(--main);
       color: #fff;
       border-color: transparent;
     }
@@ -771,5 +771,5 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  color: var(--on-pine);
+  color: var(--on-dark);
 }

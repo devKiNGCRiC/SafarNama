@@ -1,6 +1,6 @@
 .about-top {
-  background: var(--pine);
-  color: var(--on-pine);
+  background: var(--night);
+  color: var(--on-dark);
   img {
     width: 100%;
     height: clamp(200px, 40vw, 460px);
@@ -36,7 +36,7 @@
     }
   }
   svg {
-    color: var(--teal);
+    color: var(--leaf);
   }
   span {
     color: var(--ink-soft);

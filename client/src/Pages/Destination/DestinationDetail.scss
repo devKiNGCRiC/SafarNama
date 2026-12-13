@@ -75,6 +75,7 @@
     display: grid;
     margin-inline: 0;
     padding-inline: 0;
+    border: 3px solid var(--ink);
     border-radius: var(--r-lg);
     overflow: hidden;
     grid-template-columns: 2fr 1fr;
@@ -105,7 +106,7 @@
   z-index: 5;
   margin: var(--s-3) calc(-1 * var(--gutter)) 0;
   padding: var(--s-3) var(--gutter);
-  background: var(--mist);
+  background: var(--page);
 }
 
 .dd-body {

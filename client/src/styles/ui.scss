@@ -19,10 +19,28 @@
   &.paper {
     background: var(--paper);
   }
-  &.pine {
-    background: var(--pine);
-    color: var(--on-pine);
+  &.dark {
+    color: var(--on-dark);
+    background: var(--night);
   }
+}
+// Pierced-stone lattice, for any dark or coloured panel
+.sn-jaali {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("../Assets/art/jaali.svg") 0 0 / 64px;
+    opacity: 0.09;
+  }
+}
+// Painted lorry trim between bands
+.sn-trim {
+  height: 24px;
+  background: url("../Assets/art/border.svg") center / auto 24px repeat-x var(--ink);
 }
 
 // Title row at the top of every inner page
@@ -38,8 +56,8 @@
     color: var(--ink-soft);
     max-width: 62ch;
   }
-  .pine & p {
-    color: var(--on-pine-soft);
+  .dark & p {
+    color: var(--on-dark-soft);
   }
 }
 .sn-crumbs {
@@ -61,19 +79,20 @@
   }
 }
 
-// Buttons: pine on light surfaces, yellow on dark ones and for the one main action
+// Buttons: painted signs with a black edge. Red for the main action, yellow on dark or red ground.
 .sn-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
-  min-height: 44px;
-  padding: 0.5rem 1.125rem;
-  border: 1.5px solid transparent;
+  min-height: 46px;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--ink);
   border-radius: var(--r-md);
-  background: var(--pine);
+  background: var(--main);
   color: #fff;
-  font-weight: 600;
+  box-shadow: 0 3px 0 var(--ink);
+  font-weight: 700;
   font-size: var(--t-md);
   line-height: 1.2;
   text-align: center;
@@ -82,37 +101,38 @@
     flex: none;
   }
   &:hover {
-    background: var(--pine-lift);
+    background: var(--main-deep);
+  }
+  &:active {
+    translate: 0 3px;
+    box-shadow: none;
   }
   &.yellow {
     background: var(--yellow);
     color: var(--ink);
     &:hover {
-      background: var(--yellow-deep);
+      background: #ffdb5c;
     }
   }
   &.ghost {
-    background: transparent;
-    border-color: var(--line-strong);
+    background: var(--paper);
     color: var(--ink);
     &:hover {
-      background: var(--tint);
-    }
-    .pine & {
-      color: var(--on-pine);
-      border-color: var(--on-pine-soft);
-      &:hover {
-        background: var(--pine-lift);
-      }
+      background: var(--yellow-tint);
     }
   }
   &.danger {
-    background: var(--rhodo);
+    background: var(--ink);
+    &:hover {
+      background: var(--main-deep);
+    }
   }
   &.small {
     min-height: 40px;
     padding: 0.35rem 0.875rem;
     font-size: var(--t-sm);
+    border-width: 1.5px;
+    box-shadow: 0 2px 0 var(--ink);
   }
   &.wide {
     width: 100%;
@@ -133,7 +153,7 @@
   }
 }
 .sn-link {
-  color: var(--teal);
+  color: var(--leaf);
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
@@ -141,7 +161,7 @@
   &:hover {
     text-decoration-thickness: 2.5px;
   }
-  .pine & {
+  .dark & {
     color: var(--yellow);
   }
 }
@@ -165,7 +185,7 @@
   gap: var(--s-2);
   min-height: 40px;
   padding: 0.25rem 1rem;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--ink);
   border-radius: var(--r-pill);
   background: var(--paper);
   color: var(--ink);
@@ -177,8 +197,8 @@
   }
   &.active,
   &[aria-pressed="true"] {
-    background: var(--pine);
-    border-color: var(--pine);
+    background: var(--main);
+    border-color: var(--ink);
     color: #fff;
   }
 }
@@ -189,7 +209,7 @@
   padding: 0.15rem 0.625rem;
   border-radius: var(--r-sm);
   background: var(--tint);
-  color: var(--pine);
+  color: var(--night);
   font-size: var(--t-xs);
   font-weight: 600;
 }
@@ -208,7 +228,7 @@
     font-size: var(--t-xs);
   }
   .error {
-    color: var(--rhodo);
+    color: var(--red);
     font-size: var(--t-sm);
   }
   i {
@@ -235,8 +255,8 @@
   border-radius: var(--r-md);
   background: var(--tint);
   &.bad {
-    background: var(--rhodo-tint);
-    color: var(--rhodo);
+    background: var(--red-tint);
+    color: var(--red);
   }
 }
 .sn-input {
@@ -250,10 +270,10 @@
   &:focus {
     outline: 3px solid var(--yellow);
     outline-offset: 0;
-    border-color: var(--pine);
+    border-color: var(--night);
   }
   &[aria-invalid="true"] {
-    border-color: var(--rhodo);
+    border-color: var(--red);
   }
 }
 textarea.sn-input {
@@ -295,7 +315,7 @@ textarea.sn-input {
 
 .sn-panel {
   background: var(--paper);
-  border: 1px solid var(--line);
+  border: 2px solid var(--ink);
   border-radius: var(--r-lg);
   padding: clamp(1rem, 0.6rem + 1.6vw, 1.75rem);
 }
@@ -356,7 +376,7 @@ textarea.sn-input {
     }
     svg {
       flex: none;
-      color: var(--teal);
+      color: var(--leaf);
       transition: rotate 0.2s;
     }
   }
@@ -393,14 +413,18 @@ textarea.sn-input {
   }
 }
 
-// The wordmark. Colours and typeface come from docs/DESIGN.md.
+// The wordmark: red and yellow sign-painter's lettering with a black edge, so it reads on any ground.
 .sn-wordmark {
+  --lift: 0.06em;
   font-family: var(--font-wordmark);
   font-weight: 400;
   font-stretch: 100%;
   line-height: 1;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em;
   white-space: nowrap;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.07em var(--ink);
+  text-shadow: var(--lift) var(--lift) 0 var(--ink);
   .safar {
     color: var(--brand-red);
   }
@@ -416,6 +440,7 @@ textarea.sn-input {
   border-radius: var(--r-stone);
   overflow: hidden;
   background: #fff;
+  border: 2px solid var(--ink);
   color: var(--ink);
   text-align: center;
   .cap {
@@ -458,7 +483,7 @@ textarea.sn-input {
   box-shadow: var(--shadow-pop);
   overscroll-behavior: contain;
   &::backdrop {
-    background: rgba(12, 42, 34, 0.6);
+    background: rgba(8, 14, 61, 0.6);
   }
   > header {
     position: sticky;

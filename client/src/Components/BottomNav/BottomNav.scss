@@ -6,7 +6,7 @@
 @media (max-width: 768px) {
   body.has-bottom-nav {
     padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
-    background: var(--pine); // so the strip behind the bar continues the footer
+    background: var(--night); // so the strip behind the bar continues the footer
   }
   .bottom-nav {
     position: fixed;
@@ -28,7 +28,7 @@
     height: 60px;
     color: var(--ink-soft);
     &.active {
-      color: var(--pine);
+      color: var(--night);
       .bottom-nav-label {
         font-weight: 700;
       }

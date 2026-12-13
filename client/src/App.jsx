@@ -10,7 +10,7 @@ import { Provider } from "react-redux";
 import store from "./store/index";
 
 // Critical Components (load immediately)
-import SplashScreen, { shouldShowSplash } from "./Components/SplashScreen/SplashScreen";
+import SplashScreen from "./Components/SplashScreen/SplashScreen";
 import Layout from "./Components/Layout/Layout";
 import ProtectedRoute from "./Components/Auth/ProtectedRoute";
 import HomePage from "./Pages/HomePage/HomePage"; // Keep home page immediate
@@ -92,7 +92,7 @@ const Feature = ({ on }) => (on ? <Outlet /> : <Navigate to="/home" replace />);
 
 const AppContent = () => {
   // The logged-in user is restored from localStorage by authSlice itself.
-  const [showSplash, setShowSplash] = useState(shouldShowSplash);
+  const [showSplash, setShowSplash] = useState(true);
   const hideSplash = useCallback(() => setShowSplash(false), []);
 
   return (

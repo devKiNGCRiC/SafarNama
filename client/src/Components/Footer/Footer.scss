@@ -1,12 +1,16 @@
 .foot {
-  background: var(--pine);
-  color: var(--on-pine);
-  padding-top: var(--s-7);
+  background: var(--night);
+  color: var(--on-dark);
+  border-bottom: 10px solid;
+  border-image: linear-gradient(90deg, var(--saffron) 33.4%, #fff 0 66.7%, var(--leaf-bright) 0) 10;
   font-size: var(--t-sm);
   a:hover {
     text-decoration: underline;
     text-underline-offset: 4px;
   }
+}
+.foot-trim {
+  margin-bottom: var(--s-7);
 }
 .foot-grid {
   display: grid;
@@ -15,14 +19,15 @@
   h2 {
     font-size: var(--t-md);
     font-stretch: 100%;
-    font-weight: 600;
+    font-size: var(--t-lg);
+    color: var(--yellow);
     margin-bottom: var(--s-1);
   }
   li a {
     display: inline-flex;
     align-items: center;
     min-height: 40px;
-    color: var(--on-pine-soft);
+    color: var(--on-dark-soft);
   }
 }
 .foot-brand {
@@ -32,14 +37,14 @@
   }
   p {
     margin-top: var(--s-3);
-    color: var(--on-pine-soft);
+    color: var(--on-dark-soft);
     max-width: 34ch;
   }
   a {
     display: flex;
     align-items: center;
     min-height: 36px;
-    color: var(--on-pine);
+    color: var(--on-dark);
     overflow-wrap: anywhere;
   }
 }
@@ -51,7 +56,7 @@
   gap: var(--s-2) var(--s-5);
   margin-top: var(--s-5);
   padding-block: var(--s-4);
-  color: var(--on-pine-soft);
+  color: var(--on-dark-soft);
   ul {
     display: flex;
     margin-inline: -12px;

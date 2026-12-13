@@ -2,7 +2,7 @@
 $saffron: var(--yellow);
 $ink: var(--ink);
 $muted: var(--ink-soft);
-$sindoor: var(--rhodo);
+$sindoor: var(--red);
 
 .nt-count {
   background: $sindoor;
@@ -28,9 +28,9 @@ $sindoor: var(--rhodo);
     width: 44px;
     height: 44px;
     border-radius: var(--r-md);
-    color: #fff;
+    color: var(--ink);
     &:hover {
-      background: var(--pine-lift);
+      background: var(--tint);
     }
     .nt-count {
       position: absolute;
@@ -66,11 +66,11 @@ $sindoor: var(--rhodo);
     text-align: center;
     padding: 11px;
     font-weight: 700;
-    color: var(--teal);
+    color: var(--leaf);
     text-decoration: none;
     border-top: 1px solid var(--line);
     &:hover {
-      background: var(--mist);
+      background: var(--page);
     }
   }
 }
@@ -88,7 +88,7 @@ $sindoor: var(--rhodo);
   cursor: pointer;
   position: relative;
   &:hover {
-    background: var(--mist);
+    background: var(--page);
   }
   &.unread {
     background: var(--tint);
@@ -102,7 +102,7 @@ $sindoor: var(--rhodo);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--teal);
+    background: var(--leaf);
     color: #fff;
     font-weight: 700;
   }
@@ -141,20 +141,21 @@ $sindoor: var(--rhodo);
 .nt-link {
   background: none;
   border: 0;
-  color: var(--teal);
+  color: var(--leaf);
   font-weight: 600;
   cursor: pointer;
 }
 .nt-btn {
-  border: 0;
   border-radius: var(--r-md);
   padding: 8px 16px;
   font-weight: 600;
   cursor: pointer;
   color: #fff;
-  background: var(--pine);
+  background: var(--main);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   &.ghost {
-    background: transparent;
+    background: var(--paper);
     color: $ink;
     border: 1px solid var(--line);
   }
@@ -171,14 +172,13 @@ $sindoor: var(--rhodo);
 .nt-page {
   min-height: 100vh;
   padding: var(--s-6) var(--gutter) var(--s-8);
-  background: var(--mist);
 }
 .nt-page-card {
   max-width: 640px;
   margin: 0 auto;
   background: var(--paper);
   border-radius: var(--r-lg);
-  box-shadow: 0 0 0 1px var(--line);
+  border: 2px solid var(--ink);
   overflow: hidden;
   .nt-page-head {
     display: flex;

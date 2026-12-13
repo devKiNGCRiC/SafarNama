@@ -11,12 +11,14 @@ import "./EcoMap.scss";
 // There is no street-map layer on purpose: the free ones draw India's borders wrongly, and this
 // one works without a key or an outside service.
 import states from "./india-states.json";
+import { STATE_COLOR } from "./stateColors";
 
 const CATEGORIES = ["All", "Recommended", "Mountain", "Nature", "Park", "Beach"];
 const INDIA = L.latLngBounds([6.6, 68], [37.1, 97.5]);
 const LIMITS = INDIA.pad(0.35);
 
-const stateStyle = { fillColor: "#cfe0d5", fillOpacity: 1, color: "#ffffff", weight: 1.2 };
+const FILLS = { saffron: "#ffb35c", white: "#ffffff", green: "#7fca76", yellow: "#ffe173" };
+const stateStyle = (f) => ({ fillColor: FILLS[STATE_COLOR[f.properties.name]], fillOpacity: 1, color: "#17110d", weight: 0.8 });
 
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const stone = (name, active) =>

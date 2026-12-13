@@ -2,7 +2,7 @@
 $saffron: var(--yellow);
 $ink: var(--ink);
 $muted: var(--ink-soft);
-$link: var(--teal); 
+$link: var(--leaf); 
 
 .rv-section {
   max-width: 760px;
@@ -36,7 +36,7 @@ $link: var(--teal);
 
 .rv-form {
   background: var(--paper);
-  border: 1px solid var(--line);
+  border: 2px solid var(--ink);
   border-radius: var(--r-lg);
   padding: 18px;
   margin-bottom: 20px;
@@ -103,13 +103,14 @@ $link: var(--teal);
 .rv-btn {
   min-height: 44px;
   padding: 0 22px;
-  border: 0;
   border-radius: var(--r-md);
-  background: var(--pine);
+  background: var(--main);
   color: #fff;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;

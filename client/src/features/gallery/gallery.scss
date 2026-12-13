@@ -1,13 +1,12 @@
 $saffron: var(--yellow);
 $ink: var(--ink);
 $muted: var(--ink-soft);
-$green: var(--teal);
-$sindoor: var(--rhodo);
+$green: var(--leaf);
+$sindoor: var(--red);
 
 .gl-page {
   min-height: 100vh;
   padding: var(--s-6) var(--gutter) var(--s-8);
-  background: var(--mist);
 }
 .gl-wrap {
   max-width: var(--page-w);
@@ -32,19 +31,20 @@ $sindoor: var(--rhodo);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 0;
   border-radius: var(--r-md);
   padding: 8px 18px;
   font-weight: 700;
   cursor: pointer;
   color: #fff;
-  background: var(--pine);
+  background: var(--main);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   &:disabled {
     opacity: 0.55;
     cursor: not-allowed;
   }
   &.ghost {
-    background: transparent;
+    background: var(--paper);
     color: $ink;
     border: 1px solid var(--line-strong);
     &.liked {
@@ -59,7 +59,7 @@ $sindoor: var(--rhodo);
   border: 0;
   padding: 0;
   margin-left: 10px;
-  color: var(--teal);
+  color: var(--leaf);
   font-weight: 600;
   cursor: pointer;
 }
@@ -115,7 +115,7 @@ $sindoor: var(--rhodo);
   cursor: pointer;
   break-inside: avoid;
   background: var(--line);
-  box-shadow: 0 0 0 1px var(--line);
+  border: 2px solid var(--ink);
   .gl-tile-frame {
     display: block;
     position: relative;
@@ -219,7 +219,7 @@ $sindoor: var(--rhodo);
   display: flex;
   &.inline {
     max-height: none;
-    box-shadow: 0 0 0 1px var(--line);
+    border: 2px solid var(--ink);
   }
 }
 .gl-view {
@@ -271,7 +271,7 @@ $sindoor: var(--rhodo);
     height: 38px;
     border-radius: 50%;
     overflow: hidden;
-    background: var(--pine);
+    background: var(--main);
     color: #fff;
     display: flex;
     align-items: center;
@@ -306,7 +306,7 @@ $sindoor: var(--rhodo);
 }
 .gl-place {
   margin: 0;
-  color: var(--teal);
+  color: var(--leaf);
   display: flex;
   align-items: center;
   gap: 5px;

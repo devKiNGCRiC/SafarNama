@@ -1,27 +1,22 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Search } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Building2, MapPin, MountainSnow, Palmtree, Search, Waves } from "lucide-react";
 import Wordmark from "../common/Wordmark";
-import photo from "../../Assets/hero-hiker.webp";
-import usePublicStats from "./usePublicStats";
+import Truck from "./Truck";
+import scene from "../../Assets/art/india-road.svg";
+import "./Hero.scss";
 
-// "24 destinations, 6 tours and 130 travellers" from the live totals; zeroes are left out.
-const totals = (s) => {
-  const parts = [
-    [s.destinations, "destination"],
-    [s.tours, "tour"],
-    [s.blogs, "travel story", "travel stories"],
-  ]
-    .filter(([n]) => n > 0)
-    .map(([n, one, many]) => `${n.toLocaleString("en-IN")} ${n === 1 ? one : many || `${one}s`}`);
-  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0];
-};
+const POPULAR = [
+  { label: "Himalaya", to: "/destinations?category=Mountain", icon: MountainSnow },
+  { label: "Kerala", to: "/destinations?q=Kerala", icon: Waves },
+  { label: "Rajasthan", to: "/destinations?q=Rajasthan", icon: Building2 },
+  { label: "Beaches", to: "/destinations?category=Beach", icon: Palmtree },
+];
 
+// A matchbox-label sunburst over the road from the Himalaya to the backwaters.
 const Hero = () => {
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
-  const stats = usePublicStats();
-  const summary = stats && totals(stats);
 
   const search = (e) => {
     e.preventDefault();
@@ -30,30 +25,49 @@ const Hero = () => {
   };
 
   return (
-    <section className="hero pine">
-      <img className="hero-photo" src={photo} alt="A hiker with an orange pack looking up at a snow-lined ridge" />
+    <section className="hero">
+      <div className="hero-rays" aria-hidden="true" />
+      <div className="hero-toran" aria-hidden="true" />
+
       <div className="hero-board">
         <h1>
           <Wordmark />
-          <span className="hero-line">Find a place in India worth the climb.</span>
+          <span className="hero-hindi" lang="hi">
+            यात्रा का आनंद लें
+          </span>
         </h1>
+        <p className="hero-line">From the snows of the Himalaya to the backwaters of Kerala, every road has a story. What will yours be?</p>
         <form className="hero-search" onSubmit={search} role="search">
-          <label htmlFor="hero-q">Where do you want to go?</label>
-          <div>
-            <input
-              id="hero-q"
-              className="sn-input"
-              type="search"
-              placeholder="A valley, a state, a trek"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            <button type="submit" className="sn-btn yellow">
-              <Search size={20} aria-hidden="true" /> Search
-            </button>
-          </div>
+          <label htmlFor="hero-q" className="sn-sr">
+            Where do you want to go?
+          </label>
+          <MapPin size={24} aria-hidden="true" />
+          <input
+            id="hero-q"
+            type="search"
+            placeholder="Where do you want to go?"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <button type="submit" className="sn-btn">
+            <Search size={20} aria-hidden="true" /> <span>Search</span>
+          </button>
         </form>
-        <p className="hero-stats">{summary ? `${summary} on SafarNama so far.` : "\u00a0"}</p>
+        <ul className="hero-tags" aria-label="Popular searches">
+          {POPULAR.map(({ label, to, icon: Icon }) => (
+            <li key={label}>
+              <Link to={to}>
+                <Icon size={18} aria-hidden="true" /> {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="hero-scene" aria-hidden="true">
+        <img src={scene} alt="" width="2000" height="460" />
+        <Truck />
+        <div className="hero-road" />
       </div>
     </section>
   );

@@ -183,7 +183,7 @@ const Navbar = () => {
               </Dropdown>
             </>
           ) : (
-            <Link to="/auth" className="sn-btn yellow small nav-login">
+            <Link to="/auth" className="sn-btn small nav-login">
               Log in
             </Link>
           )}

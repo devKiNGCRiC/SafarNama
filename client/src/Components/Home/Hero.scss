@@ -1,0 +1,214 @@
+// The hero: sunburst, marigold toran, painted lettering, and the road with a lorry on it.
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: min(860px, calc(100svh - var(--nav-h)));
+  background: var(--saffron);
+  text-align: center;
+}
+.hero-rays {
+  position: absolute;
+  z-index: -2;
+  left: 50%;
+  bottom: 12%;
+  width: 300vmax;
+  height: 300vmax;
+  translate: -50% 50%;
+  background:
+    radial-gradient(circle, #fff3b8 0 5%, transparent 22%),
+    repeating-conic-gradient(var(--yellow) 0 6deg, var(--saffron) 6deg 12deg);
+  animation: hero-turn 240s linear infinite;
+}
+.hero-toran {
+  height: clamp(84px, 13svh, 130px);
+  margin-bottom: clamp(-3rem, -4svh, -1.5rem);
+  background: url("../../Assets/art/toran.svg") top center / auto 100% repeat-x;
+  filter: drop-shadow(0 4px 3px rgba(23, 17, 13, 0.25));
+}
+.hero-board {
+  position: relative;
+  z-index: 1;
+  padding: var(--s-5) var(--gutter) var(--s-4);
+  // the middle of the picture is open sky, so it can rise behind the search box
+  margin-bottom: -72px;
+  @media (min-width: 900px) {
+    margin-bottom: max(-9vw, -150px);
+  }
+  .sn-wordmark {
+    display: block;
+    font-size: min(14.2vw, 16svh, 10rem);
+    --lift: 0.045em;
+  }
+}
+.hero-hindi {
+  display: block;
+  margin-top: 0.2em;
+  font-size: clamp(1.5rem, 1rem + 2.2vw, 2.5rem);
+  line-height: 1.2;
+  color: var(--night);
+}
+.hero-line {
+  max-width: 80ch;
+  margin: var(--s-1) auto 0;
+  font-size: var(--t-lg);
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.hero-search {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  max-width: 640px;
+  margin: var(--s-4) auto 0;
+  padding: 6px 6px 6px 16px;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: var(--r-pill);
+  box-shadow: 0 5px 0 var(--ink);
+  > svg {
+    flex: none;
+    color: var(--red);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    border: 0;
+    background: none;
+    font-weight: 500;
+    &:focus {
+      outline: none;
+    }
+  }
+  &:focus-within {
+    box-shadow:
+      0 5px 0 var(--ink),
+      0 0 0 6px var(--night);
+  }
+  .sn-btn {
+    border-radius: var(--r-pill);
+    min-height: 48px;
+    box-shadow: none;
+    translate: none;
+  }
+}
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 0.9rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--r-pill);
+    background: var(--night);
+    color: #fff;
+    font-weight: 600;
+    font-size: var(--t-sm);
+  }
+  li:nth-child(2) a {
+    background: var(--leaf);
+  }
+  li:nth-child(3) a {
+    background: var(--red);
+  }
+  li:nth-child(4) a {
+    background: var(--blue);
+  }
+  a:hover {
+    background: var(--ink) !important;
+  }
+}
+
+.hero-scene {
+  position: relative;
+  margin-top: auto;
+  > img {
+    display: block;
+    // never smaller than this, so phones see the middle of the picture rather than a tiny strip
+    width: max(100%, 1200px);
+    max-width: none;
+    height: auto;
+    position: relative;
+    left: 50%;
+    translate: -50% 0;
+    margin-bottom: -1px;
+  }
+  .truck {
+    position: absolute;
+    bottom: 14px;
+    left: 4%;
+    width: clamp(190px, 21vw, 400px);
+    animation: truck-in 2.6s cubic-bezier(0.15, 0.7, 0.25, 1) backwards;
+  }
+}
+.hero-road {
+  height: clamp(44px, 5vw, 72px);
+  border-top: 8px solid;
+  border-image: repeating-linear-gradient(90deg, var(--yellow) 0 28px, var(--ink) 28px 56px) 8;
+  background:
+    repeating-linear-gradient(90deg, #fff 0 48px, transparent 48px 96px) center / 100% 4px no-repeat,
+    #2b2622;
+}
+
+.truck {
+  position: relative;
+  z-index: 1;
+  container-type: inline-size;
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .truck-name {
+    position: absolute;
+    left: 5%;
+    top: 31%;
+    width: 61%;
+    display: flex;
+    justify-content: center;
+    font-size: 10cqw;
+    --lift: 0.04em;
+  }
+  .truck-hindi {
+    font: 400 25px var(--font-display);
+    fill: #fff;
+  }
+}
+.truck-wheel {
+  animation: wheel 2.6s cubic-bezier(0.15, 0.7, 0.25, 1);
+}
+@keyframes truck-in {
+  from {
+    transform: translateX(-70vw);
+  }
+}
+@keyframes wheel {
+  from {
+    transform: rotate(-1440deg);
+  }
+}
+@keyframes hero-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@media (max-width: 768px) {
+  .hero {
+    min-height: min(860px, calc(100svh - var(--nav-h) - 60px)); // the tab bar covers the rest
+  }
+}
+@media (max-width: 480px) {
+  .hero-search .sn-btn span {
+    display: none;
+  }
+}

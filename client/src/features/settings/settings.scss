@@ -1,13 +1,12 @@
 $saffron: var(--yellow);
 $ink: var(--ink);
 $muted: var(--ink-soft);
-$green: var(--teal);
-$sindoor: var(--rhodo);
+$green: var(--leaf);
+$sindoor: var(--red);
 
 .st-page {
   min-height: 100vh;
   padding: var(--s-6) var(--gutter) var(--s-8);
-  background: var(--mist);
 }
 .st-wrap {
   max-width: var(--page-w);
@@ -56,7 +55,7 @@ $sindoor: var(--rhodo);
   background: var(--paper);
   border-radius: var(--r-lg);
   padding: 20px 24px 22px;
-  box-shadow: 0 0 0 1px var(--line);
+  border: 2px solid var(--ink);
   scroll-margin-top: calc(var(--nav-h) + 20px);
   h2 {
     margin: 0 0 6px;
@@ -103,21 +102,22 @@ $sindoor: var(--rhodo);
   min-height: 44px;
   line-height: 1.2;
   display: inline-block;
-  border: 0;
   border-radius: var(--r-md);
   padding: 9px 20px;
   margin-top: 16px;
   font-weight: 700;
   cursor: pointer;
   color: #fff;
-  background: var(--pine);
+  background: var(--main);
   text-decoration: none;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   &:disabled {
     opacity: 0.55;
     cursor: not-allowed;
   }
   &.ghost {
-    background: transparent;
+    background: var(--paper);
     color: $ink;
     border: 1px solid var(--line-strong);
   }
@@ -151,7 +151,7 @@ $sindoor: var(--rhodo);
     padding: 1px 9px;
     margin-left: 6px;
     &.ok {
-      background: rgba(23, 97, 79, 0.12);
+      background: var(--tint);
       color: $green;
     }
     &.warn {
@@ -213,7 +213,7 @@ $sindoor: var(--rhodo);
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: rgba(12, 42, 34, 0.6);
+  background: rgba(8, 14, 61, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;

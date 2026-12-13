@@ -17,7 +17,7 @@ const PARTS = [
 
 const AboutUs = () => (
   <>
-    <header className="about-top pine">
+    <header className="about-top dark">
       <img src={photo} alt="Forested ridges fading into mist" />
       <div className="sn-wrap">
         <h1>Travel India so that it stays worth travelling.</h1>

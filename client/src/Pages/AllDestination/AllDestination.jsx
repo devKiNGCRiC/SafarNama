@@ -30,7 +30,7 @@ const AllDestinations = () => {
   const [sort, setSort] = useState("popular");
   const [category, setCategory] = useState("All");
   const [season, setSeason] = useState("");
-  // Links elsewhere open this page pre-filtered: ?q=Goa  ?location=Kashmir  ?activity=Trekking
+  // Links elsewhere open this page pre-filtered: ?q=Goa  ?location=Kashmir  ?activity=Trekking  ?season=Winter  ?category=Beach
   const [query, setQuery] = useState("");
   const [activity, setActivity] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
@@ -38,7 +38,9 @@ const AllDestinations = () => {
   useEffect(() => {
     setQuery(params.get("q") || params.get("location") || "");
     setActivity(params.get("activity") || "");
-    if (params.get("activity")) setMoreOpen(true); // keep the active filter visible so it can be cleared
+    setSeason(params.get("season") || "");
+    setCategory(params.get("category") || "All");
+    if (params.get("activity") || params.get("season")) setMoreOpen(true); // keep the active filter visible so it can be cleared
   }, [params]);
 
   useEffect(() => {

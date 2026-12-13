@@ -18,7 +18,7 @@ body {
   font-size: var(--t-md);
   line-height: 1.55;
   color: var(--ink);
-  background: var(--mist);
+  background: var(--page);
   -webkit-font-smoothing: antialiased;
   overflow-wrap: break-word;
 }
@@ -26,10 +26,33 @@ body.menu-open {
   overflow: hidden;
 }
 
-/* The page surface. The body itself turns pine on phones, behind the tab bar. */
+/* The page surface. The body itself turns dark on phones, behind the tab bar. */
 #main {
-  background: var(--mist);
+  position: relative;
+  isolation: isolate;
+  background: var(--page);
   min-height: calc(100vh - var(--nav-h));
+}
+#main::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 220px;
+  z-index: -1;
+  background: url("../Assets/art/rangoli.svg") right clamp(-120px, -9vw, -62px) top clamp(-130px, -10vw, -66px) / clamp(130px, 22vw, 300px) no-repeat;
+}
+/* Every page opens under the same sunburst, fading into the paper */
+#main::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 400px;
+  z-index: -1;
+  background: repeating-conic-gradient(from 90deg at 100% 0, #ffd34d 0 5deg, #ffb861 5deg 10deg);
+  mask: linear-gradient(#000 20%, transparent);
+}
+#main .sn-head p {
+  color: inherit;
 }
 @media (max-width: 768px) {
   .has-bottom-nav #main {
@@ -52,6 +75,13 @@ h5 {
   line-height: 1.12;
   color: inherit;
   text-wrap: balance;
+}
+/* Page and section titles use the painted railway-sign face; it has one weight */
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.15;
 }
 h1 {
   font-size: var(--t-2xl);
@@ -103,7 +133,7 @@ button,
   -webkit-tap-highlight-color: transparent;
 }
 ::placeholder {
-  color: #66766e;
+  color: #7b6a5f;
   opacity: 1;
 }
 ::selection {

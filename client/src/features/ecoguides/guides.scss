@@ -3,8 +3,8 @@
 $saffron: var(--yellow);
 $ink: var(--ink);
 $muted: var(--ink-soft);
-$green: var(--teal);
-$sindoor: var(--rhodo);
+$green: var(--leaf);
+$sindoor: var(--red);
 
 .gd-grid {
   display: grid;
@@ -20,14 +20,14 @@ $sindoor: var(--rhodo);
   background: var(--paper);
   border-radius: var(--r-lg);
   overflow: hidden;
-  box-shadow: 0 0 0 1px var(--line);
+  border: 2px solid var(--ink);
   display: flex;
   flex-direction: column;
   .gd-cover {
     position: relative;
     display: block;
     height: 170px;
-    background: var(--teal);
+    background: var(--leaf);
     img {
       width: 100%;
       height: 100%;
@@ -66,7 +66,7 @@ $sindoor: var(--rhodo);
         color: $ink;
         text-decoration: none;
         &:hover {
-          color: var(--teal);
+          color: var(--leaf);
         }
       }
     }
@@ -103,11 +103,11 @@ $sindoor: var(--rhodo);
   background: var(--paper);
   border-radius: var(--r-lg);
   overflow: hidden;
-  box-shadow: 0 0 0 1px var(--line);
+  border: 2px solid var(--ink);
   .gd-hero {
     max-height: 340px;
     overflow: hidden;
-    background: var(--teal);
+    background: var(--leaf);
     img {
       display: block;
       width: 100%;
@@ -170,7 +170,7 @@ $sindoor: var(--rhodo);
   background: var(--paper);
   border-radius: var(--r-lg);
   padding: 18px 22px 22px;
-  box-shadow: 0 0 0 1px var(--line);
+  border: 2px solid var(--ink);
   h2 {
     margin: 0 0 12px;
     font-size: 1.15rem;
