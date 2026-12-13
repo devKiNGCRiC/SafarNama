@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { CheckCircle2, Heart } from "lucide-react";
 import { deleteReply, likeReply, unlikeReply, updateReply } from "../api";
+import Avatar from "../../../Components/common/Avatar";
 import { timeAgo } from "../../safargram/utils/timeAgo";
 import useRequireLogin from "../hooks/useRequireLogin";
 import ReportButton from "../../reports/ReportButton";
@@ -53,8 +54,9 @@ const ReplyItem = ({ reply, canModerate, canAccept, onChange, onDeleted, onAccep
 
   return (
     <div className={`fm-reply ${reply.isAccepted ? "accepted" : ""}`} id={`reply-${reply._id}`}>
-      {reply.isAccepted && <div className="fm-accepted-tag"><CheckCircle2 size={15} /> Accepted answer</div>}
+      {reply.isAccepted && <div className="fm-accepted-tag"><CheckCircle2 size={18} aria-hidden="true" /> This solved it</div>}
       <header>
+        <Avatar user={reply.author} size={40} />
         {reply.author ? (
           <Link to={`/profile/${reply.author.username}`}><strong>{reply.author.username}</strong></Link>
         ) : (
@@ -77,8 +79,8 @@ const ReplyItem = ({ reply, canModerate, canAccept, onChange, onDeleted, onAccep
 
       {!editing && (
         <footer>
-          <button type="button" className={`fm-link ${reply.likedByMe ? "on" : ""}`} onClick={toggleLike}>
-            <Heart size={14} fill={reply.likedByMe ? "currentColor" : "none"} /> {reply.likeCount}
+          <button type="button" className={`fm-link ${reply.likedByMe ? "on" : ""}`} aria-label={`${reply.likedByMe ? "Unlike" : "Like"}, ${reply.likeCount} likes`} onClick={toggleLike}>
+            <Heart size={18} fill={reply.likedByMe ? "currentColor" : "none"} /> {reply.likeCount}
           </button>
           {canAccept && !reply.isAccepted && <button type="button" className="fm-link" onClick={() => onAccept(reply)}>Mark as answer</button>}
           {canAccept && reply.isAccepted && <button type="button" className="fm-link" onClick={onUnaccept}>Remove answer mark</button>}

@@ -93,7 +93,7 @@ const AdminReports = () => {
               {r.details && <p className="ad-muted">“{r.details}”</p>}
               <small className="ad-muted">
                 Reported by <strong>{r.reporter?.username || "deleted user"}</strong> {timeAgo(r.createdAt)}
-                {r.targetOwner && <> · posted by <strong>{r.targetOwner.username}</strong></>}
+                {r.targetOwner && <>, posted by <strong>{r.targetOwner.username}</strong></>}
               </small>
             </div>
           </div>

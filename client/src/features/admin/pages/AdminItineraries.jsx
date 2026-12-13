@@ -70,15 +70,17 @@ const AdminItineraries = () => {
               {shown.map((trip) => (
                 <tr key={trip._id}>
                   <td><strong>{trip.title}</strong>{trip.totalDuration && <div><small>{trip.totalDuration}</small></div>}</td>
-                  <td>{trip.creator ? <Link to={`/profile/${trip.creator.username}`}>{trip.creator.username}</Link> : <em>deleted user</em>}</td>
-                  <td>{trip.destinations.length}</td>
-                  <td>{timeAgo(trip.createdAt)}</td>
-                  <td><span className={`ad-pill ${trip.isTemplate ? "active" : ""}`}>{trip.isTemplate ? "Public template" : "Private"}</span></td>
-                  <td className="ad-actions">
+                  <td data-label="Creator">{trip.creator ? <Link to={`/profile/${trip.creator.username}`}>{trip.creator.username}</Link> : <em>deleted user</em>}</td>
+                  <td data-label="Stops">{trip.destinations.length}</td>
+                  <td data-label="Saved">{timeAgo(trip.createdAt)}</td>
+                  <td data-label="Status"><span className={`ad-pill ${trip.isTemplate ? "active" : ""}`}>{trip.isTemplate ? "Public template" : "Private"}</span></td>
+                  <td>
+                    <div className="ad-actions">
                     <button type="button" className="ad-link" disabled={busyId === trip._id} onClick={() => toggleTemplate(trip)}>
                       {trip.isTemplate ? "Make private" : "Make template"}
                     </button>
                     <button type="button" className="ad-link danger" disabled={busyId === trip._id} onClick={() => remove(trip)}>Delete</button>
+                    </div>
                   </td>
                 </tr>
               ))}

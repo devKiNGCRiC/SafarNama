@@ -120,8 +120,9 @@ on a stone or a tab label. Headings and buttons use sentence case.
 Reuse these before writing new styles:
 
 - `client/src/styles/ui.scss`: buttons, fields, pills, panels, dialogs, empty and error messages (`sn-*` classes)
-- `client/src/Components/common/`: `Wordmark`, `Photo` (with a fallback when an image is missing), `TextField`
+- `client/src/Components/common/`: `Wordmark`, `Photo` (with a fallback when an image is missing), `Avatar`, `TextField`
 - `client/src/Components/Place/`: the place card and kilometre stone
+- `client/src/features/admin/components/AdminLayout.jsx`: the frame of every admin screen (side menu, title, main button)
 - `client/src/Components/Scene/`: the photo that opens a page, with the title on it. SafarGram's stories stand on it as palace windows (`.arch`)
 - `client/src/Components/Map/IndiaMap.jsx`: the map of India
 

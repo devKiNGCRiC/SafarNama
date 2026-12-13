@@ -1,30 +1,47 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { CheckCircle2, Heart, Lock, MessageCircle, Pin } from "lucide-react";
+import { Heart } from "lucide-react";
 import { timeAgo } from "../../safargram/utils/timeAgo";
-import { categoryLabel, replyCountText } from "../utils/forumFormat";
+import { categoryLabel } from "../utils/forumFormat";
+import Badges from "./Badges";
+import CategoryIcon from "./CategoryIcon";
 import "../forum.scss";
 
 const ThreadCard = ({ thread }) => (
   <article className={`fm-card ${thread.isPinned ? "pinned" : ""}`}>
-    <div className="fm-card-top">
-      <span className="fm-cat">{categoryLabel(thread.category)}</span>
-      {thread.isPinned && <span className="fm-badge pin"><Pin size={12} /> Pinned</span>}
-      {thread.hasAcceptedAnswer && <span className="fm-badge ok"><CheckCircle2 size={12} /> Answered</span>}
-      {thread.isLocked && <span className="fm-badge lock"><Lock size={12} /> Locked</span>}
-    </div>
-    <h3><Link to={`/forum/${thread._id}`}>{thread.title}</Link></h3>
-    <p className="fm-excerpt">{thread.excerpt}</p>
-    {thread.tags.length > 0 && (
-      <div className="fm-tags">
-        {thread.tags.map((t) => <Link key={t} to={`/forum?tag=${encodeURIComponent(t)}`}>#{t}</Link>)}
+    <span className="fm-stone">
+      <CategoryIcon category={thread.category} />
+    </span>
+    <div className="fm-card-main">
+      <h3>
+        <Link to={`/forum/${thread._id}`}>{thread.title}</Link>
+      </h3>
+      <p className="fm-excerpt">{thread.excerpt}</p>
+      <div className="fm-meta">
+        <span>{categoryLabel(thread.category)}</span>
+        <span>
+          by {thread.author?.username || "deleted user"}, {timeAgo(thread.createdAt)}
+        </span>
+        {thread.likeCount > 0 && (
+          <span>
+            <Heart size={15} aria-hidden="true" /> {thread.likeCount} {thread.likeCount === 1 ? "like" : "likes"}
+          </span>
+        )}
+        <Badges thread={thread} />
       </div>
-    )}
-    <div className="fm-meta">
-      <span>{thread.author?.username || "Deleted user"} · {timeAgo(thread.createdAt)}</span>
-      <span><MessageCircle size={14} /> {replyCountText(thread.replyCount)}</span>
-      <span><Heart size={14} /> {thread.likeCount}</span>
+      {thread.tags.length > 0 && (
+        <div className="fm-tags">
+          {thread.tags.map((t) => (
+            <Link key={t} to={`/forum?tag=${encodeURIComponent(t)}`}>
+              #{t}
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
+    <p className="fm-count">
+      <b>{thread.replyCount}</b> {thread.replyCount === 1 ? "reply" : "replies"}
+    </p>
   </article>
 );
 

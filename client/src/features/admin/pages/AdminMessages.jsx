@@ -1,9 +1,20 @@
 import React, { useState } from "react";
+import { Mail, Star } from "lucide-react";
 import AdminLayout from "../components/AdminLayout";
 import useCursorList from "../../safargram/hooks/useCursorList";
 import { getMessages } from "../api";
-import { starText } from "../utils/adminFormat";
 import { timeAgo } from "../../safargram/utils/timeAgo";
+
+const Rating = ({ value }) =>
+  value ? (
+    <span className="ad-stars" role="img" aria-label={`${value} out of 5`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Star key={n} size={20} fill={n <= value ? "currentColor" : "none"} aria-hidden="true" />
+      ))}
+    </span>
+  ) : (
+    <small>No rating</small>
+  );
 
 const AdminMessages = () => {
   const [type, setType] = useState("contact");
@@ -27,13 +38,21 @@ const AdminMessages = () => {
         <article key={m._id} className="ad-message">
           <header>
             {type === "contact" ? (
-              <span><strong>{m.name}</strong> · <a href={`mailto:${m.email}`}>{m.email}</a>{m.phone && <> · {m.phone}</>}</span>
+              <div>
+                <h3>{m.name}</h3>
+                {m.phone && <small>{m.phone}</small>}
+              </div>
             ) : (
-              <span className="ad-stars" aria-label={`Rating ${m.rating ?? "none"} out of 5`}>{starText(m.rating) || "No rating"}</span>
+              <Rating value={m.rating} />
             )}
             <small>{timeAgo(m.createdAt)}</small>
           </header>
           <p>{m.message}</p>
+          {type === "contact" && m.email && (
+            <a href={`mailto:${m.email}`} className="ad-btn ghost">
+              <Mail size={18} aria-hidden="true" /> Reply to {m.email}
+            </a>
+          )}
         </article>
       ))}
       {hasMore && (

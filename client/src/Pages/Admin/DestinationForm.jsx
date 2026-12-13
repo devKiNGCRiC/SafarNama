@@ -130,6 +130,7 @@ const DestinationForm = () => {
           <legend>Photos</legend>
           {form.images.map((src, i) => (
             <div key={i} className="dest-line">
+              {/^https?:|^\//.test(src) && <img key={src} src={src} alt="" onError={(e) => (e.target.hidden = true)} />}
               <input className="sn-input" inputMode="url" aria-label={`Link to photo ${i + 1}`} placeholder="https://" value={src} onChange={(e) => replaceAt("images", i, e.target.value)} />
               <button type="button" className="sn-btn ghost" onClick={() => removeAt("images", i)} aria-label={`Remove photo ${i + 1}`}>
                 Remove

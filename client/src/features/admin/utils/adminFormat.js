@@ -51,8 +51,3 @@ export function auditSentence(entry) {
 
 // How the deleting call for reported content is chosen.
 export const REMOVAL_TARGETS = ["FORUM_THREAD", "FORUM_REPLY", "GALLERY_PHOTO", "SAFARGRAM_POST"];
-
-export const starText = (rating) => {
-  const n = Math.max(0, Math.min(5, Number(rating) || 0));
-  return n ? `${"★".repeat(n)}${"☆".repeat(5 - n)}` : "";
-};

@@ -24,7 +24,7 @@ const OwnPhoto = ({ src, onBroken }) => {
 /* The opening of a page: a photo across the screen that melts into the page below, with the title on it.
    photo   a name from scenes.js, for a section of the site
    photos  addresses of a place's own photos; more than one gives a window for each
-   size    "tall" for a place, tour or story, "low" for forms and personal pages
+   size    "tall" for a place, tour or story, "low" for forms and personal pages, "slim" for tools
    below   a full-width row under the words, still on the photo
    With no photo at all it is a maroon palace wall. */
 const Scene = ({ photo, photos, size = "", crumbs, title, children, action, below, narrow = false }) => {

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
+import { Search } from "lucide-react";
+import Avatar from "../../../Components/common/Avatar";
 import AdminLayout from "../components/AdminLayout";
 import useCursorList from "../../safargram/hooks/useCursorList";
 import { getUsers, userAction } from "../api";
@@ -45,14 +47,17 @@ const AdminUsers = () => {
   return (
     <AdminLayout title="Users">
       <div className="ad-filters">
-        <input type="search" placeholder="Search name, username or email…" value={input} onChange={(e) => setInput(e.target.value)} />
-        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
+        <div className="sn-search">
+          <Search size={20} aria-hidden="true" />
+          <input className="sn-input" type="search" aria-label="Search people" placeholder="Search name, username or email" value={input} onChange={(e) => setInput(e.target.value)} />
+        </div>
+        <select className="sn-input" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
           <option value="">Any status</option>
           <option value="active">Active</option>
           <option value="suspended">Suspended</option>
           <option value="deactivated">Deactivated</option>
         </select>
-        <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Role">
+        <select className="sn-input" value={role} onChange={(e) => setRole(e.target.value)} aria-label="Role">
           <option value="">Any role</option>
           <option value="user">Members</option>
           <option value="admin">Admins</option>
@@ -73,19 +78,28 @@ const AdminUsers = () => {
                 return (
                   <tr key={u._id}>
                     <td>
-                      <Link to={`/profile/${u.username}`}><strong>{u.username}</strong></Link>
-                      {u.role === "admin" && <span className="ad-pill admin">Admin</span>}
-                      <div><small>{u.name} · {u.email}{u.isEmailVerified ? "" : " (not verified)"}</small></div>
+                      <div className="ad-who">
+                        <Avatar user={u} size={42} />
+                        <div>
+                          <Link to={`/profile/${u.username}`}><strong>{u.username}</strong></Link>
+                          {u.role === "admin" && <span className="ad-pill admin">Admin</span>}
+                          <small>{u.name}</small>
+                          <small>{u.email}{u.isEmailVerified ? "" : " (not verified)"}</small>
+                        </div>
+                      </div>
                     </td>
-                    <td><span className={`ad-pill ${st.id}`}>{st.label}</span></td>
-                    <td>{timeAgo(u.createdAt)}</td>
-                    <td>{u.lastLogin ? timeAgo(u.lastLogin) : "–"}</td>
-                    <td className="ad-actions">
-                      {userActionsFor(u, meId).map((a) => (
-                        <button key={a.id} type="button" className={`ad-link ${a.danger ? "danger" : ""}`} disabled={busyId === u._id} onClick={() => run(u, a)}>
-                          {a.label}
-                        </button>
-                      ))}
+                    <td data-label="Status"><span className={`ad-pill ${st.id}`}>{st.label}</span></td>
+                    <td data-label="Joined">{timeAgo(u.createdAt)}</td>
+                    <td data-label="Last login">{u.lastLogin ? timeAgo(u.lastLogin) : "Never"}</td>
+                    <td>
+                      <div className="ad-actions">
+                        {userActionsFor(u, meId).map((a) => (
+                          <button key={a.id} type="button" className={`ad-link ${a.danger ? "danger" : ""}`} disabled={busyId === u._id} onClick={() => run(u, a)}>
+                            {a.label}
+                          </button>
+                        ))}
+                        {String(u._id) === String(meId) && <small>This is you</small>}
+                      </div>
                     </td>
                   </tr>
                 );

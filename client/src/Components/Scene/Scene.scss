@@ -11,6 +11,10 @@
   &.low {
     --scene-h: clamp(210px, 21vw, 290px);
   }
+  &.slim {
+    --scene-h: 150px;
+    --melt: 36px;
+  }
   &.tall {
     --scene-h: clamp(430px, 68vh, 680px);
   }
@@ -75,6 +79,9 @@
   }
   &.low h1 {
     font-size: var(--t-3xl);
+  }
+  &.slim h1 {
+    font-size: var(--t-2xl);
   }
   .sn-crumbs {
     margin-bottom: var(--s-2);

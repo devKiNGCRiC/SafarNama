@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { http } from "../../config/api";
+import Photo from "../../Components/common/Photo";
 import AdminLayout from "../../features/admin/components/AdminLayout";
 
 const AdminDestinations = () => {
@@ -31,12 +33,14 @@ const AdminDestinations = () => {
   };
 
   return (
-    <AdminLayout title="Destinations">
-      <p style={{ marginBottom: "1rem" }}>
-        <Link to="/admin/destinations/new" className="sn-btn">
-          Add a destination
+    <AdminLayout
+      title="Destinations"
+      action={
+        <Link to="/admin/destinations/new" className="sn-btn yellow">
+          <Plus size={20} aria-hidden="true" /> Add a destination
         </Link>
-      </p>
+      }
+    >
       {failed && <p className="ad-state" role="alert">The destinations did not load. Reload the page to try again.</p>}
       {!failed && !destinations && <p className="ad-state">Loading…</p>}
       {destinations?.length === 0 && <p className="ad-state">No destinations yet.</p>}
@@ -45,8 +49,7 @@ const AdminDestinations = () => {
           <table className="ad-table">
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Where</th>
+                <th>Place</th>
                 <th>On the map</th>
                 <th>On the home page</th>
                 <th>Actions</th>
@@ -56,20 +59,25 @@ const AdminDestinations = () => {
               {destinations.map((d) => (
                 <tr key={d._id}>
                   <td>
-                    <Link to={`/destinations/${d._id}`} className="sn-link">
-                      {d.name}
-                    </Link>
+                    <div className="ad-who">
+                      <Photo src={d.images?.[0]} alt="" loading="lazy" />
+                      <div>
+                        <Link to={`/destinations/${d._id}`}>
+                          <strong>{d.name}</strong>
+                        </Link>
+                        <small>{d.address}</small>
+                      </div>
+                    </div>
                   </td>
-                  <td>{d.address}</td>
-                  <td>{d.location?.coordinates?.length === 2 ? "Yes" : "No, add coordinates"}</td>
-                  <td>{d.featured ? "Yes" : "No"}</td>
+                  <td data-label="On the map">{d.location?.coordinates?.length === 2 ? "Yes" : "No, add coordinates"}</td>
+                  <td data-label="On the home page">{d.featured ? "Yes" : "No"}</td>
                   <td>
                     <div className="ad-actions">
                       <Link to={`/admin/destinations/edit/${d._id}`} className="sn-btn ghost small" aria-label={`Edit ${d.name}`}>
-                        Edit
+                        <Pencil size={16} aria-hidden="true" /> Edit
                       </Link>
                       <button type="button" className="sn-btn ghost small" onClick={() => remove(d)} aria-label={`Delete ${d.name}`}>
-                        Delete
+                        <Trash2 size={16} aria-hidden="true" /> Delete
                       </button>
                     </div>
                   </td>

@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import { Plus } from "lucide-react";
+import AdminLayout from "../../admin/components/AdminLayout";
 import { deleteEvent, getEvents } from "../api";
 import EventForm from "../components/EventForm";
 import AttendeesModal from "../components/AttendeesModal";
@@ -40,47 +42,49 @@ const ManageEventsPage = () => {
   };
 
   return (
-    <div className="ev-page">
-      <div className="ev-wrap">
-        <div className="ev-head">
-          <div>
-            <h1>Manage events</h1>
-            <p><Link to="/events">View the public events page</Link></p>
-          </div>
-          <button type="button" className="ev-btn" onClick={() => setForm("new")}>+ New event</button>
+    <AdminLayout
+      title="Events"
+      action={
+        <button type="button" className="sn-btn yellow" onClick={() => setForm("new")}>
+          <Plus size={20} aria-hidden="true" /> New event
+        </button>
+      }
+    >
+      <p className="ad-muted">
+        <Link to="/events" className="sn-link">See the public events page</Link>
+      </p>
+      {error && <div className="ad-state">{error}</div>}
+      {!events && !error && <div className="ad-state">Loading…</div>}
+      {events && events.length === 0 && <div className="ad-state">No events yet. Create the first one!</div>}
+
+      {events && events.length > 0 && (
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead>
+              <tr><th>Event</th><th>When</th><th>Registered</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              {events.map((e) => (
+                <tr key={e._id} className={e.isPast ? "past-row" : ""}>
+                  <td>
+                    <Link to={`/events/${e._id}`}><strong>{e.title}</strong></Link>
+                    <div><small>{TYPE_LABELS[e.type]}{e.isPast ? ", ended" : ""}</small></div>
+                  </td>
+                  <td data-label="When">{formatDateRange(e.startDate, e.endDate)}</td>
+                  <td data-label="Registered">{e.registeredCount}{e.capacity ? ` / ${e.capacity}` : ""}</td>
+                  <td>
+                    <div className="ad-actions">
+                      <button type="button" className="ad-link" onClick={() => setForm(e)}>Edit</button>
+                      <button type="button" className="ad-link" onClick={() => setAttendeesOf(e)}>Attendees</button>
+                      <button type="button" className="ad-link danger" onClick={() => remove(e)}>Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-
-        {error && <div className="ev-state">{error}</div>}
-        {!events && !error && <div className="ev-state">Loading…</div>}
-        {events && events.length === 0 && <div className="ev-state">No events yet. Create the first one!</div>}
-
-        {events && events.length > 0 && (
-          <div style={{ overflowX: "auto" }}>
-            <table className="ev-admin-table">
-              <thead>
-                <tr><th>Event</th><th>When</th><th>Registered</th><th>Actions</th></tr>
-              </thead>
-              <tbody>
-                {events.map((e) => (
-                  <tr key={e._id} className={e.isPast ? "past-row" : ""}>
-                    <td>
-                      <Link to={`/events/${e._id}`}><strong>{e.title}</strong></Link>
-                      <div><small>{TYPE_LABELS[e.type]}{e.isPast ? " · ended" : ""}</small></div>
-                    </td>
-                    <td>{formatDateRange(e.startDate, e.endDate)}</td>
-                    <td>{e.registeredCount}{e.capacity ? ` / ${e.capacity}` : ""}</td>
-                    <td>
-                      <button type="button" className="ev-link" onClick={() => setForm(e)}>Edit</button>
-                      <button type="button" className="ev-link" onClick={() => setAttendeesOf(e)}>Attendees</button>
-                      <button type="button" className="ev-link" style={{ color: "#e63946" }} onClick={() => remove(e)}>Delete</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      )}
 
       {form && (
         <EventForm
@@ -93,7 +97,7 @@ const ManageEventsPage = () => {
         />
       )}
       {attendeesOf && <AttendeesModal event={attendeesOf} onClose={() => setAttendeesOf(null)} />}
-    </div>
+    </AdminLayout>
   );
 };
 

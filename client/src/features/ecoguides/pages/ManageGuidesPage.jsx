@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import { Plus } from "lucide-react";
+import AdminLayout from "../../admin/components/AdminLayout";
 import { deleteGuide, getGuide, getGuides } from "../api";
 import GuideForm from "../components/GuideForm";
 import { categoryLabel, formatDay } from "../utils/guideFormat";
@@ -51,50 +53,52 @@ const ManageGuidesPage = () => {
   };
 
   return (
-    <div className="ev-page">
-      <div className="ev-wrap">
-        <div className="ev-head">
-          <div>
-            <h1>Manage guides</h1>
-            <p><Link to="/eco-guides">View the public guides page</Link></p>
-          </div>
-          <button type="button" className="ev-btn" onClick={() => setForm("new")}>+ New guide</button>
+    <AdminLayout
+      title="Guides"
+      action={
+        <button type="button" className="sn-btn yellow" onClick={() => setForm("new")}>
+          <Plus size={20} aria-hidden="true" /> New guide
+        </button>
+      }
+    >
+      <p className="ad-muted">
+        <Link to="/eco-guides" className="sn-link">See the public guides page</Link>
+      </p>
+      {error && <div className="ad-state">{error}</div>}
+      {!guides && !error && <div className="ad-state">Loading…</div>}
+      {guides && guides.length === 0 && <div className="ad-state">No guides yet. Write the first one!</div>}
+
+      {guides && guides.length > 0 && (
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead><tr><th>Guide</th><th>Published</th><th>Likes</th><th>Comments</th><th>Actions</th></tr></thead>
+            <tbody>
+              {guides.map((g) => (
+                <tr key={g._id}>
+                  <td>
+                    <Link to={`/eco-guides/${g._id}`}><strong>{g.title}</strong></Link>
+                    <div><small>{categoryLabel(g.category)}</small></div>
+                  </td>
+                  <td data-label="Published">{formatDay(g.createdAt)}</td>
+                  <td data-label="Likes">{g.likeCount}</td>
+                  <td data-label="Comments">{g.commentCount}</td>
+                  <td>
+                    <div className="ad-actions">
+                      <button type="button" className="ad-link" onClick={() => edit(g)}>Edit</button>
+                      <button type="button" className="ad-link danger" onClick={() => remove(g)}>Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {cursor && (
+            <div className="ad-more">
+              <button type="button" className="ad-btn ghost" onClick={() => load(cursor)}>Load more</button>
+            </div>
+          )}
         </div>
-
-        {error && <div className="ev-state">{error}</div>}
-        {!guides && !error && <div className="ev-state">Loading…</div>}
-        {guides && guides.length === 0 && <div className="ev-state">No guides yet. Write the first one!</div>}
-
-        {guides && guides.length > 0 && (
-          <div style={{ overflowX: "auto" }}>
-            <table className="ev-admin-table">
-              <thead><tr><th>Guide</th><th>Published</th><th>Likes</th><th>Comments</th><th>Actions</th></tr></thead>
-              <tbody>
-                {guides.map((g) => (
-                  <tr key={g._id}>
-                    <td>
-                      <Link to={`/eco-guides/${g._id}`}><strong>{g.title}</strong></Link>
-                      <div><small>{categoryLabel(g.category)}</small></div>
-                    </td>
-                    <td>{formatDay(g.createdAt)}</td>
-                    <td>{g.likeCount}</td>
-                    <td>{g.commentCount}</td>
-                    <td>
-                      <button type="button" className="ev-link" onClick={() => edit(g)}>Edit</button>
-                      <button type="button" className="ev-link" style={{ color: "#e63946" }} onClick={() => remove(g)}>Delete</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {cursor && (
-              <div className="gd-more">
-                <button type="button" className="ev-btn ghost" onClick={() => load(cursor)}>Load more</button>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+      )}
 
       {form && (
         <GuideForm
@@ -106,7 +110,7 @@ const ManageGuidesPage = () => {
           }}
         />
       )}
-    </div>
+    </AdminLayout>
   );
 };
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { auditSentence, starText, statusOf, userActionsFor } from "./adminFormat.js";
+import { auditSentence, statusOf, userActionsFor } from "./adminFormat.js";
 
 const member = { _id: "u1", username: "asha", role: "user", accountStatus: "active", isActive: true };
 
@@ -34,11 +34,4 @@ test("auditSentence reads like a sentence and copes with missing data", () => {
   assert.equal(auditSentence({ action: "suspend", admin: { username: "boss" }, targetLabel: "ben" }), "boss suspended “ben”");
   assert.equal(auditSentence({ action: "report-dismissed", admin: null, targetLabel: "" }), "An admin dismissed a report about");
   assert.equal(auditSentence({ action: "mystery", admin: { username: "boss" } }), "boss mystery");
-});
-
-test("starText draws the rating and stays within 0-5", () => {
-  assert.equal(starText(4), "★★★★☆");
-  assert.equal(starText(9), "★★★★★");
-  assert.equal(starText(0), "");
-  assert.equal(starText(undefined), "");
 });
