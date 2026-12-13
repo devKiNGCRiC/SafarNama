@@ -139,6 +139,49 @@ button,
   color: var(--ink);
 }
 
+/* Scrollbars: a gold rail on maroon for the page, a slim gold one inside panels */
+html::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+html::-webkit-scrollbar-track {
+  background: linear-gradient(90deg, var(--night-deep), var(--night) 50%, var(--night-deep));
+}
+html::-webkit-scrollbar-thumb {
+  min-height: 64px;
+  border: 3px solid transparent;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ffe6a6, var(--gold) 50%, #b9842c) padding-box;
+}
+html::-webkit-scrollbar-thumb:hover,
+html::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(90deg, #fff0a8, var(--yellow) 50%, var(--saffron)) padding-box;
+}
+body ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+body ::-webkit-scrollbar-track {
+  background: transparent;
+}
+body ::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 99px;
+  background: #c2913a padding-box;
+}
+body ::-webkit-scrollbar-thumb:hover {
+  background: var(--saffron-deep) padding-box;
+}
+/* Firefox */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--gold) var(--night-deep);
+  }
+  body * {
+    scrollbar-color: #c2913a transparent;
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--yellow-deep);
   outline-offset: 2px;

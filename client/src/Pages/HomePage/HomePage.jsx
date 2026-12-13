@@ -43,6 +43,7 @@ import { RITUS, rituOn } from "../../utils/ritu";
 import useStartCity from "../../hooks/useStartCity";
 import usePublicStats from "../../Components/Home/usePublicStats";
 import Hero from "../../Components/Home/Hero";
+import Road from "../../Components/Home/Road";
 import Photo from "../../Components/common/Photo";
 import Wordmark from "../../Components/common/Wordmark";
 import StartCity from "../../Components/Place/StartCity";
@@ -57,6 +58,9 @@ import rhinoPhoto from "../../Assets/india/rhino-900.webp";
 import campingPhoto from "../../Assets/india/camping-900.webp";
 import paraglidingPhoto from "../../Assets/india/paragliding-900.webp";
 import rootPhoto from "../../Assets/india/root-bridge-900.webp";
+import spitiPhoto from "../../Assets/india/spiti-900.webp";
+import mountainsPhoto from "../../Assets/india/mountains-900.webp";
+import tharPhoto from "../../Assets/india/thar-900.webp";
 import camelPhoto from "../../Assets/india/camel-900.webp";
 import camelWide from "../../Assets/india/camel-1920.webp";
 import "./HomePage.scss";
@@ -90,7 +94,14 @@ const ACTIVITIES = [
 
 const STOPS = ["Rishikesh", "Badrinath", "Mana Village", "Valley of Flowers", "Hemkund Sahib"];
 
-const RITU_ICONS = { Vasant: Flower2, Grishma: Sun, Varsha: CloudRain, Sharad: Wheat, Hemant: Wind, Shishir: Snowflake };
+const RITU_LOOK = {
+  Vasant: { icon: Flower2, photo: paraglidingPhoto },
+  Grishma: { icon: Sun, photo: spitiPhoto },
+  Varsha: { icon: CloudRain, photo: rootPhoto },
+  Sharad: { icon: Wheat, photo: campingPhoto },
+  Hemant: { icon: Wind, photo: tharPhoto },
+  Shishir: { icon: Snowflake, photo: mountainsPhoto },
+};
 
 const REASONS = [
   { title: "Travel lightly", text: "Places chosen for their nature and culture, with eco-guides on how to leave them as you found them.", icon: Leaf },
@@ -144,6 +155,17 @@ const Stars = ({ rating }) => (
       <Star key={n} size={18} fill={n <= rating ? "currentColor" : "none"} aria-hidden="true" />
     ))}
   </span>
+);
+
+// Every section opens the same way: title, one line, and at most one button
+const Head = ({ title, children, action }) => (
+  <div className="sn-head home-head">
+    <div>
+      <h2>{title}</h2>
+      {children && <p>{children}</p>}
+    </div>
+    {action}
+  </div>
 );
 
 // A photo card with the distance on a small kilometre stone
@@ -233,370 +255,391 @@ const HomePage = () => {
     <>
       <Hero />
 
-      <section className="home-first sn-section dark sn-jaali fort">
-        <div className="sn-wrap">
-          <ul className="gates">
-            {GATES.map(({ to, title, text, icon: Icon }) => (
-              <li key={to}>
-                <Link to={to}>
-                  <span className="jewel">
-                    <Icon size={30} aria-hidden="true" />
-                  </span>
-                  <span>
-                    <h2>{title}</h2>
-                    <p>{text}</p>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {totals?.length > 0 && (
-            <dl className="totals" aria-label="SafarNama so far">
-              {totals.map(([n, label]) => (
-                <div key={label}>
-                  <dd>{n.toLocaleString("en-IN")}</dd>
-                  <dt>{label}</dt>
-                </div>
-              ))}
-            </dl>
-          )}
-          <h2 className="home-title">Adventure awaits</h2>
-          <ul className="panels">
-            {ACTIVITIES.map(({ name, to, text, photo, icon: Icon }, i) => (
-              <li key={name} className={i === activity ? "on" : ""}>
-                <Link to={`/destinations?activity=${encodeURIComponent(to)}`} onMouseEnter={() => setActivity(i)} onFocus={() => setActivity(i)}>
-                  <img src={photo} alt="" loading="lazy" />
-                  <span className="panel-side" aria-hidden="true">
-                    {name}
-                  </span>
-                  <Icon size={26} aria-hidden="true" />
-                  <span className="panel-text">
-                    <h3>{name}</h3>
-                    <span>{text}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {(picks === null || all.length > 0) && (
-        <section className="sn-section home-discover">
+      {/* One day on the road: before dawn, sunrise, noon, a golden afternoon, sunset, night */}
+      <div className="yatra fort">
+        <Road />
+        <section className="sn-section dark home-first" data-road>
           <div className="sn-wrap">
-            <h2 className="home-title">
-              Discover <Wordmark /> destinations
-            </h2>
-            <div className="discover-bar">
-              <div className="sn-chips" role="group" aria-label="Kind of place">
-                {CATEGORIES.map(({ name, icon: Icon }) => (
-                  <button key={name} type="button" className="sn-chip" aria-pressed={category === name} onClick={() => setCategory(name)}>
-                    <Icon size={18} aria-hidden="true" /> {name}
-                  </button>
+            <ul className="gates">
+              {GATES.map(({ to, title, text, icon: Icon }) => (
+                <li key={to}>
+                  <Link to={to}>
+                    <span className="jewel">
+                      <Icon size={30} aria-hidden="true" />
+                    </span>
+                    <span>
+                      <h2>{title}</h2>
+                      <p>{text}</p>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {totals?.length > 0 && (
+              <dl className="totals" aria-label="SafarNama so far">
+                {totals.map(([n, label]) => (
+                  <div key={label}>
+                    <dd>{n.toLocaleString("en-IN")}</dd>
+                    <dt>{label}</dt>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <Head title="Adventure awaits">Pick the way you like to travel, and see where India does it best.</Head>
+            <ul className="panels">
+              {ACTIVITIES.map(({ name, to, text, photo, icon: Icon }, i) => (
+                <li key={name} className={i === activity ? "on" : ""}>
+                  <Link to={`/destinations?activity=${encodeURIComponent(to)}`} onMouseEnter={() => setActivity(i)} onFocus={() => setActivity(i)}>
+                    <img src={photo} alt="" loading="lazy" />
+                    <span className="panel-side" aria-hidden="true">
+                      {name}
+                    </span>
+                    <Icon size={26} aria-hidden="true" />
+                    <span className="panel-text">
+                      <h3>{name}</h3>
+                      <span>{text}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {(picks === null || all.length > 0) && (
+          <section className="sn-section home-discover" data-road>
+            <div className="sn-wrap">
+              <Head
+                title={
+                  <>
+                    Discover <Wordmark /> destinations
+                  </>
+                }
+              >
+                Nearest to you first. The stones show the distance in a straight line; roads are longer.
+              </Head>
+              <div className="discover-bar">
+                <div className="sn-chips" role="group" aria-label="Kind of place">
+                  {CATEGORIES.map(({ name, icon: Icon }) => (
+                    <button key={name} type="button" className="sn-chip" aria-pressed={category === name} onClick={() => setCategory(name)}>
+                      <Icon size={18} aria-hidden="true" /> {name}
+                    </button>
+                  ))}
+                </div>
+                <StartCity city={city} onChange={setCity} />
+              </div>
+              <div className={`tiles ${picks === null || picks.length === 6 ? "six" : ""}`}>
+                {picks === null ? (
+                  [1, 2, 3, 4, 5, 6].map((n) => <div key={n} className="sn-skel" />)
+                ) : picks.length ? (
+                  picks.map((d) => <PlaceTile key={d._id} place={d} from={city} />)
+                ) : (
+                  <p className="sn-note">No places of this kind yet. Try another one.</p>
+                )}
+              </div>
+              <p className="home-more">
+                <Link to="/destinations" className="sn-btn">
+                  See all destinations
+                </Link>
+              </p>
+            </div>
+          </section>
+        )}
+
+        {states.length > 1 && (
+          <section className="sn-section home-states" data-road>
+            <div className="sn-wrap">
+              <Head title="Open a door to a state">New food, new language, new sky behind every one.</Head>
+              <ul className="royal-doors" ref={doors}>
+                {states.map(({ name, places }) => (
+                  <li key={name}>
+                    <Link to={`/destinations?location=${encodeURIComponent(name)}`}>
+                      <span className="arch">
+                        <span>
+                          <Photo src={places[0].images?.[0]} alt="" />
+                          <i />
+                          <i />
+                        </span>
+                      </span>
+                      <span className="plate">
+                        <h3>{name}</h3>
+                        <span>
+                          {places.length} {places.length === 1 ? "place" : "places"}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        <section className="sn-section home-mapband" data-road>
+          <div className="sn-wrap home-map">
+            <div>
+              <h2>From Ladakh to the Nicobars</h2>
+              <p>Every milestone on this map is a place you can read about: what to do there, when to go, what to pack and which permits you need.</p>
+              <Link to="/map" className="sn-btn">
+                <MapPinned size={20} aria-hidden="true" /> Open the full map
+              </Link>
+            </div>
+            <IndiaMap places={all || []} link label="Map of India with our destinations" />
+          </div>
+        </section>
+
+        <section className="sn-section home-ritu" data-road>
+          <div className="sn-wrap">
+            <Head title="India has six seasons">Our old calendar counts six ritus, not four. Pick one and see where to go.</Head>
+            <ul className="ritus">
+              {RITUS.map((r) => {
+                const { icon: Icon, photo } = RITU_LOOK[r.name];
+                return (
+                  <li key={r.name} className={r === now ? "now" : ""}>
+                    <Link to={`/destinations?season=${r.season}`} className="arch">
+                      <span>
+                        <img src={photo} alt="" loading="lazy" />
+                        <span className="ritu-text">
+                          {r === now && <span className="ritu-now">Now</span>}
+                          <span className="ritu-name" lang="hi">
+                            {r.hindi}
+                          </span>
+                          <h3>
+                            <Icon size={20} aria-hidden="true" /> {r.name}
+                          </h3>
+                          <strong>{r.months}</strong>
+                          <span>{r.text}</span>
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+
+        <section className="cinema home-route" data-road>
+          <img src={flowersWide} srcSet={`${flowersPhoto} 900w, ${flowersWide} 1600w`} sizes="100vw" alt="" loading="lazy" />
+          <div className="sn-wrap">
+            <h2>One road, five stops</h2>
+            <p>Rishikesh to Hemkund Sahib, travelled solo in July 2024 without a guide.</p>
+            <ol>
+              {STOPS.map((stop) => (
+                <li key={stop}>{stop}</li>
+              ))}
+            </ol>
+            <p>Now yours. Tell us your days, your month and what you enjoy, and get a day-by-day plan you can change and save. It is free.</p>
+            <Link to="/itinerary" className="sn-btn">
+              <Route size={20} aria-hidden="true" /> Plan your own route
+            </Link>
+          </div>
+        </section>
+
+        <div className="afternoon">
+          <section className="sn-section home-why" data-road>
+            <div className="sn-wrap">
+              <figure>
+                <img src={whyPhoto} width="766" height="816" loading="lazy" alt="A traveller with arms open to the sky among areca palms, and crouching on a sandbank to take a photo" />
+              </figure>
+              <div>
+                <h2>
+                  Why <Wordmark />
+                </h2>
+                <ul>
+                  {REASONS.map(({ title, text, icon: Icon }) => (
+                    <li key={title}>
+                      <span className="jewel">
+                        <Icon size={28} aria-hidden="true" />
+                      </span>
+                      <div>
+                        <h3>{title}</h3>
+                        <p>{text}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          {stories?.length > 0 && (
+            <section className="sn-section home-stories" data-road>
+              <div className="sn-wrap">
+                <Head
+                  title="Tales from the road"
+                  action={
+                    <Link to="/blogs" className="sn-btn">
+                      Read more stories
+                    </Link>
+                  }
+                >
+                  Trips written up by the people who took them.
+                </Head>
+                <div className="tiles tales">
+                  {stories.map((s) => (
+                    <Link key={s._id} to={`/blog/${s._id}`} className="tile">
+                      <Photo src={s.image} alt="" />
+                      <span className="tile-text">
+                        <h3>{s.title}</h3>
+                        <span className="tale-line">{s.excerpt || s.description}</span>
+                        <span>
+                          {s.user?.username || "A former member"}, {readMinutes(s.description)} min read
+                        </span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {photos?.length > 2 && (
+            <section className="sn-section home-photos" data-road>
+              <div className="sn-wrap">
+                <Head
+                  title="Seen on the way"
+                  action={
+                    <Link to="/gallery" className="sn-btn">
+                      Open the gallery
+                    </Link>
+                  }
+                >
+                  Photos shared by travellers. Add yours to the reel.
+                </Head>
+              </div>
+              <ul className="film-strip">
+                {photos.map((p) => (
+                  <li key={p._id}>
+                    <Link to={`/gallery/${p._id}`}>
+                      <Photo src={p.url} alt={p.caption || "Traveller photo"} />
+                      <span>{p.caption || p.location || `By ${p.owner?.username || "a traveller"}`}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {(events?.length > 0 || threads?.length > 0) && (
+            <section className="sn-section home-chaupal" data-road>
+              <div className="sn-wrap">
+                <Head
+                  title={
+                    <>
+                      The chaupal <span lang="hi">चौपाल</span>
+                    </>
+                  }
+                >
+                  The village square, where people meet and ask each other things.
+                </Head>
+                <div className="chaupal">
+                  {threads?.length > 0 && (
+                    <div className="sn-panel">
+                      <h3>Ask someone who has been there</h3>
+                      <ul className="home-threads">
+                        {threads.map((t) => (
+                          <li key={t._id}>
+                            <Link to={`/forum/${t._id}`}>
+                              <strong>{t.title}</strong>
+                              <span>
+                                {replyCountText(t.replyCount)} to {t.author?.username || "a former member"}
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <Link to="/forum" className="sn-btn small">
+                        Go to the forum
+                      </Link>
+                    </div>
+                  )}
+                  {events?.length > 0 && (
+                    <div className="sn-panel">
+                      <h3>Coming up</h3>
+                      <ul className="home-events">
+                        {events.map((e) => {
+                          const d = dateBadge(e.startDate);
+                          return (
+                            <li key={e._id}>
+                              <Link to={`/events/${e._id}`}>
+                                <span className="leafcal">
+                                  <small>{d.month}</small>
+                                  <b>{d.day}</b>
+                                </span>
+                                <span>
+                                  <strong>{e.title}</strong>
+                                  {e.venue && <span>{e.venue}</span>}
+                                </span>
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      <Link to="/events" className="sn-btn small">
+                        <CalendarDays size={18} aria-hidden="true" /> All events
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {reviews?.length > 0 && (
+            <section className="sn-section home-post" data-road>
+              <div className="sn-wrap">
+                <Head title="What travellers say" />
+                <ul className="letters">
+                  {reviews.map((r) => (
+                    <li key={r._id}>
+                      <div>
+                        <Stars rating={r.rating} />
+                        <blockquote>{r.reviewText}</blockquote>
+                        <p>
+                          <b>{r.username}</b>
+                          {r.productId?.name && <> from {r.productId.name}</>}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          )}
+
+          <section className="sn-section home-ask" data-road>
+            <div className="sn-wrap home-split">
+              <div>
+                <h2>Before you go</h2>
+                <p>
+                  Short answers to what people ask most. For anything else, <Link to="/contact-Us" className="sn-link">write to us</Link>.
+                </p>
+              </div>
+              <div className="sn-faq">
+                {QUESTIONS.map(({ q, a }) => (
+                  <details key={q} name="home-faq">
+                    <summary>
+                      {q} <Plus size={22} aria-hidden="true" />
+                    </summary>
+                    <p>{a}</p>
+                  </details>
                 ))}
               </div>
-              <StartCity city={city} onChange={setCity} />
             </div>
-            <div className={`tiles ${picks === null || picks.length === 6 ? "six" : ""}`}>
-              {picks === null ? (
-                [1, 2, 3, 4, 5, 6].map((n) => <div key={n} className="sn-skel" />)
-              ) : picks.length ? (
-                picks.map((d) => <PlaceTile key={d._id} place={d} from={city} />)
-              ) : (
-                <p className="sn-note">No places of this kind yet. Try another one.</p>
-              )}
-            </div>
-            <div className="discover-end">
-              <p>Nearest first. The stones show the distance in a straight line; roads are longer.</p>
-              <Link to="/destinations" className="sn-btn dark-btn">
-                See all destinations
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {states.length > 1 && (
-        <section className="sn-section home-states">
-          <div className="sn-wrap">
-            <h2 className="home-title">Open a door to a state</h2>
-            <p className="home-sub">New food, new language, new sky behind every one.</p>
-            <ul className="royal-doors" ref={doors}>
-              {states.map(({ name, places }) => (
-                <li key={name}>
-                  <Link to={`/destinations?location=${encodeURIComponent(name)}`}>
-                    <span className="arch">
-                      <span>
-                        <Photo src={places[0].images?.[0]} alt="" />
-                        <i />
-                        <i />
-                      </span>
-                    </span>
-                    <span className="plate">
-                      <h3>{name}</h3>
-                      <span>
-                        {places.length} {places.length === 1 ? "place" : "places"}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
-
-      <section className="sn-section dark sn-jaali fort home-mapband">
-        <div className="sn-wrap home-map">
-          <div>
-            <h2>From Ladakh to the Nicobars</h2>
-            <p>Every milestone on this map is a place you can read about: what to do there, when to go, what to pack and which permits you need.</p>
-            <Link to="/map" className="sn-btn yellow">
-              <MapPinned size={20} aria-hidden="true" /> Open the full map
-            </Link>
-          </div>
-          <IndiaMap places={all || []} link label="Map of India with our destinations" />
+          </section>
         </div>
-      </section>
 
-      <section className="sn-section home-ritu">
-        <div className="sn-wrap">
-          <h2>India has six seasons</h2>
-          <p className="home-sub">Our old calendar counts six ritus, not four. Pick one and see where to go.</p>
-          <ul className="ritus">
-            {RITUS.map((r) => {
-              const Icon = RITU_ICONS[r.name];
-              return (
-                <li key={r.name} className={r.name.toLowerCase()}>
-                  <Link to={`/destinations?season=${r.season}`}>
-                    {r === now && <span className="ritu-now">Now</span>}
-                    <span className="ritu-name" lang="hi">
-                      {r.hindi}
-                    </span>
-                    <h3>
-                      <Icon size={22} aria-hidden="true" /> {r.name}
-                    </h3>
-                    <strong>{r.months}</strong>
-                    <p>{r.text}</p>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
-
-      <section className="cinema home-route">
-        <img src={flowersWide} srcSet={`${flowersPhoto} 900w, ${flowersWide} 1600w`} sizes="100vw" alt="" loading="lazy" />
-        <div className="sn-wrap">
-          <h2>One road, five stops</h2>
-          <p>Rishikesh to Hemkund Sahib, travelled solo in July 2024 without a guide.</p>
-          <ol>
-            {STOPS.map((stop) => (
-              <li key={stop}>{stop}</li>
-            ))}
-          </ol>
-          <p>Now yours. Tell us your days, your month and what you enjoy, and get a day-by-day plan you can change and save. It is free.</p>
-          <Link to="/itinerary" className="sn-btn">
-            <Route size={20} aria-hidden="true" /> Plan your own route
-          </Link>
-        </div>
-      </section>
-
-      <section className="sn-section home-why">
-        <div className="sn-wrap">
-          <figure>
-            <img src={whyPhoto} width="766" height="816" loading="lazy" alt="A traveller with arms open to the sky among areca palms, and crouching on a sandbank to take a photo" />
-          </figure>
-          <div>
-            <h2>
-              Why <Wordmark />
-            </h2>
-            <ul>
-              {REASONS.map(({ title, text, icon: Icon }) => (
-                <li key={title}>
-                  <span className="jewel">
-                    <Icon size={28} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {stories?.length > 0 && (
-        <section className="sn-section home-stories">
-          <div className="sn-wrap">
-            <div className="sn-head">
-              <div>
-                <h2>Tales from the road</h2>
-                <p>Trips written up by the people who took them.</p>
-              </div>
-              <Link to="/blogs" className="sn-btn yellow">
-                Read more stories
-              </Link>
-            </div>
-            <ul className="tales">
-              {stories.map((s) => (
-                <li key={s._id}>
-                  <Link to={`/blog/${s._id}`}>
-                    <Photo src={s.image} alt="" />
-                    <div>
-                      <h3>{s.title}</h3>
-                      <p>{s.excerpt || s.description}</p>
-                      <span>
-                        <b>{s.user?.username || "A former member"}</b>, {readMinutes(s.description)} min read
-                      </span>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <section className="cinema home-motto" data-road>
+          <img src={camelWide} srcSet={`${camelPhoto} 900w, ${camelWide} 1920w`} sizes="100vw" alt="" loading="lazy" />
+          <blockquote className="sn-wrap">
+            If you don&rsquo;t suffer in Safar,
+            <br /> then your Safar is Sifar.
+          </blockquote>
         </section>
-      )}
 
-      {photos?.length > 2 && (
-        <section className="sn-section home-photos">
-          <div className="sn-wrap">
-            <h2>Seen on the way</h2>
-            <p className="home-sub">Photos shared by travellers. Add yours to the reel.</p>
-          </div>
-          <ul className="film-strip">
-            {photos.map((p) => (
-              <li key={p._id}>
-                <Link to={`/gallery/${p._id}`}>
-                  <Photo src={p.url} alt={p.caption || "Traveller photo"} />
-                  <span>{p.caption || p.location || `By ${p.owner?.username || "a traveller"}`}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="sn-wrap home-more">
-            <Link to="/gallery" className="sn-btn yellow">
-              Open the gallery
-            </Link>
-          </p>
-        </section>
-      )}
-
-      {(events?.length > 0 || threads?.length > 0) && (
-        <section className="sn-section home-chaupal">
-          <div className="sn-wrap">
-            <h2>
-              The chaupal <span lang="hi">चौपाल</span>
-            </h2>
-            <p className="home-sub">The village square, where people meet and ask each other things.</p>
-            <div className="chaupal">
-              {threads?.length > 0 && (
-                <div className="sn-panel">
-                  <h3>Ask someone who has been there</h3>
-                  <ul className="home-threads">
-                    {threads.map((t) => (
-                      <li key={t._id}>
-                        <Link to={`/forum/${t._id}`}>
-                          <strong>{t.title}</strong>
-                          <span>
-                            {replyCountText(t.replyCount)} to {t.author?.username || "a former member"}
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link to="/forum" className="sn-btn small">
-                    Go to the forum
-                  </Link>
-                </div>
-              )}
-              {events?.length > 0 && (
-                <div className="sn-panel">
-                  <h3>Coming up</h3>
-                  <ul className="home-events">
-                    {events.map((e) => {
-                      const d = dateBadge(e.startDate);
-                      return (
-                        <li key={e._id}>
-                          <Link to={`/events/${e._id}`}>
-                            <span className="leafcal">
-                              <small>{d.month}</small>
-                              <b>{d.day}</b>
-                            </span>
-                            <span>
-                              <strong>{e.title}</strong>
-                              {e.venue && <span>{e.venue}</span>}
-                            </span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  <Link to="/events" className="sn-btn small">
-                    <CalendarDays size={18} aria-hidden="true" /> All events
-                  </Link>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {reviews?.length > 0 && (
-        <section className="sn-section dark sn-jaali fort home-post">
-          <div className="sn-wrap">
-            <h2>What travellers say</h2>
-            <ul className="letters">
-              {reviews.map((r) => (
-                <li key={r._id}>
-                  <div>
-                    <Stars rating={r.rating} />
-                    <blockquote>{r.reviewText}</blockquote>
-                    <p>
-                      <b>{r.username}</b>
-                      {r.productId?.name && <> from {r.productId.name}</>}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
-
-      <section className="sn-section home-ask">
-        <div className="sn-wrap home-split">
-          <div>
-            <h2>Before you go</h2>
-            <p>
-              Short answers to what people ask most. For anything else, <Link to="/contact-Us" className="sn-link">write to us</Link>.
-            </p>
-          </div>
-          <div className="sn-faq">
-            {QUESTIONS.map(({ q, a }) => (
-              <details key={q} name="home-faq">
-                <summary>
-                  {q} <Plus size={22} aria-hidden="true" />
-                </summary>
-                <p>{a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="cinema home-motto">
-        <img src={camelWide} srcSet={`${camelPhoto} 900w, ${camelWide} 1920w`} sizes="100vw" alt="" loading="lazy" />
-        <blockquote className="sn-wrap">
-          If you don&rsquo;t suffer in Safar,
-          <br /> then your Safar is Sifar.
-        </blockquote>
-      </section>
-
-      <Subscribe />
+        <Subscribe />
+      </div>
     </>
   );
 };

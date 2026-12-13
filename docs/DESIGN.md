@@ -11,6 +11,19 @@ come from the first SafarNama.
 The yellow-capped kilometre stone always carries a real number (the distance from the visitor's chosen
 city), so it is never just decoration.
 
+## Logo
+
+A palace window open on a sunrise: a snow peak, and a road that climbs to the sun in the shape of an S.
+
+| File (in `client/`) | Used for |
+|---|---|
+| `src/Assets/logo.svg` | Navbar, and anywhere larger than 40px |
+| `Public/favicon.svg` | Browser tab: no snow, wider road |
+| `Public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` | Installed app and home screens |
+| `Public/og.jpg` | Picture shown when a link is shared |
+
+Don't stretch it, recolour it, or put it in a circle. It already has its own frame.
+
 ## Wordmark
 
 Always use the `Wordmark` component (`client/src/Components/common/Wordmark.jsx`): "Safar" in
@@ -22,6 +35,17 @@ splash screen.
 
 `client/src/Components/SplashScreen/` is the original one and stays as it is.
 
+## Home page: one day on the road
+
+Everything below the hero is one page, not a stack of bands:
+
+- **One sky.** Maroon before dawn, sunrise, ivory at noon, a golden afternoon, sunset, then night down to the
+  footer. Sections have no background of their own; a new one takes the light of the part of the day it sits in.
+- **One road.** `client/src/Components/Home/Road.jsx` draws a line beside every section marked `data-road` and
+  crosses the page between them. It measures the page, so sections can be added, moved or hidden freely.
+- **One heading** (`Head` in `HomePage.jsx`): title, one line, at most one button, always on the left.
+- **One card**: a photo with its title on it (`.tile`), 20px corners.
+
 ## Colours
 
 Defined once in `client/src/styles/tokens.css`. Stylesheets use the names.
@@ -32,11 +56,11 @@ Defined once in `client/src/styles/tokens.css`. Stylesheets use the names.
 | `--gold` | `#e3b556` | Titles on maroon, arch frames, buttons on dark ground |
 | `--edge` | `#dcbf86` | The fine line around cards and chips |
 | `--page` / `--paper` | `#fffaf0` / `#ffffff` | Ivory page / cards and fields |
-| `--saffron` | `#ff9933` | Saffron sections and icon stones |
+| `--saffron` | `#ff9933` | Sunrise and afternoon light, icon stones |
 | `--red` | `#cf1020` | Main buttons (with an orange start), likes, errors, deleting |
 | `--yellow` | `#ffc812` | Current tab, milestones, stars |
 | `--leaf` / `--leaf-bright` | `#0c6b06` / `#138808` | Links / large green areas |
-| `--peacock` / `--blue` | `#0d4f4c` / `#1b3d7a` | Doors, stories section, season cards |
+| `--peacock` / `--blue` | `#0d4f4c` / `#1b3d7a` | Doors and icon stones |
 | `--ink` / `--ink-soft` | `#17110d` / `#54453d` | Text / secondary text |
 
 Text on yellow, gold, saffron or ivory is dark. White text only goes on maroon, red, green, peacock, blue
@@ -57,6 +81,7 @@ on a stone or a tab label. Headings and buttons use sentence case.
 - `.fort`: a maroon band whose top edge is a fort wall. `.sn-jaali` adds the lattice.
 - `.sn-trim`: the red and gold lace above the footer.
 - `client/src/Assets/art/`: the door, lace, lattice, jaali and rangoli, all SVG.
+- **Scrollbars** are styled once, in `base.css`: gold on maroon for the page, slim gold inside panels.
 - **Icons** come from `lucide-react`. Don't use emojis.
 
 ## Photos and film
@@ -67,7 +92,7 @@ on a stone or a tab label. Headings and buttons use sentence case.
 - A caption may only name a place if the photo was taken there.
 - Text on a photo always has a dark gradient behind it.
 - **Motion**: the hero scenes have a pause button, and stay still for visitors who have asked their device for
-  reduced motion. Anything new that moves by itself must do the same.
+  reduced motion. The road on the home page only moves with scrolling. Anything new that moves by itself must do the same.
 
 ## Layout
 

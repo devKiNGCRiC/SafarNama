@@ -143,7 +143,7 @@ const Navbar = () => {
     <header className="nav">
       <div className="sn-wrap nav-bar">
         <Link to="/home" className="nav-logo" aria-label="SafarNama home">
-          <img src={logo} alt="" width="36" height="36" />
+          <img src={logo} alt="" width="44" height="44" />
           <Wordmark />
         </Link>
 

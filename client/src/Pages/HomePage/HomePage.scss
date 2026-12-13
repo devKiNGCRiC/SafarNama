@@ -1,15 +1,82 @@
-// The home page: wide film-like scenes between maroon and ivory palace bands.
-.home-title,
-.sn-section > .sn-wrap > h2,
-.sn-section .sn-head h2,
-.home-map h2,
-.cinema h2 {
-  font-size: var(--t-3xl);
+// The home page below the hero is one day on the road. A single sky runs behind every section, from
+// maroon before dawn to maroon at night, and one line (Road.jsx) leads through all of them.
+$sunrise: #ff9a2e;
+
+.yatra {
+  position: relative;
+  isolation: isolate;
+  // noon: ivory with a faint palace lattice, which the sunrise and the afternoon fade into
+  background: linear-gradient(rgba(255, 250, 240, 0.66), rgba(255, 250, 240, 0.66)), url("../../Assets/art/lattice.svg") 50% 0 / 80px, var(--page);
+  // one lattice over the whole sky; it shows where the sky is dark
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("../../Assets/art/jaali.svg") 0 0 / 64px;
+    opacity: 0.08;
+    pointer-events: none;
+  }
+  // skies, then the road, then what people read
+  .sn-wrap {
+    position: relative;
+    z-index: 1;
+  }
 }
-.home-sub {
-  margin: var(--s-2) 0 var(--s-6);
-  font-size: var(--t-lg);
-  max-width: 56ch;
+.road {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  path {
+    fill: none;
+    stroke: url("#road-ink");
+    stroke-linecap: round;
+  }
+}
+.road-ahead {
+  stroke-width: 3;
+  stroke-dasharray: 0.1 13;
+  opacity: 0.75;
+}
+.road-done {
+  stroke-width: 4;
+}
+.road-sun {
+  circle:first-child {
+    fill: rgba(255, 178, 32, 0.45);
+  }
+  circle:last-child {
+    fill: #ffd84a;
+    stroke: #a3150f;
+    stroke-width: 2.5;
+  }
+  @media (max-width: 1250px) {
+    circle:first-child {
+      r: 10px;
+    }
+    circle:last-child {
+      r: 5px;
+      stroke-width: 2;
+    }
+  }
+}
+
+// One heading for every section
+.home-head {
+  margin-bottom: var(--s-6);
+  h2 {
+    font-size: var(--t-3xl);
+    color: var(--night);
+  }
+  p {
+    font-size: var(--t-lg);
+    max-width: 56ch;
+    color: inherit;
+    text-wrap: balance;
+  }
+  .dark & h2 {
+    color: var(--gold);
+  }
 }
 .home-more {
   margin-top: var(--s-5);
@@ -42,11 +109,15 @@
 }
 
 // Gates, totals and adventures, straight under the hero
-.home-first {
-  padding-top: var(--s-6);
-  .home-title {
-    margin: var(--s-8) 0 var(--s-5);
-    color: var(--gold);
+.home-first.sn-section {
+  padding-block: var(--s-6) clamp(170px, 19vw, 300px);
+  // the sun comes up at the foot of it
+  background:
+    radial-gradient(46% 190px at 50% 100%, rgba(255, 240, 170, 0.95), rgba(255, 200, 90, 0.5) 45%, transparent),
+    linear-gradient(transparent calc(100% - 380px), #8a1526 calc(100% - 230px), #d8480c calc(100% - 100px), $sunrise),
+    var(--night);
+  .home-head {
+    margin-top: var(--s-8);
   }
 }
 .gates {
@@ -221,39 +292,29 @@
   }
 }
 
-// Destinations, on the saffron of the first SafarNama
+// Sunrise: saffron thinning into the ivory of the day
 .home-discover {
-  position: relative;
-  margin-top: -44px;
-  border-radius: 44px 44px 0 0;
-  background: linear-gradient(165deg, #ffbd5c, #ff8b25 55%, #f4650f);
-  .home-title {
-    text-align: center;
-    text-wrap: balance;
-    .sn-wordmark {
-      font-size: 1.02em;
-    }
-  }
-  .sn-chip {
-    border-color: transparent;
-    font-weight: 600;
+  background:
+    radial-gradient(46% 190px at 50% 0, rgba(255, 240, 170, 0.95), rgba(255, 200, 90, 0.5) 45%, transparent),
+    linear-gradient($sunrise, #ffb35a 22%, #ffd9a0 62%, rgba(255, 244, 222, 0));
+  .sn-wordmark {
+    font-size: 1.02em;
   }
 }
-.discover-bar,
-.discover-end {
+.discover-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-4);
-  margin: var(--s-5) 0;
-}
-.discover-bar .sn-chips {
-  max-width: 100%;
-}
-.discover-end {
-  margin-bottom: 0;
-  font-weight: 500;
+  margin-bottom: var(--s-5);
+  .sn-chips {
+    max-width: 100%;
+  }
+  .sn-chip {
+    border-color: transparent;
+    font-weight: 600;
+  }
 }
 .tiles {
   display: grid;
@@ -284,15 +345,20 @@
 .tile {
   position: relative;
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: 20px;
   color: #fff;
-  box-shadow: 0 16px 34px -10px rgba(90, 28, 0, 0.55);
+  box-shadow: 0 14px 30px -12px rgba(90, 28, 0, 0.5);
   > img,
   > .sn-nophoto {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: scale 0.8s;
+  }
+  > .sn-nophoto {
+    padding-bottom: 30%;
+    background: radial-gradient(circle at 50% 35%, #a3263c, var(--night) 75%);
+    color: var(--gold);
   }
   &:hover > img {
     scale: 1.06;
@@ -349,17 +415,6 @@
 }
 
 // Painted palace doors
-.home-states {
-  .home-title {
-    color: var(--night);
-  }
-  .sn-wrap {
-    text-align: center;
-  }
-  .home-sub {
-    margin-inline: auto;
-  }
-}
 .royal-doors {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -461,10 +516,25 @@
     margin: var(--s-4) 0 var(--s-5);
     max-width: 46ch;
     font-size: var(--t-lg);
-    color: var(--on-dark-soft);
   }
   h2 {
-    color: var(--gold);
+    font-size: var(--t-3xl);
+    color: var(--night);
+  }
+  // the states in the colours of the flag, in daylight
+  .india-state {
+    fill: var(--saffron);
+    stroke: #7c1a2d;
+    stroke-width: 0.9;
+    &.white {
+      fill: #fff;
+    }
+    &.green {
+      fill: #3fae33;
+    }
+    &.yellow {
+      fill: var(--yellow);
+    }
   }
   .india {
     width: 100%;
@@ -477,93 +547,98 @@
   }
 }
 
-// Six seasons
-.home-ritu .sn-wrap > h2 {
-  color: var(--night);
+// The map belongs to the doors above it
+.home-mapband.sn-section {
+  padding-top: var(--s-5);
 }
+
+// Six seasons: one palace arcade, a window for each
 .ritus {
   display: grid;
-  gap: var(--s-4);
-  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
-  a {
-    position: relative;
-    display: block;
-    height: 100%;
-    padding: var(--s-5);
-    border-radius: 20px;
-    background: var(--c);
+  gap: var(--s-3) 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (min-width: 1100px) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .arch {
+    aspect-ratio: auto;
+    height: clamp(370px, 30vw, 450px);
     color: #fff;
-    // a fine gold line inside the edge, like an illuminated page
-    outline: 1.5px solid rgba(255, 224, 160, 0.75);
-    outline-offset: -9px;
-    transition: translate 0.25s;
+    transition: translate 0.3s;
     &:hover {
-      translate: 0 -5px;
+      translate: 0 -6px;
+      --frame: var(--yellow-deep);
     }
     &:focus-visible {
-      outline: 3px solid var(--yellow-deep);
-      outline-offset: 2px;
+      --frame: var(--blue);
+      --rim: 6px;
     }
   }
+  .now .arch {
+    --frame: linear-gradient(var(--yellow), var(--red));
+    --rim: 5px;
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    transition: scale 0.8s;
+  }
+  .arch:hover img {
+    scale: 1.06;
+  }
+}
+.ritu-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--s-4);
+  background: linear-gradient(rgba(43, 3, 11, 0.1) 25%, rgba(43, 3, 11, 0.86) 62%);
+  font-size: var(--t-sm);
+  line-height: 1.35;
   h3 {
     display: flex;
     align-items: center;
-    gap: var(--s-2);
-    font-size: 1.375rem;
+    gap: 6px;
   }
   strong {
-    font-size: var(--t-sm);
+    min-height: 2.7em;
+    margin-bottom: var(--s-1);
+    font-size: var(--t-xs);
+    color: #ffe0a0;
   }
-  p {
-    margin-top: var(--s-2);
-  }
-  .vasant {
-    --c: linear-gradient(140deg, #c2206a, #7d0f46);
-  }
-  .grishma {
-    --c: linear-gradient(140deg, #d8480c, #a11408);
-  }
-  .varsha {
-    --c: linear-gradient(140deg, #127a52, #0a453f);
-  }
-  .sharad {
-    --c: linear-gradient(140deg, #96600a, #6b3a06);
-  }
-  .hemant {
-    --c: linear-gradient(140deg, #8d2038, #4a0a18);
-  }
-  .shishir {
-    --c: linear-gradient(140deg, #2d68b4, #17305f);
+  // the same number of lines in each, so the names stand in one row
+  > span:last-child {
+    min-height: 5.4em;
   }
 }
 .ritu-name {
-  display: block;
   font-family: var(--font-display);
-  font-size: clamp(3rem, 2.4rem + 2vw, 4.25rem);
-  line-height: 1.3;
+  font-size: clamp(2.5rem, 2rem + 1.2vw, 3.25rem);
+  line-height: 1.35;
   color: #ffe0a0;
 }
 .ritu-now {
-  position: absolute;
-  right: 26px;
-  top: 0;
-  padding: 14px 14px 8px;
-  border-radius: 0 0 8px 8px;
+  align-self: start;
+  padding: 2px 12px;
+  border-radius: var(--r-pill);
   background: var(--yellow);
   color: var(--ink);
   font-weight: 700;
-  font-size: var(--t-sm);
-  line-height: 1.1;
 }
 
 // Full-width scenes
 .cinema {
+  --melt: clamp(90px, 12vw, 190px);
   position: relative;
+  z-index: 1;
   isolation: isolate;
   display: flex;
   align-items: center;
-  overflow: hidden;
-  background: #14222e;
   color: #fff;
   > img {
     position: absolute;
@@ -579,10 +654,18 @@
     inset: 0;
     z-index: -1;
   }
+  // the photo comes out of the page and goes back into it
+  > img,
+  &::before {
+    mask: linear-gradient(transparent, #000 var(--melt), #000 calc(100% - var(--melt)), transparent);
+  }
+}
+.cinema h2 {
+  font-size: var(--t-3xl);
 }
 .home-route {
-  min-height: min(96vh, 900px);
-  padding-block: var(--s-8);
+  min-height: min(110vh, 1000px);
+  padding-block: calc(var(--melt) + var(--s-5));
   &::before {
     background: linear-gradient(90deg, rgba(18, 8, 14, 0.9), rgba(18, 8, 14, 0.6) 50%, rgba(18, 8, 14, 0.1) 85%);
   }
@@ -629,8 +712,12 @@
     }
   }
 }
+// Sunset, and the night after it
 .home-motto {
-  min-height: min(80vh, 720px);
+  align-items: flex-start;
+  min-height: min(100vh, 900px);
+  padding-top: clamp(130px, 15vw, 220px);
+  background: linear-gradient(#ff9440, #c2410c 40%, #7c1a2d 70%, var(--night));
   > img {
     object-position: 40% 60%;
   }
@@ -639,7 +726,7 @@
   }
   blockquote {
     font-family: var(--font-display);
-    font-size: clamp(2.1rem, 1rem + 4.6vw, 5.25rem);
+    font-size: clamp(1.4rem, 0.4rem + 5.4vw, 5.25rem);
     line-height: 1.15;
     text-align: center;
     text-wrap: balance;
@@ -685,70 +772,32 @@
   }
 }
 
-// Stories, on peacock green
-.home-stories {
-  background: linear-gradient(160deg, #11655f, #0a3b3a);
-  color: #fff;
-  h2 {
-    color: var(--gold);
-  }
+// Afternoon light, growing warmer towards the sunset
+.afternoon {
+  background: linear-gradient(rgba(255, 244, 222, 0), #ffedcb 30%, #ffc67c 72%, #ff9440);
 }
+// Stories
 .tales {
-  display: grid;
-  gap: var(--s-4);
-  @media (min-width: 800px) {
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  }
-  a {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    overflow: hidden;
-    border-radius: 20px;
-    background: var(--page);
-    color: var(--ink);
-    &:hover h3 {
-      color: var(--red);
+  grid-auto-rows: 320px;
+  // two across: the newest of three takes the first row
+  @media (min-width: 665px) and (max-width: 980px) {
+    > :first-child:nth-last-child(3) {
+      grid-column: 1 / -1;
     }
   }
-  img,
-  .sn-nophoto {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-  }
-  a > div {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-2);
-    padding: var(--s-5);
-  }
-  h3 {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: 1.625rem;
-  }
-  p {
+  .tale-line {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     overflow: hidden;
-  }
-  a > div > span {
-    margin-top: auto;
-    color: var(--ink-soft);
-    font-size: var(--t-sm);
   }
 }
 
 // A reel of travellers' photos
-.home-photos {
-  background: #17100f;
-  color: #fff;
-  overflow: hidden;
-}
 .film-strip {
+  position: relative;
+  z-index: 1;
+  color: #fff;
   display: flex;
   gap: 10px;
   padding: 30px var(--gutter);
@@ -790,11 +839,8 @@
   }
 }
 
-.home-chaupal h2 {
-  color: var(--night);
-  span {
-    color: var(--red);
-  }
+.home-chaupal h2 span {
+  color: var(--red);
 }
 .chaupal {
   display: grid;
@@ -864,21 +910,16 @@
   }
 }
 
-.home-post > .sn-wrap > h2 {
-  margin-bottom: var(--s-5);
-  color: var(--gold);
-}
 .letters {
   display: grid;
   gap: var(--s-5);
   grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
   li {
     padding: var(--s-5) clamp(1.5rem, 3vw, 2.25rem);
-    border: 1.5px solid var(--gold);
-    outline: 1px solid rgba(227, 181, 86, 0.45);
-    outline-offset: -8px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    background: var(--page);
+    outline: 1px solid var(--edge);
+    outline-offset: -9px;
   }
   blockquote {
     margin: var(--s-2) 0 var(--s-3);
@@ -886,11 +927,8 @@
     font-size: 1.5rem;
     line-height: 1.3;
   }
-  p {
-    color: var(--on-dark-soft);
-  }
-  b {
-    color: #fff;
+  .home-stars {
+    color: var(--yellow-deep);
   }
 }
 
@@ -908,5 +946,13 @@
   }
   @media (min-width: 860px) {
     grid-template-columns: 1fr 1.7fr;
+  }
+}
+.home-ask {
+  .sn-link {
+    color: var(--ink);
+  }
+  details {
+    border-color: rgba(74, 10, 24, 0.28);
   }
 }

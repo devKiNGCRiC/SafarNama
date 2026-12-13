@@ -499,8 +499,12 @@ textarea.sn-input {
 .sn-nophoto {
   display: grid;
   place-items: center;
-  background: var(--tint);
+  background: url("../Assets/art/lattice.svg") 50% / 80px var(--tint);
   color: var(--line-strong);
+}
+// under a photo until it has arrived
+.sn-loading {
+  background: url("../Assets/art/lattice.svg") 50% / 80px linear-gradient(140deg, #ffe6bf, #f3bd74);
 }
 
 // A native <dialog>: focus stays inside and Esc closes it. Slides up from the bottom on phones.
