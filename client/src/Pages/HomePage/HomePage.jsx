@@ -11,7 +11,6 @@ import {
   HandHeart,
   Landmark,
   Leaf,
-  MapPin,
   MapPinned,
   Mountain,
   MountainSnow,
@@ -46,6 +45,7 @@ import Hero from "../../Components/Home/Hero";
 import Road from "../../Components/Home/Road";
 import Photo from "../../Components/common/Photo";
 import Wordmark from "../../Components/common/Wordmark";
+import DestinationCard from "../../Components/Place/DestinationCard";
 import StartCity from "../../Components/Place/StartCity";
 import IndiaMap from "../../Components/Map/IndiaMap";
 import india from "../../Components/Map/india-paths.json";
@@ -104,7 +104,11 @@ const RITU_LOOK = {
 };
 
 const REASONS = [
-  { title: "Travel lightly", text: "Places chosen for their nature and culture, with eco-guides on how to leave them as you found them.", icon: Leaf },
+  {
+    title: "Travel lightly",
+    text: "Places chosen for their nature and culture, with eco-guides on how to leave them as you found them.",
+    icon: Leaf,
+  },
   { title: "The real India", text: "Trip stories, photos and tips from people who have walked the trail, not from a brochure.", icon: HandHeart },
   { title: "Know before you go", text: "Permits, best months, safety notes and what to pack, wherever we have them.", icon: MapPinned },
   { title: "Free to explore", text: "Browse, plan and join in at no cost. You do not need an account to look around.", icon: Landmark },
@@ -168,35 +172,6 @@ const Head = ({ title, children, action }) => (
   </div>
 );
 
-// A photo card with the distance on a small kilometre stone
-const PlaceTile = ({ place: d, from }) => {
-  const km = kmFrom(from, d);
-  return (
-    <Link to={`/destinations/${d._id}`} className="tile">
-      <Photo src={d.images?.[0]} alt="" />
-      {km !== null && (
-        <span className="sn-stone" aria-label={`${km} km from ${from} in a straight line`}>
-          <span className="cap">{from}</span>
-          <span className="body">
-            <b>{km.toLocaleString("en-IN")}</b> km
-          </span>
-        </span>
-      )}
-      <span className="tile-text">
-        <h3>{d.name}</h3>
-        <span>
-          <MapPin size={17} aria-hidden="true" /> {d.address}
-        </span>
-        {d.reviewCount > 0 && (
-          <span>
-            <Star size={17} fill="currentColor" aria-hidden="true" /> {d.reviewAverage.toFixed(1)} from {d.reviewCount} {d.reviewCount === 1 ? "review" : "reviews"}
-          </span>
-        )}
-      </span>
-    </Link>
-  );
-};
-
 // Where there is no mouse to hover with, the doors open as they scroll into view.
 const useOpenDoors = (count) => {
   const list = useRef(null);
@@ -204,10 +179,12 @@ const useOpenDoors = (count) => {
     if (!count || !window.matchMedia("(hover: none)").matches) return undefined;
     const watcher = new IntersectionObserver(
       (entries) =>
-        entries.filter((e) => e.isIntersecting).forEach((e) => {
-          e.target.classList.add("open");
-          watcher.unobserve(e.target);
-        }),
+        entries
+          .filter((e) => e.isIntersecting)
+          .forEach((e) => {
+            e.target.classList.add("open");
+            watcher.unobserve(e.target);
+          }),
       { threshold: 0.75 },
     );
     list.current?.querySelectorAll("a").forEach((a) => watcher.observe(a));
@@ -244,12 +221,14 @@ const HomePage = () => {
   }, [all]);
   const doors = useOpenDoors(states.length);
 
-  const totals = stats && [
-    [stats.destinations, "destinations"],
-    [stats.tours, "tours"],
-    [stats.blogs, "travel stories"],
-    [stats.travellers, "travellers"],
-  ].filter(([n]) => n > 0);
+  const totals =
+    stats &&
+    [
+      [stats.destinations, "destinations"],
+      [stats.tours, "tours"],
+      [stats.blogs, "travel stories"],
+      [stats.travellers, "travellers"],
+    ].filter(([n]) => n > 0);
 
   return (
     <>
@@ -332,7 +311,7 @@ const HomePage = () => {
                 {picks === null ? (
                   [1, 2, 3, 4, 5, 6].map((n) => <div key={n} className="sn-skel" />)
                 ) : picks.length ? (
-                  picks.map((d) => <PlaceTile key={d._id} place={d} from={city} />)
+                  picks.map((d) => <DestinationCard key={d._id} destination={d} from={city} />)
                 ) : (
                   <p className="sn-note">No places of this kind yet. Try another one.</p>
                 )}
@@ -440,7 +419,13 @@ const HomePage = () => {
           <section className="sn-section home-why" data-road>
             <div className="sn-wrap">
               <figure>
-                <img src={whyPhoto} width="766" height="816" loading="lazy" alt="A traveller with arms open to the sky among areca palms, and crouching on a sandbank to take a photo" />
+                <img
+                  src={whyPhoto}
+                  width="766"
+                  height="816"
+                  loading="lazy"
+                  alt="A traveller with arms open to the sky among areca palms, and crouching on a sandbank to take a photo"
+                />
               </figure>
               <div>
                 <h2>
@@ -613,7 +598,11 @@ const HomePage = () => {
               <div>
                 <h2>Before you go</h2>
                 <p>
-                  Short answers to what people ask most. For anything else, <Link to="/contact-Us" className="sn-link">write to us</Link>.
+                  Short answers to what people ask most. For anything else,{" "}
+                  <Link to="/contact-Us" className="sn-link">
+                    write to us
+                  </Link>
+                  .
                 </p>
               </div>
               <div className="sn-faq">

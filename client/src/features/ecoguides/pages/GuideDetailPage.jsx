@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { Heart, Share2 } from "lucide-react";
 import { addGuideComment, deleteGuideComment, getGuide, likeGuide, unlikeGuide } from "../api";
 import { categoryLabel, formatDay, readTimeText, splitParagraphs } from "../utils/guideFormat";
+import Scene from "../../../Components/Scene/Scene";
 import "../../events/events.scss";
 import "../guides.scss";
 
@@ -95,74 +96,109 @@ const GuideDetailPage = () => {
   if (error) {
     return (
       <div className="ev-page">
-        <div className="ev-wrap ev-state">{error} <Link to="/eco-guides">Back to guides</Link></div>
+        <div className="ev-wrap ev-state">
+          {error} <Link to="/eco-guides">Back to guides</Link>
+        </div>
       </div>
     );
   }
-  if (!guide) return <div className="ev-page"><div className="ev-wrap ev-state">Loading…</div></div>;
+  if (!guide)
+    return (
+      <div className="ev-page">
+        <div className="ev-wrap ev-state">Loading…</div>
+      </div>
+    );
 
   return (
-    <div className="ev-page">
-      <div className="ev-wrap">
-        <p className="sn-crumbs"><Link to="/eco-guides">All guides</Link></p>
-        <article className="gd-article">
-          {guide.cover && <div className="gd-hero"><img src={guide.cover} alt="" /></div>}
-          <div className="gd-article-body">
-            <span className="ev-type-pill">{categoryLabel(guide.category)}</span>
-            <h1>{guide.title}</h1>
-            <div className="gd-byline">
-              {guide.author && <span>By <strong>{guide.author.username}</strong></span>}
-              <span>{formatDay(guide.createdAt)}</span>
-              <span>{readTimeText(guide.readMinutes)}</span>
-            </div>
-
-            <div className="gd-text">
-              {splitParagraphs(guide.content).map((p, i) => <p key={i}>{p}</p>)}
-            </div>
-
-            {guide.tags.length > 0 && (
-              <div className="gd-tags">
-                {guide.tags.map((t) => <Link key={t} to={`/eco-guides?tag=${encodeURIComponent(t)}`}>#{t}</Link>)}
+    <>
+      <Scene
+        size="tall"
+        narrow
+        photos={[guide.cover]}
+        title={guide.title}
+        crumbs={
+          <p className="sn-crumbs">
+            <Link to="/eco-guides">All guides</Link>
+            <span aria-hidden="true">/</span>
+            <span>{categoryLabel(guide.category)}</span>
+          </p>
+        }
+      >
+        <p>
+          {guide.author && <>By {guide.author.username}, </>}
+          {formatDay(guide.createdAt)}, {readTimeText(guide.readMinutes)}
+        </p>
+      </Scene>
+      <div className="ev-page">
+        <div className="ev-wrap">
+          <article className="gd-article">
+            <div className="gd-article-body">
+              <div className="gd-text">
+                {splitParagraphs(guide.content).map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
               </div>
+
+              {guide.tags.length > 0 && (
+                <div className="gd-tags">
+                  {guide.tags.map((t) => (
+                    <Link key={t} to={`/eco-guides?tag=${encodeURIComponent(t)}`}>
+                      #{t}
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              <div className="gd-actions">
+                <button type="button" className={`ev-btn ghost gd-like ${guide.likedByMe ? "liked" : ""}`} onClick={toggleLike} disabled={liking}>
+                  <Heart size={16} style={{ verticalAlign: "-3px" }} fill={guide.likedByMe ? "currentColor" : "none"} /> {guide.likeCount}
+                </button>
+                <button type="button" className="ev-btn ghost" onClick={share}>
+                  <Share2 size={16} style={{ verticalAlign: "-3px" }} /> Share
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <section className="gd-comments">
+            <h2>Comments ({guide.comments.length})</h2>
+            {isAuthenticated ? (
+              <form onSubmit={postComment}>
+                <textarea value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={500} placeholder="Add a comment…" rows={2} />
+                <button className="ev-btn" disabled={posting || !draft.trim()}>
+                  {posting ? "Posting…" : "Post"}
+                </button>
+              </form>
+            ) : (
+              <p>
+                <button type="button" className="ev-link" onClick={() => needLogin("comment")}>
+                  Log in
+                </button>{" "}
+                to join the conversation.
+              </p>
             )}
 
-            <div className="gd-actions">
-              <button type="button" className={`ev-btn ghost gd-like ${guide.likedByMe ? "liked" : ""}`} onClick={toggleLike} disabled={liking}>
-                <Heart size={16} style={{ verticalAlign: "-3px" }} fill={guide.likedByMe ? "currentColor" : "none"} /> {guide.likeCount}
-              </button>
-              <button type="button" className="ev-btn ghost" onClick={share}>
-                <Share2 size={16} style={{ verticalAlign: "-3px" }} /> Share
-              </button>
-            </div>
-          </div>
-        </article>
-
-        <section className="gd-comments">
-          <h2>Comments ({guide.comments.length})</h2>
-          {isAuthenticated ? (
-            <form onSubmit={postComment}>
-              <textarea value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={500} placeholder="Add a comment…" rows={2} />
-              <button className="ev-btn" disabled={posting || !draft.trim()}>{posting ? "Posting…" : "Post"}</button>
-            </form>
-          ) : (
-            <p><button type="button" className="ev-link" onClick={() => needLogin("comment")}>Log in</button> to join the conversation.</p>
-          )}
-
-          {guide.comments.length === 0 && <p className="gd-empty">No comments yet. Be the first!</p>}
-          {guide.comments.map((c) => (
-            <div key={c._id} className="gd-comment">
-              <header>
-                <span><strong>{c.user?.username || "Deleted user"}</strong><small>{formatDay(c.createdAt)}</small></span>
-                {(isAdmin || (c.user && String(c.user._id) === myId)) && (
-                  <button type="button" className="ev-link" onClick={() => removeComment(c)}>Delete</button>
-                )}
-              </header>
-              <p>{c.content}</p>
-            </div>
-          ))}
-        </section>
+            {guide.comments.length === 0 && <p className="gd-empty">No comments yet. Be the first!</p>}
+            {guide.comments.map((c) => (
+              <div key={c._id} className="gd-comment">
+                <header>
+                  <span>
+                    <strong>{c.user?.username || "Deleted user"}</strong>
+                    <small>{formatDay(c.createdAt)}</small>
+                  </span>
+                  {(isAdmin || (c.user && String(c.user._id) === myId)) && (
+                    <button type="button" className="ev-link" onClick={() => removeComment(c)}>
+                      Delete
+                    </button>
+                  )}
+                </header>
+                <p>{c.content}</p>
+              </div>
+            ))}
+          </section>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

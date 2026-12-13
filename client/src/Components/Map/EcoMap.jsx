@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { GeoJSON, MapContainer, Marker, Popup, useMap, useMapEvents } from "react-leaflet";
+import { GeoJSON, MapContainer, Marker, Pane, Popup, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import { LocateFixed, Minus, Plus, Search, Star } from "lucide-react";
 import { http } from "../../config/api";
@@ -12,13 +12,22 @@ import "./EcoMap.scss";
 // one works without a key or an outside service.
 import states from "./india-states.json";
 import { STATE_COLOR } from "./stateColors";
+import { AtlasPaints, Compass } from "./Atlas";
 
 const CATEGORIES = ["All", "Recommended", "Mountain", "Nature", "Park", "Beach"];
 const INDIA = L.latLngBounds([6.6, 68], [37.1, 97.5]);
 const LIMITS = INDIA.pad(0.35);
 
-const FILLS = { saffron: "#ffb35c", white: "#ffffff", green: "#7fca76", yellow: "#ffe173" };
-const stateStyle = (f) => ({ fillColor: FILLS[STATE_COLOR[f.properties.name]], fillOpacity: 1, color: "#17110d", weight: 0.8 });
+const stateStyle = (f) => ({ fillColor: `url(#atlas-${STATE_COLOR[f.properties.name]})`, fillOpacity: 1, color: "#ffeec4", weight: 1.2 });
+// rings of lamplight around the country
+const HALO = [34, 14].map((weight) => ({ weight, color: "#e3b556", opacity: 0.12, fill: false, lineJoin: "round" }));
+
+const sea = (name) => L.divIcon({ className: "map-sea", html: name, iconSize: [140, 60] });
+const SEAS = [
+  [[14.2, 69.6], sea("Arabian<br>Sea")],
+  [[15.2, 87.6], sea("Bay of<br>Bengal")],
+  [[6.3, 83.6], sea("Indian<br>Ocean")],
+];
 
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const stone = (name, active) =>
@@ -89,11 +98,20 @@ const EcoMap = () => {
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (places || []).filter(
-      (p) =>
-        (category === "All" || [].concat(p.category || []).includes(category)) &&
-        (!q || `${p.name} ${p.address}`.toLowerCase().includes(q)),
+      (p) => (category === "All" || [].concat(p.category || []).includes(category)) && (!q || `${p.name} ${p.address}`.toLowerCase().includes(q)),
     );
   }, [places, category, query]);
+
+  // a click on a state lists its places
+  const eachState = (feature, layer) => {
+    const { name } = feature.properties;
+    layer.bindTooltip(name, { permanent: true, direction: "center", className: "map-state-name" });
+    layer.on({
+      click: () => setQuery(name),
+      mouseover: () => layer.setStyle({ weight: 3, color: "#ffc812" }).bringToFront(),
+      mouseout: () => layer.setStyle({ weight: 1.2, color: "#ffeec4" }),
+    });
+  };
 
   const open = (p) => {
     const [lng, lat] = p.location.coordinates;
@@ -109,6 +127,7 @@ const EcoMap = () => {
 
   return (
     <div className="map-page">
+      <AtlasPaints />
       <section className="map-side" aria-label="Find a place">
         <h1>Map of India</h1>
         <div className="sn-search">
@@ -141,8 +160,11 @@ const EcoMap = () => {
           {shown.map((p) => (
             <li key={p._id}>
               <button type="button" className={activeId === p._id ? "active" : ""} onClick={() => open(p)}>
-                <strong>{p.name}</strong>
-                <span>{p.address}</span>
+                <Photo src={p.images?.[0]} />
+                <span>
+                  <strong>{p.name}</strong>
+                  <span>{p.address}</span>
+                </span>
               </button>
             </li>
           ))}
@@ -161,14 +183,23 @@ const EcoMap = () => {
         maxBoundsViscosity={0.8}
         attributionControl
       >
+        <Pane name="halo" style={{ zIndex: 350, pointerEvents: "none" }}>
+          {HALO.map((style) => (
+            <GeoJSON key={style.weight} data={states} style={style} interactive={false} />
+          ))}
+        </Pane>
         <GeoJSON
           data={states}
           style={stateStyle}
           attribution='Boundaries: Survey of India, via <a href="https://github.com/datameet/maps">DataMeet</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)'
-          onEachFeature={(feature, layer) => {
-            layer.bindTooltip(feature.properties.name, { permanent: true, direction: "center", className: "map-state-name" });
-          }}
+          onEachFeature={eachState}
         />
+        {SEAS.map(([at, icon]) => (
+          <Marker key={at[0]} position={at} icon={icon} interactive={false} keyboard={false} />
+        ))}
+        <svg className="map-compass" viewBox="-62 -66 124 116" aria-hidden="true">
+          <Compass />
+        </svg>
         <ZoomClass />
         <Controls />
         {shown.map((p) => (

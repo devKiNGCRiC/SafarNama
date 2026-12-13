@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { BookOpen, CalendarDays, Camera, ChevronRight, Map, MapPin, MessagesSquare, Route } from "lucide-react";
 import { ECO_GUIDES_ENABLED, EVENTS_ENABLED, FORUM_ENABLED } from "../../config/features";
-import photo from "../../Assets/about-ridge.webp";
+import Scene from "../../Components/Scene/Scene";
 import { PHOTO_CREDITS } from "../../config/photoCredits";
 import "./AboutUs.scss";
 
@@ -24,12 +24,7 @@ const AboutUs = () => {
 
   return (
     <>
-      <header className="about-top dark">
-        <img src={photo} alt="Forested ridges fading into mist" />
-        <div className="sn-wrap">
-          <h1>Travel India so that it stays worth travelling.</h1>
-        </div>
-      </header>
+      <Scene photo="ridge" size="tall" title={<span className="about-title">Travel India so that it stays worth travelling.</span>} />
       <div className="sn-section">
         <div className="sn-wrap about-body">
           <div className="about-words">

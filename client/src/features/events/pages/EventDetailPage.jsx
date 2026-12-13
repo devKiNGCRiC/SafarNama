@@ -7,6 +7,7 @@ import { getEvent } from "../api";
 import RegisterButton from "../components/RegisterButton";
 import AttendeesModal from "../components/AttendeesModal";
 import { TYPE_LABELS, formatDateRange, spotsText } from "../utils/eventFormat";
+import Scene from "../../../Components/Scene/Scene";
 import "../events.scss";
 
 const EventDetailPage = () => {
@@ -50,49 +51,80 @@ const EventDetailPage = () => {
       </div>
     );
   }
-  if (!event) return <div className="ev-page"><div className="ev-wrap ev-state">Loading…</div></div>;
+  if (!event)
+    return (
+      <div className="ev-page">
+        <div className="ev-wrap ev-state">Loading…</div>
+      </div>
+    );
 
   const myId = String(me?.id || me?._id || "");
   const canManage = me?.role === "admin" || (event.organizer && String(event.organizer._id) === myId);
 
   return (
-    <div className="ev-page">
-      <div className="ev-wrap">
-        <p className="sn-crumbs"><Link to="/events">All events</Link></p>
-        <article className="ev-detail">
-          <div className="ev-hero">{event.images?.[0] && <img src={event.images[0]} alt="" />}</div>
-          <div className="ev-detail-body">
-            <span className="ev-type-pill">{TYPE_LABELS[event.type] || "Event"}</span>
-            <h1>{event.title}</h1>
+    <>
+      <Scene
+        size="tall"
+        narrow
+        photos={event.images}
+        title={event.title}
+        crumbs={
+          <p className="sn-crumbs">
+            <Link to="/events">All events</Link>
+          </p>
+        }
+      >
+        <p>
+          {TYPE_LABELS[event.type] || "Event"}, {formatDateRange(event.startDate, event.endDate)}
+        </p>
+      </Scene>
+      <div className="ev-page">
+        <div className="ev-wrap narrow">
+          <article className="ev-detail">
+            <div className="ev-detail-body">
+              <div className="ev-facts">
+                <p>
+                  <Calendar size={18} /> {formatDateRange(event.startDate, event.endDate)}
+                </p>
+                {event.venue && (
+                  <p>
+                    <MapPin size={18} /> {event.venue}
+                  </p>
+                )}
+                <p>
+                  <Users size={18} /> {spotsText(event)} · {event.registeredCount} registered
+                </p>
+                {event.organizer && (
+                  <p>
+                    Organised by <strong>{event.organizer.username}</strong>
+                  </p>
+                )}
+              </div>
 
-            <div className="ev-facts">
-              <p><Calendar size={18} /> {formatDateRange(event.startDate, event.endDate)}</p>
-              {event.venue && <p><MapPin size={18} /> {event.venue}</p>}
-              <p><Users size={18} /> {spotsText(event)} · {event.registeredCount} registered</p>
-              {event.organizer && <p>Organised by <strong>{event.organizer.username}</strong></p>}
-            </div>
-
-            <div className="ev-description">{event.description}</div>
-            {event.impact && (
-              <div className="ev-impact"><Leaf size={16} style={{ verticalAlign: "-2px" }} /> <strong>Environmental impact:</strong> {event.impact}</div>
-            )}
-
-            <div className="ev-actions">
-              <RegisterButton event={event} onChange={setEvent} />
-              <button type="button" className="ev-btn ghost" onClick={share}>
-                <Share2 size={16} style={{ verticalAlign: "-3px" }} /> Share
-              </button>
-              {canManage && (
-                <button type="button" className="ev-btn ghost" onClick={() => setShowAttendees(true)}>
-                  Attendees ({event.registeredCount})
-                </button>
+              <div className="ev-description">{event.description}</div>
+              {event.impact && (
+                <div className="ev-impact">
+                  <Leaf size={16} style={{ verticalAlign: "-2px" }} /> <strong>Environmental impact:</strong> {event.impact}
+                </div>
               )}
+
+              <div className="ev-actions">
+                <RegisterButton event={event} onChange={setEvent} />
+                <button type="button" className="ev-btn ghost" onClick={share}>
+                  <Share2 size={16} style={{ verticalAlign: "-3px" }} /> Share
+                </button>
+                {canManage && (
+                  <button type="button" className="ev-btn ghost" onClick={() => setShowAttendees(true)}>
+                    Attendees ({event.registeredCount})
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        </article>
+          </article>
+        </div>
+        {showAttendees && <AttendeesModal event={event} onClose={() => setShowAttendees(false)} />}
       </div>
-      {showAttendees && <AttendeesModal event={event} onClose={() => setShowAttendees(false)} />}
-    </div>
+    </>
   );
 };
 

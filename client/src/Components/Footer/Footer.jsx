@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import logo from "../../Assets/logo.svg";
 import Wordmark from "../common/Wordmark";
 import { ECO_GUIDES_ENABLED, EVENTS_ENABLED, FORUM_ENABLED, GALLERY_ENABLED } from "../../config/features";
 import { SOCIALS } from "../../config/socials";
@@ -41,7 +42,10 @@ const Footer = () => (
     <div className="sn-trim foot-trim" />
     <div className="sn-wrap foot-grid">
       <div className="foot-brand">
-        <Wordmark />
+        <div className="foot-logo">
+          <img src={logo} alt="" width="64" height="64" />
+          <Wordmark />
+        </div>
         <p>Places, people and plans for travelling India with care.</p>
         <p>
           <a href="mailto:safarnama252935@gmail.com">safarnama252935@gmail.com</a>
@@ -62,7 +66,9 @@ const Footer = () => (
       ))}
     </div>
     <div className="sn-wrap foot-end">
-      <p>© {new Date().getFullYear()} SafarNama, part of RKC Bharat. <Link to="/aboutus#photo-credits">Photo credits</Link></p>
+      <p>
+        © {new Date().getFullYear()} SafarNama, part of RKC Bharat. <Link to="/aboutus#photo-credits">Photo credits</Link>
+      </p>
       <ul>
         {SOCIALS.map(({ name, icon: Icon, href }) => (
           <li key={name}>

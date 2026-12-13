@@ -43,6 +43,15 @@ body.menu-open {
   background: url("../Assets/art/lattice.svg") 50% 0 / 80px, linear-gradient(#ffd08a, #ffe6bf);
   mask: linear-gradient(#000, transparent);
 }
+/* ...and ends in the light before sunset, above the maroon of the footer. (The home page has its own sky.) */
+#main::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 300px;
+  z-index: -1;
+  background: linear-gradient(rgba(255, 190, 104, 0), rgba(255, 190, 104, 0.55));
+}
 #main h1 {
   color: var(--night);
 }

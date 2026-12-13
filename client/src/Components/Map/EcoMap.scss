@@ -16,6 +16,7 @@
   background: var(--paper);
   h1 {
     font-size: var(--t-lg);
+    color: var(--night);
   }
 }
 .map-status {
@@ -30,16 +31,18 @@
   z-index: 0; // keeps Leaflet's own layers below the navbar
   min-height: 0;
   height: 100%;
-  background: #bfe3ff; // the sea
+  background: radial-gradient(circle at 45% 40%, rgba(20, 96, 91, 0.9), rgba(7, 43, 42, 0.93) 75%), url("../../Assets/art/jaali.svg") 50% / 64px #14605b;
   font-family: var(--font);
-  // state outlines are scenery here, not buttons
   .leaflet-interactive:not(.map-stone) {
-    cursor: grab;
     outline: none;
+  }
+  // the country stands above the sea
+  .leaflet-overlay-pane svg {
+    filter: drop-shadow(0 6px 0 #3a0611) drop-shadow(0 16px 12px rgba(0, 0, 0, 0.45));
   }
   .leaflet-control-attribution {
     padding: 3px 8px;
-    background: var(--page);
+    background: rgba(255, 250, 240, 0.92);
     font-size: 0.75rem;
     color: var(--ink-soft);
     a {
@@ -53,7 +56,8 @@
   border: 0;
   background: none;
   box-shadow: none;
-  color: var(--ink);
+  color: #fff;
+  text-shadow: 0 0 4px #2b030b, 0 0 4px #2b030b, 0 1px 6px #2b030b;
   font-size: 0.8125rem;
   font-weight: 600;
   opacity: 0 !important;
@@ -62,7 +66,34 @@
   }
 }
 
+.map-sea {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.15;
+  text-align: center;
+  color: rgba(240, 207, 142, 0.75);
+}
+.map-compass {
+  position: absolute;
+  z-index: 450;
+  left: var(--s-5);
+  bottom: var(--s-6);
+  width: 124px;
+  color: #f0cf8e;
+  pointer-events: none;
+  text {
+    font-family: var(--font-display);
+    font-size: 17px;
+  }
+  @media (max-width: 899px) {
+    display: none;
+  }
+}
+
 .map-stone {
+  filter: drop-shadow(0 3px 3px rgba(20, 2, 6, 0.6));
   i {
     display: block;
     width: 26px;
@@ -79,8 +110,10 @@
     white-space: nowrap;
     font-size: 0.875rem;
     font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 99px;
+    background: var(--page);
     color: var(--ink);
-    text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff;
   }
   .show-places & b {
     display: block;
@@ -104,7 +137,7 @@
   bottom: 40px;
   z-index: 1000;
   display: grid;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--gold);
   border-radius: var(--r-md);
   overflow: hidden;
   background: var(--paper);
@@ -184,9 +217,9 @@
     grid-template-rows: auto auto auto auto minmax(0, 1fr);
     gap: var(--s-3);
     padding: var(--s-5) var(--s-5) 0;
-    border-right: 1px solid var(--line);
+    border-right: 3px solid var(--gold);
     h1 {
-      font-size: var(--t-xl);
+      font-size: var(--t-2xl);
     }
     .sn-chips {
       flex-wrap: wrap;
@@ -201,8 +234,21 @@
     overflow-y: auto;
     margin-inline: calc(-1 * var(--s-3));
     padding-bottom: var(--s-5);
+    img,
+    .sn-nophoto {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 14px;
+    }
+    .sn-nophoto svg {
+      width: 24px;
+    }
     button {
       display: grid;
+      grid-template-columns: 64px minmax(0, 1fr);
+      align-items: center;
+      gap: var(--s-3);
       width: 100%;
       padding: var(--s-2) var(--s-3);
       border-radius: var(--r-md);
@@ -216,7 +262,10 @@
         outline-offset: -3px;
       }
     }
-    span {
+    strong {
+      display: block;
+    }
+    span > span {
       font-size: var(--t-sm);
       color: var(--ink-soft);
     }

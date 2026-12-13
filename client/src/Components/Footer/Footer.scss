@@ -30,6 +30,11 @@
     color: var(--on-dark-soft);
   }
 }
+.foot-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
 .foot-brand {
   grid-column: 1 / -1;
   .sn-wordmark {

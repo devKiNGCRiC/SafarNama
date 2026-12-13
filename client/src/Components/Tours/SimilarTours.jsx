@@ -51,7 +51,7 @@ const SimilarTours = ({ currentTourId, destination, category }) => {
               <h3>{tour.name}</h3>
               <div className="tour-details">
                 <span><MapPin size={16} /> {tour.destination.name}</span>
-                <span><Clock size={16} /> {tour.duration.days} days</span>
+                <span><Clock size={16} /> {tour.duration.days} {tour.duration.days === 1 ? "day" : "days"}</span>
                 <span><Calendar size={16} /> Next date: {new Date(tour.schedule[0]?.date).toLocaleDateString()}</span>
               </div>
             </div>

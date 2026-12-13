@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { http } from "../../config/api";
 import { currentUserId } from "../../utils/currentUser";
 import TextField from "../../Components/common/TextField";
+import Scene from "../../Components/Scene/Scene";
 
 const RATINGS = ["Poor", "Fair", "Good", "Very good", "Excellent"]; // saved as 1 to 5
 
@@ -31,56 +32,51 @@ const Feedback = () => {
   };
 
   return (
-    <div className="sn-wrap narrow sn-page">
-      <header className="sn-head">
-        <div>
-          <h1>Give feedback</h1>
-          <p>
-            What works, what does not, what is missing. If you need an answer, use the{" "}
-            <Link to="/contact-Us" className="sn-link">contact page</Link> instead.
-          </p>
-        </div>
-      </header>
-      {status === "sent" ? (
-        <div className="sn-panel sn-state" role="status">
-          <h2>Thank you, we have it</h2>
-          <Link to="/home" className="sn-btn">
-            Go to the home page
-          </Link>
-        </div>
-      ) : (
-        <form onSubmit={submit} className="sn-panel sn-form">
-          <div className="sn-field" role="group" aria-labelledby="fb-rate">
-            <span className="label" id="fb-rate">
-              How is SafarNama so far?
-            </span>
-            <div className="sn-chips">
-              {RATINGS.map((name, i) => (
-                <button key={name} type="button" className="sn-chip" aria-pressed={rating === i + 1} onClick={() => setRating(i + 1)}>
-                  {name}
-                </button>
-              ))}
-            </div>
+    <>
+      <Scene photo="majuli" size="low" narrow title="Give feedback">
+        <p>
+          What works, what does not, what is missing. If you need an answer, use the{" "}
+          <Link to="/contact-Us" className="sn-link">
+            contact page
+          </Link>{" "}
+          instead.
+        </p>
+      </Scene>
+      <div className="sn-wrap narrow sn-page">
+        {status === "sent" ? (
+          <div className="sn-panel sn-state" role="status">
+            <h2>Thank you, we have it</h2>
+            <Link to="/home" className="sn-btn">
+              Go to the home page
+            </Link>
           </div>
-          <TextField
-            label="Tell us more"
-            as="textarea"
-            rows={6}
-            maxLength={2000}
-            value={feedback}
-            onChange={(e) => setFeedback(e.target.value)}
-          />
-          {error && (
-            <p className="sn-note bad" role="alert">
-              {error}
-            </p>
-          )}
-          <button type="submit" className="sn-btn" disabled={status === "sending"}>
-            {status === "sending" ? "Sending…" : "Send feedback"}
-          </button>
-        </form>
-      )}
-    </div>
+        ) : (
+          <form onSubmit={submit} className="sn-panel sn-form">
+            <div className="sn-field" role="group" aria-labelledby="fb-rate">
+              <span className="label" id="fb-rate">
+                How is SafarNama so far?
+              </span>
+              <div className="sn-chips">
+                {RATINGS.map((name, i) => (
+                  <button key={name} type="button" className="sn-chip" aria-pressed={rating === i + 1} onClick={() => setRating(i + 1)}>
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <TextField label="Tell us more" as="textarea" rows={6} maxLength={2000} value={feedback} onChange={(e) => setFeedback(e.target.value)} />
+            {error && (
+              <p className="sn-note bad" role="alert">
+                {error}
+              </p>
+            )}
+            <button type="submit" className="sn-btn" disabled={status === "sending"}>
+              {status === "sending" ? "Sending…" : "Send feedback"}
+            </button>
+          </form>
+        )}
+      </div>
+    </>
   );
 };
 

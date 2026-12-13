@@ -75,6 +75,7 @@ $sindoor: var(--red);
     width: 100%;
     max-width: 380px;
     box-sizing: border-box;
+    display: block;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-md);
     min-height: 48px;

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Search } from "lucide-react";
+import Scene from "../../Components/Scene/Scene";
 
 const QUESTIONS = [
   {
@@ -50,67 +51,68 @@ const FAQ = () => {
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState("All");
   const words = query.trim().toLowerCase();
-  const shown = QUESTIONS.filter(
-    (x) => (topic === "All" || x.topic === topic) && `${x.q} ${x.a}`.toLowerCase().includes(words),
-  );
+  const shown = QUESTIONS.filter((x) => (topic === "All" || x.topic === topic) && `${x.q} ${x.a}`.toLowerCase().includes(words));
 
   return (
-    <div className="sn-wrap narrow sn-page">
-      <header className="sn-head">
-        <div>
-          <h1>Questions and answers</h1>
-          <p>
-            Not here? <Link to="/contact-Us" className="sn-link">Write to us</Link>.
-          </p>
-        </div>
-      </header>
-      <div className="sn-form">
-        <div className="sn-search">
-          <Search size={20} aria-hidden="true" />
-          <input
-            className="sn-input"
-            type="search"
-            aria-label="Search the questions"
-            placeholder="Search the questions"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-        <div className="sn-chips">
-          {TOPICS.map((t) => (
-            <button key={t} type="button" className="sn-chip" aria-pressed={t === topic} onClick={() => setTopic(t)}>
-              {t}
-            </button>
-          ))}
-        </div>
-        {shown.length > 0 ? (
-          <div className="sn-faq">
-            {shown.map(({ q, a }) => (
-              <details key={q} name="faq">
-                <summary>
-                  {q} <Plus size={22} aria-hidden="true" />
-                </summary>
-                <p>{a}</p>
-              </details>
+    <>
+      <Scene photo="flowers" size="low" narrow title="Questions and answers">
+        <p>
+          Not here?{" "}
+          <Link to="/contact-Us" className="sn-link">
+            Write to us
+          </Link>
+          .
+        </p>
+      </Scene>
+      <div className="sn-wrap narrow sn-page">
+        <div className="sn-form">
+          <div className="sn-search">
+            <Search size={20} aria-hidden="true" />
+            <input
+              className="sn-input"
+              type="search"
+              aria-label="Search the questions"
+              placeholder="Search the questions"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          <div className="sn-chips">
+            {TOPICS.map((t) => (
+              <button key={t} type="button" className="sn-chip" aria-pressed={t === topic} onClick={() => setTopic(t)}>
+                {t}
+              </button>
             ))}
           </div>
-        ) : (
-          <div className="sn-state" role="status">
-            <h2>No question matches that</h2>
-            <button
-              type="button"
-              className="sn-btn ghost"
-              onClick={() => {
-                setQuery("");
-                setTopic("All");
-              }}
-            >
-              Show all questions
-            </button>
-          </div>
-        )}
+          {shown.length > 0 ? (
+            <div className="sn-faq">
+              {shown.map(({ q, a }) => (
+                <details key={q} name="faq">
+                  <summary>
+                    {q} <Plus size={22} aria-hidden="true" />
+                  </summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          ) : (
+            <div className="sn-state" role="status">
+              <h2>No question matches that</h2>
+              <button
+                type="button"
+                className="sn-btn ghost"
+                onClick={() => {
+                  setQuery("");
+                  setTopic("All");
+                }}
+              >
+                Show all questions
+              </button>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

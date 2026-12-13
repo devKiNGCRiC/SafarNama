@@ -1,0 +1,164 @@
+// Page openings. The photo fades out at its foot, so the page grows out of it.
+.scene {
+  --melt: clamp(50px, 7vw, 100px);
+  --scene-h: clamp(290px, 33vw, 440px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: var(--scene-h);
+  overflow: hidden;
+  color: #fff;
+  &.low {
+    --scene-h: clamp(210px, 21vw, 290px);
+  }
+  &.tall {
+    --scene-h: clamp(430px, 68vh, 680px);
+  }
+  &::before,
+  > .scene-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mask: linear-gradient(#000 calc(100% - var(--melt)), transparent);
+  }
+  // shade where the words are
+  &::before {
+    content: "";
+    z-index: -1;
+    opacity: 1;
+    background:
+      linear-gradient(rgba(43, 3, 11, 0) 25%, rgba(43, 3, 11, 0.55) 80%),
+      linear-gradient(90deg, rgba(43, 3, 11, 0.6), rgba(43, 3, 11, 0) 65%);
+  }
+  // a palace wall while a photo loads, or instead of one
+  &.sn-jaali::before {
+    inset: 0;
+    background: url("../../Assets/art/lattice.svg") 50% 0 / 80px, linear-gradient(115deg, var(--night-deep), var(--night-lift));
+  }
+  &:not(.sn-jaali)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    background: linear-gradient(115deg, var(--night-deep), var(--night-lift));
+    mask: linear-gradient(#000 calc(100% - var(--melt)), transparent);
+  }
+  > .scene-photo {
+    z-index: -2;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.6s;
+    &.ready {
+      opacity: 1;
+    }
+    &.soft {
+      filter: blur(22px) saturate(1.2);
+      scale: 1.12;
+    }
+  }
+  > .sn-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    align-content: flex-end;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-6);
+    padding-block: var(--s-6) calc(var(--melt) + var(--s-3));
+  }
+  h1 {
+    font-size: clamp(2.4rem, 1.5rem + 4vw, 5rem);
+    line-height: 1.08;
+    color: #ffe3ab;
+    text-shadow: 0 3px 22px rgba(20, 2, 6, 0.6);
+    overflow-wrap: anywhere;
+  }
+  &.low h1 {
+    font-size: var(--t-3xl);
+  }
+  .sn-crumbs {
+    margin-bottom: var(--s-2);
+    color: #fff;
+  }
+  .sn-link {
+    color: #fff;
+  }
+}
+#main .scene h1 {
+  color: #ffe3ab;
+}
+.scene-words {
+  flex: 1 1 min(480px, 100%);
+  max-width: 860px;
+  text-shadow: 0 1px 12px rgba(20, 2, 6, 0.75);
+  > p {
+    margin-top: var(--s-2);
+    max-width: 54ch;
+    font-size: var(--t-lg);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+}
+.scene-side {
+  display: grid;
+  justify-items: end;
+  gap: var(--s-4);
+  @media (max-width: 1000px) {
+    justify-items: start;
+  }
+}
+.scene-windows {
+  display: flex;
+  gap: var(--s-3);
+  .arch {
+    --frame: rgba(255, 255, 255, 0.75);
+    width: clamp(54px, 6vw, 84px);
+    transition: translate 0.3s;
+  }
+  [aria-pressed="true"] .arch {
+    --frame: var(--yellow);
+    translate: 0 -8px;
+  }
+}
+// the real photo, when it is too small for the whole width
+.scene-inset {
+  position: absolute;
+  z-index: -1;
+  right: max(var(--gutter), calc((100% - var(--page-w)) / 2));
+  top: var(--s-5);
+  width: min(42%, 520px);
+  height: calc(100% - var(--melt) - 150px);
+  object-fit: cover;
+  border: 3px solid var(--gold);
+  border-radius: 20px;
+  @media (max-width: 1000px) {
+    display: none;
+  }
+}
+@media (min-width: 1001px) {
+  .scene:has(.scene-inset) .scene-words {
+    flex: 0 1 50%;
+  }
+  .scene:has(.scene-windows) .scene-inset {
+    height: calc(100% - var(--melt) - 245px);
+  }
+}
+.scene-place {
+  position: absolute;
+  right: max(var(--gutter), calc((100% - var(--page-w)) / 2));
+  top: var(--s-4);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  text-shadow: 0 1px 8px #000;
+  @media (max-width: 700px) {
+    display: none;
+  }
+}
+// pages that follow a scene start in its light
+.scene + .sn-page,
+.scene + div {
+  padding-top: var(--s-3);
+}

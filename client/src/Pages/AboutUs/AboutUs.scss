@@ -1,15 +1,9 @@
-.about-top {
-  background: var(--night);
-  color: var(--on-dark);
-  img {
-    width: 100%;
-    height: clamp(200px, 40vw, 460px);
-    object-fit: cover;
-  }
-  h1 {
-    font-size: var(--t-3xl);
-    max-width: 18ch;
-    padding-block: var(--s-6) var(--s-7);
+// Kept to the left of the traveller in the photo.
+.about-title {
+  display: block;
+  max-width: 9em;
+  @media (min-width: 900px) {
+    font-size: clamp(2.6rem, 4vw, 3.6rem);
   }
 }
 .about-body {

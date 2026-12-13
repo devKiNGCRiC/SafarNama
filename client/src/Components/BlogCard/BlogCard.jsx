@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Pencil, Trash2 } from "lucide-react";
 import Photo from "../common/Photo";
+import "../Place/place.scss";
 import { deleteStory, readMinutes, storyDate } from "../../Pages/Blog/story";
 
 // One story in a list. `compact` leaves the writer out (profile pages). Owners get edit and delete; `lead` is the wide version for the newest one.
@@ -20,21 +21,17 @@ const BlogCard = ({ blog, mine, lead, compact, onDeleted }) => {
 
   return (
     <article className={`story-card ${lead ? "lead" : ""}`}>
-      <Link to={`/blog/${blog._id}`}>
+      <Link to={`/blog/${blog._id}`} className="tile">
         <Photo src={blog.image} alt="" loading={lead ? "eager" : "lazy"} />
-        <div>
+        <span className="tile-text">
           <h2>{blog.title}</h2>
-          <p>{blog.excerpt || blog.description}</p>
+          <span className="story-line">{blog.excerpt || blog.description}</span>
           <span className="story-by">
-            {compact ? (
-              storyDate(blog.createdAt)
-            ) : (
-              <>
-                <b>{blog.user?.username || "A former member"}</b>, {storyDate(blog.createdAt)}, {readMinutes(blog.description)} min read
-              </>
-            )}
+            {compact
+              ? storyDate(blog.createdAt)
+              : `${blog.user?.username || "A former member"}, ${storyDate(blog.createdAt)}, ${readMinutes(blog.description)} min read`}
           </span>
-        </div>
+        </span>
       </Link>
       {mine && (
         <div className="story-tools">

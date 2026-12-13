@@ -17,7 +17,7 @@ A palace window open on a sunrise: a snow peak, and a road that climbs to the su
 
 | File (in `client/`) | Used for |
 |---|---|
-| `src/Assets/logo.svg` | Navbar, and anywhere larger than 40px |
+| `src/Assets/logo.svg` | Navbar, footer, splash screen, login, and anywhere larger than 40px |
 | `Public/favicon.svg` | Browser tab: no snow, wider road |
 | `Public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` | Installed app and home screens |
 | `Public/og.jpg` | Picture shown when a link is shared |
@@ -33,7 +33,8 @@ splash screen.
 
 ## Splash screen
 
-`client/src/Components/SplashScreen/` is the original one and stays as it is.
+`client/src/Components/SplashScreen/` is the original one and stays as it is. Only the logo
+in the middle was changed to the new one.
 
 ## Home page: one day on the road
 
@@ -45,6 +46,17 @@ Everything below the hero is one page, not a stack of bands:
   crosses the page between them. It measures the page, so sections can be added, moved or hidden freely.
 - **One heading** (`Head` in `HomePage.jsx`): title, one line, at most one button, always on the left.
 - **One card**: a photo with its title on it (`.tile`), 20px corners.
+
+## Every other page
+
+- **The opening** is `Scene` (`client/src/Components/Scene/Scene.jsx`): a photo across the screen, with the title on
+  it, that melts into the ivory page. `scenes.js` lists which photo belongs to which section.
+  - A place, tour, event or story uses its own photos with `size="tall"`. Several photos give a row of small
+    windows to switch between them. A photo under 1000px wide is shown sharp in a gold frame, over a soft copy of itself.
+  - Personal pages and forms use `size="low"`. Settings and notifications have no photo, only the maroon lattice wall.
+- **Lists of places, tours and stories** use the same photo card as the home page: `.tiles` and `.tile` in `place.scss`.
+  `.tiles.long` alternates rows of two and three so a long list has some rhythm.
+- **The foot of every page** warms to sunset before the footer (`#main::after` in `base.css`).
 
 ## Colours
 
@@ -80,13 +92,13 @@ on a stone or a tab label. Headings and buttons use sentence case.
 - `.arch`: a palace window with a gold frame. Put one image or one wrapper inside it.
 - `.fort`: a maroon band whose top edge is a fort wall. `.sn-jaali` adds the lattice.
 - `.sn-trim`: the red and gold lace above the footer.
-- `client/src/Assets/art/`: the door, lace, lattice, jaali and rangoli, all SVG.
+- `client/src/Assets/art/`: the door, lace, lattice and jaali, all SVG.
 - **Scrollbars** are styled once, in `base.css`: gold on maroon for the page, slim gold inside panels.
 - **Icons** come from `lucide-react`. Don't use emojis.
 
 ## Photos and film
 
-- `client/src/Assets/india/` holds the home page photos (900px and 1600 to 1920px wide, WebP) and a 2.3 MB looping film.
+- `client/src/Assets/india/` holds the site's photos (900px and 1600 to 1920px wide, WebP) and a 2.3 MB looping film.
 - Every photo there needs a line in `client/src/config/photoCredits.js`. The list is shown on the About page
   because the licences ask for it. If you replace a photo with your own, remove its line.
 - A caption may only name a place if the photo was taken there.
@@ -116,6 +128,10 @@ Only use the boundaries in `client/src/Components/Map/`. They come from Survey o
 [DataMeet](https://github.com/datameet/maps) under CC BY 4.0, and the credit line under each map must stay.
 Do not swap in a world map or a tile service: most of them draw India's borders differently.
 State colours are in `stateColors.js`, chosen so that no two neighbours share one.
+
+Both maps are drawn like one enamel plate, with the paints and compass from `Atlas.jsx`: saffron, ivory, green and
+maroon states, thin gold borders, a raised maroon edge and a golden glow. The full map lies on a peacock sea. Clicking a
+state shows its places.
 
 ## Words
 

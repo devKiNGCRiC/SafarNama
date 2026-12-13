@@ -5,6 +5,7 @@ import { http } from "../../config/api";
 import { kmFrom } from "../../utils/distance";
 import useStartCity from "../../hooks/useStartCity";
 import DestinationCard from "../../Components/Place/DestinationCard";
+import Scene from "../../Components/Scene/Scene";
 import StartCity from "../../Components/Place/StartCity";
 import "./AllDestination.scss";
 
@@ -86,104 +87,102 @@ const AllDestinations = () => {
   };
 
   return (
-    <div className="sn-wrap sn-page">
-      <header className="sn-head">
-        <div>
-          <h1>Destinations</h1>
-          <p>Valleys, forests, beaches and parks across India, with what to do there and when to go.</p>
-        </div>
-        <Link to="/map" className="sn-btn ghost">
-          <Map size={20} aria-hidden="true" /> See them on the map
-        </Link>
-      </header>
-
-      <div className="dest-tools">
-        <div className="sn-search">
-          <Search size={20} aria-hidden="true" />
-          <input
-            className="sn-input"
-            type="search"
-            aria-label="Search destinations"
-            placeholder="Search by name, state or district"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-        <button
-          type="button"
-          className="sn-btn ghost dest-more"
-          aria-expanded={moreOpen}
-          onClick={() => setMoreOpen((v) => !v)}
-        >
-          <SlidersHorizontal size={20} aria-hidden="true" /> Filters
-        </button>
-        <div className={`dest-selects ${moreOpen ? "open" : ""}`}>
-          <select className="sn-input" aria-label="Activity" value={activity} onChange={(e) => setActivity(e.target.value)}>
-            <option value="">Any activity</option>
-            {activities.map((a) => (
-              <option key={a}>{a}</option>
-            ))}
-          </select>
-          <select className="sn-input" aria-label="Best season" value={season} onChange={(e) => setSeason(e.target.value)}>
-            <option value="">Any season</option>
-            {SEASONS.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-          <select className="sn-input" aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)}>
-            {Object.entries(SORTS).map(([key, [label]]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <div className="sn-chips" role="group" aria-label="Kind of place">
-        {CATEGORIES.map((c) => (
-          <button key={c} type="button" className="sn-chip" aria-pressed={category === c} onClick={() => setCategory(c)}>
-            {c}
-          </button>
-        ))}
-      </div>
-
-      {failed ? (
-        <div className="sn-state" role="alert">
-          <h2>The destinations did not load</h2>
-          <p>Check your connection and try again.</p>
-          <button type="button" className="sn-btn" onClick={() => setAttempt((n) => n + 1)}>
-            Try again
-          </button>
-        </div>
-      ) : (
-        <>
-          <div className="dest-count">
-            <p role="status">
-              {destinations ? `${shown.length} ${shown.length === 1 ? "place" : "places"}` : "Loading places…"}
-              {filtered && (
-                <button type="button" className="sn-link" onClick={reset}>
-                  Clear filters
-                </button>
-              )}
-            </p>
-            <StartCity city={city} onChange={setCity} />
+    <>
+      <Scene
+        photo="spiti"
+        title="Destinations"
+        action={
+          <Link to="/map" className="sn-btn yellow">
+            <Map size={20} aria-hidden="true" /> See them on the map
+          </Link>
+        }
+      >
+        <p>Valleys, forests, beaches and parks across India, with what to do there and when to go.</p>
+      </Scene>
+      <div className="sn-wrap sn-page">
+        <div className="dest-tools">
+          <div className="sn-search">
+            <Search size={20} aria-hidden="true" />
+            <input
+              className="sn-input"
+              type="search"
+              aria-label="Search destinations"
+              placeholder="Search by name, state or district"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
           </div>
-          {destinations && shown.length === 0 ? (
-            <div className="sn-state">
-              <h2>{filtered ? "Nothing matches those filters" : "No destinations yet"}</h2>
-              <p>{filtered ? "Try a wider search, or clear the filters to see everything." : "New places will show up here."}</p>
+          <button type="button" className="sn-btn ghost dest-more" aria-expanded={moreOpen} onClick={() => setMoreOpen((v) => !v)}>
+            <SlidersHorizontal size={20} aria-hidden="true" /> Filters
+          </button>
+          <div className={`dest-selects ${moreOpen ? "open" : ""}`}>
+            <select className="sn-input" aria-label="Activity" value={activity} onChange={(e) => setActivity(e.target.value)}>
+              <option value="">Any activity</option>
+              {activities.map((a) => (
+                <option key={a}>{a}</option>
+              ))}
+            </select>
+            <select className="sn-input" aria-label="Best season" value={season} onChange={(e) => setSeason(e.target.value)}>
+              <option value="">Any season</option>
+              {SEASONS.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+            <select className="sn-input" aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)}>
+              {Object.entries(SORTS).map(([key, [label]]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="sn-chips" role="group" aria-label="Kind of place">
+          {CATEGORIES.map((c) => (
+            <button key={c} type="button" className="sn-chip" aria-pressed={category === c} onClick={() => setCategory(c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+
+        {failed ? (
+          <div className="sn-state" role="alert">
+            <h2>The destinations did not load</h2>
+            <p>Check your connection and try again.</p>
+            <button type="button" className="sn-btn" onClick={() => setAttempt((n) => n + 1)}>
+              Try again
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="dest-count">
+              <p role="status">
+                {destinations ? `${shown.length} ${shown.length === 1 ? "place" : "places"}` : "Loading places…"}
+                {filtered && (
+                  <button type="button" className="sn-link" onClick={reset}>
+                    Clear filters
+                  </button>
+                )}
+              </p>
+              <StartCity city={city} onChange={setCity} />
             </div>
-          ) : (
-            <div className="place-grid">
-              {destinations
-                ? shown.map((d) => <DestinationCard key={d._id} destination={d} from={city} />)
-                : [1, 2, 3, 4, 5, 6].map((n) => <div key={n} className="sn-skel" style={{ height: 320 }} />)}
-            </div>
-          )}
-        </>
-      )}
-    </div>
+            {destinations && shown.length === 0 ? (
+              <div className="sn-state">
+                <h2>{filtered ? "Nothing matches those filters" : "No destinations yet"}</h2>
+                <p>{filtered ? "Try a wider search, or clear the filters to see everything." : "New places will show up here."}</p>
+              </div>
+            ) : (
+              <div className="tiles long">
+                {destinations
+                  ? shown.map((d) => <DestinationCard key={d._id} destination={d} from={city} />)
+                  : [1, 2, 3, 4, 5, 6].map((n) => <div key={n} className="sn-skel" />)}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </>
   );
 };
 

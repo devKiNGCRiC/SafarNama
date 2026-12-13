@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import StoryForm from "./StoryForm";
+import Scene from "../../Components/Scene/Scene";
 
 const KEY = "blogDraft";
 const EMPTY = { title: "", description: "", image: "", excerpt: "", category: "Travel", tags: "" };
@@ -35,33 +36,43 @@ const CreateBlog = () => {
   };
 
   return (
-    <div className="sn-wrap narrow sn-page">
-      <nav className="sn-crumbs" aria-label="Breadcrumb">
-        <Link to="/blogs">Travel stories</Link>
-        <span aria-hidden="true">/</span>
-        <span>Write</span>
-      </nav>
-      <header className="sn-head">
-        <div>
-          <h1>Write a story</h1>
-          <p>{draft ? "This is the draft you left here. Carry on." : "Tell it the way you would tell a friend. What you type is kept on this device until you publish."}</p>
-        </div>
-      </header>
-      <StoryForm
-        key={round}
-        initial={draft || EMPTY}
-        onChange={keepDraft}
-        onSaved={() => {
-          localStorage.removeItem(KEY);
-          toast.success("Story published");
-          navigate("/myblog");
-        }}
+    <>
+      <Scene
+        photo="mountains"
+        size="low"
+        narrow
+        title="Write a story"
+        crumbs={
+          <nav className="sn-crumbs" aria-label="Breadcrumb">
+            <Link to="/blogs">Travel stories</Link>
+            <span aria-hidden="true">/</span>
+            <span>Write</span>
+          </nav>
+        }
       >
-        <button type="button" className="sn-btn ghost" onClick={startOver}>
-          Start over
-        </button>
-      </StoryForm>
-    </div>
+        <p>
+          {draft
+            ? "This is the draft you left here. Carry on."
+            : "Tell it the way you would tell a friend. What you type is kept on this device until you publish."}
+        </p>
+      </Scene>
+      <div className="sn-wrap narrow sn-page">
+        <StoryForm
+          key={round}
+          initial={draft || EMPTY}
+          onChange={keepDraft}
+          onSaved={() => {
+            localStorage.removeItem(KEY);
+            toast.success("Story published");
+            navigate("/myblog");
+          }}
+        >
+          <button type="button" className="sn-btn ghost" onClick={startOver}>
+            Start over
+          </button>
+        </StoryForm>
+      </div>
+    </>
   );
 };
 

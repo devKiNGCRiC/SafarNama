@@ -7,16 +7,14 @@
 }
 .pf-cover {
   position: relative;
-  height: clamp(150px, 24vw, 300px);
-  margin-inline: calc(-1 * var(--gutter));
+  height: clamp(170px, 26vw, 340px);
+  margin-inline: calc(50% - 50vw);
   background: var(--night) center / cover;
   border-bottom: 1px solid var(--edge);
   &:not(.has-image) {
     background:
-      url("../../Assets/art/rangoli.svg") 50% 50% / auto 190% no-repeat,
-      url("../../Assets/art/rangoli.svg") 8% 50% / auto 90% no-repeat,
-      url("../../Assets/art/rangoli.svg") 92% 50% / auto 90% no-repeat,
-      var(--saffron);
+      linear-gradient(rgba(43, 3, 11, 0.15), rgba(43, 3, 11, 0.45)),
+      url("../../Assets/india/flowers-1920.webp") 50% 55% / cover;
   }
 }
 .pf-cover-edit {
@@ -223,6 +221,7 @@
   justify-items: start;
   > a {
     width: 100%;
+    height: 280px;
   }
 }
 
@@ -266,10 +265,6 @@
 }
 
 @media (min-width: 720px) {
-  .pf-cover {
-    margin-inline: 0;
-    border-radius: 0 0 var(--r-lg) var(--r-lg);
-  }
   .pf-head-body {
     grid-template-columns: auto 1fr auto;
     column-gap: var(--s-5);

@@ -15,49 +15,44 @@
 .tour-clear {
   min-height: 44px;
 }
-.tour-list {
-  border-top: 1px solid var(--line);
+.tour-filter-btn {
+  margin-bottom: var(--s-4);
 }
-// One tour per row: photo, words, price. Easier to compare than a wall of cards.
-.tour-card {
-  display: grid;
-  gap: var(--s-3) var(--s-5);
-  padding-block: var(--s-5);
-  border-bottom: 1px solid var(--line);
-  > img,
-  > .sn-nophoto {
-    border: 1px solid var(--edge);
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    border-radius: var(--r-lg);
-  }
-  &:hover h2 {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-  }
-}
-.tour-card-facts {
-  margin-top: var(--s-1);
-  font-weight: 500;
-}
-.tour-card-desc {
-  margin-top: var(--s-2);
-  color: var(--ink-soft);
-  max-width: 60ch;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.tour-card-price {
-  font-size: var(--t-sm);
-  color: var(--ink-soft);
-  b {
+.tour-tile {
+  h2 {
     font-size: 1.625rem;
-    font-stretch: 85%;
-    color: var(--ink);
+    line-height: 1.12;
+  }
+  // more words than a destination, so more shade
+  &::after {
+    inset: 15% 0 0;
+  }
+}
+.tile-text > .tour-tile-line {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 62ch;
+  font-size: var(--t-sm);
+  color: #f6e3cf;
+}
+// the price hangs on a yellow tag, like the cap of a kilometre stone
+.tour-tag {
+  position: absolute;
+  z-index: 1;
+  right: 18px;
+  top: 0;
+  padding: var(--s-4) var(--s-4) var(--s-2);
+  border-radius: 0 0 14px 14px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: var(--t-xs);
+  text-align: center;
+  line-height: 1.2;
+  b {
+    display: block;
+    font-size: 1.375rem;
   }
 }
 @media (min-width: 760px) {
@@ -66,11 +61,5 @@
   }
   .tour-filters {
     display: grid;
-  }
-  .tour-card {
-    grid-template-columns: 280px minmax(0, 1fr) 190px;
-  }
-  .tour-card-price {
-    text-align: right;
   }
 }

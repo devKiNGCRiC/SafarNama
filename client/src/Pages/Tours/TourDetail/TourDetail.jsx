@@ -6,8 +6,8 @@ import { Minus, Plus } from "lucide-react";
 import { http } from "../../../config/api";
 import { BOOKING_ENABLED } from "../../../config/features";
 import Loader from "../../../Components/Loader/Loader";
-import Photo from "../../../Components/common/Photo";
 import ReviewsSection from "../../../features/reviews/components/ReviewsSection";
+import Scene from "../../../Components/Scene/Scene";
 import "./TourDetail.scss";
 
 import { rupees } from "../../../utils/money";
@@ -87,7 +87,13 @@ const Cost = ({ tour }) => {
             <Minus size={20} />
           </button>
           <output aria-live="polite">{people}</output>
-          <button type="button" className="sn-btn ghost" aria-label="One person more" disabled={people >= most} onClick={() => setPeople((n) => n + 1)}>
+          <button
+            type="button"
+            className="sn-btn ghost"
+            aria-label="One person more"
+            disabled={people >= most}
+            onClick={() => setPeople((n) => n + 1)}
+          >
             <Plus size={20} />
           </button>
         </div>
@@ -121,7 +127,11 @@ const Cost = ({ tour }) => {
         </button>
       ) : (
         <p className="tour-soon">
-          Online booking is not open yet. <Link to="/contact-Us" className="sn-link">Write to us</Link> to ask about this tour.
+          Online booking is not open yet.{" "}
+          <Link to="/contact-Us" className="sn-link">
+            Write to us
+          </Link>{" "}
+          to ask about this tour.
         </p>
       )}
     </aside>
@@ -175,7 +185,7 @@ const TourDetail = () => {
 
   const { days, nights } = tour.duration || {};
   const facts = [
-    ["Length", days && `${days} days${nights ? `, ${nights} nights` : ""}`],
+    ["Length", days && `${days} ${days === 1 ? "day" : "days"}${nights ? `, ${nights} ${nights === 1 ? "night" : "nights"}` : ""}`],
     ["Group", tour.schedule?.[0]?.maxParticipants && `Up to ${tour.schedule[0].maxParticipants} people`],
     ["Level", word(tour.difficultyLevel)],
     ["Starts from", tour.startingLocation],
@@ -183,69 +193,77 @@ const TourDetail = () => {
   ].filter(([, v]) => v);
 
   return (
-    <article className="sn-wrap sn-page tour">
-      <nav className="sn-crumbs" aria-label="Breadcrumb">
-        <Link to="/tours">Tours</Link>
-        <span aria-hidden="true">/</span>
-        <span>{tour.name}</span>
-      </nav>
-      <h1>{tour.name}</h1>
-      {tour.destination?.name && (
-        <p className="tour-where">
-          In{" "}
-          <Link to={`/destinations/${tour.destination._id}`} className="sn-link">
-            {tour.destination.name}
-          </Link>
-        </p>
-      )}
-      <Photo src={tour.images?.[0]} alt={tour.name} className="tour-photo" loading="eager" />
-      <div className="tour-body">
-        <div className="tour-main">
-          <dl className="tour-facts">
-            {facts.map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <section>
-            <h2>About this tour</h2>
-            <p className="tour-prose">{tour.description}</p>
-          </section>
-          <Bullets title="Highlights" items={tour.highlights} />
-          {tour.itinerary?.length > 0 && (
+    <article>
+      <Scene
+        size="tall"
+        photos={tour.images}
+        title={tour.name}
+        crumbs={
+          <nav className="sn-crumbs" aria-label="Breadcrumb">
+            <Link to="/tours">Tours</Link>
+            <span aria-hidden="true">/</span>
+            <span>{tour.name}</span>
+          </nav>
+        }
+      >
+        {tour.destination?.name && (
+          <p>
+            In{" "}
+            <Link to={`/destinations/${tour.destination._id}`} className="sn-link">
+              {tour.destination.name}
+            </Link>
+          </p>
+        )}
+      </Scene>
+      <div className="sn-wrap sn-page">
+        <div className="tour-body">
+          <div className="tour-main">
+            <dl className="tour-facts">
+              {facts.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
             <section>
-              <h2>Day by day</h2>
-              <ol className="tour-days">
-                {tour.itinerary.map((day) => (
-                  <li key={day.day}>
-                    <span className="sn-stone" aria-hidden="true">
-                      <span className="cap">Day</span>
-                      <span className="body">
-                        <span className="num">{day.day}</span>
+              <h2>About this tour</h2>
+              <p className="tour-prose">{tour.description}</p>
+            </section>
+            <Bullets title="Highlights" items={tour.highlights} />
+            {tour.itinerary?.length > 0 && (
+              <section>
+                <h2>Day by day</h2>
+                <ol className="tour-days">
+                  {tour.itinerary.map((day) => (
+                    <li key={day.day}>
+                      <span className="sn-stone" aria-hidden="true">
+                        <span className="cap">Day</span>
+                        <span className="body">
+                          <span className="num">{day.day}</span>
+                        </span>
                       </span>
-                    </span>
-                    <div>
-                      <h3 className={day.title ? "" : "sn-sr"}>{day.title || `Day ${day.day}`}</h3>
-                      <p>{day.description}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-          {(tour.includes?.length > 0 || tour.excludes?.length > 0) && (
-            <section className="tour-two">
-              <Bullets title="Included" items={tour.includes} />
-              <Bullets title="Not included" items={tour.excludes} />
-            </section>
-          )}
-          <Bullets title="What you need" items={tour.prerequisites} />
+                      <div>
+                        <h3 className={day.title ? "" : "sn-sr"}>{day.title || `Day ${day.day}`}</h3>
+                        <p>{day.description}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+            {(tour.includes?.length > 0 || tour.excludes?.length > 0) && (
+              <section className="tour-two">
+                <Bullets title="Included" items={tour.includes} />
+                <Bullets title="Not included" items={tour.excludes} />
+              </section>
+            )}
+            <Bullets title="What you need" items={tour.prerequisites} />
+          </div>
+          <Cost tour={tour} />
         </div>
-        <Cost tour={tour} />
+        <ReviewsSection kind="tour" targetId={id} />
       </div>
-      <ReviewsSection kind="tour" targetId={id} />
     </article>
   );
 };

@@ -97,7 +97,7 @@ const TourBooking = () => {
             <div><dt>Date</dt><dd>{day(trip.selectedDate)}</dd></div>
             <div><dt>People</dt><dd>{trip.participants}</dd></div>
             {trip.destination && <div><dt>Where</dt><dd>{trip.destination}</dd></div>}
-            {trip.duration && <div><dt>Length</dt><dd>{trip.duration} days</dd></div>}
+            {trip.duration && <div><dt>Length</dt><dd>{trip.duration} {Number(trip.duration) === 1 ? "day" : "days"}</dd></div>}
             <div className="total"><dt>Total</dt><dd>{rupees(trip.totalPrice)}</dd></div>
           </dl>
         </aside>

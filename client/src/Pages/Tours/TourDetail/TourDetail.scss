@@ -1,26 +1,7 @@
-.tour {
-  padding-top: var(--s-4);
-  h1 {
-    font-size: var(--t-3xl);
-    margin-top: var(--s-2);
-  }
-}
-.tour-where {
-  margin-top: var(--s-2);
-  color: var(--ink-soft);
-}
-.tour-photo {
-  border: 1px solid var(--edge);
-  width: 100%;
-  height: clamp(220px, 38vw, 460px);
-  object-fit: cover;
-  border-radius: var(--r-lg);
-  margin-top: var(--s-4);
-}
 .tour-body {
   display: grid;
   gap: var(--s-6) var(--s-7);
-  margin-block: var(--s-5) var(--s-7);
+  margin-bottom: var(--s-7);
 }
 .tour-main {
   display: grid;

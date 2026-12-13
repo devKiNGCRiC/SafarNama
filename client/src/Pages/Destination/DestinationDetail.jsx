@@ -9,18 +9,17 @@ import ReviewsSection from "../../features/reviews/components/ReviewsSection";
 import { reviewStats } from "../../features/reviews/utils/reviewStats";
 import IndiaMap from "../../Components/Map/IndiaMap";
 import Loader from "../../Components/Loader/Loader";
-import Photo from "../../Components/common/Photo";
 import StartCity from "../../Components/Place/StartCity";
 import { kmFrom } from "../../utils/distance";
 import useStartCity from "../../hooks/useStartCity";
 import { buildSections, known, list } from "./sections";
+import Scene from "../../Components/Scene/Scene";
 import "./DestinationDetail.scss";
 
+// The opening scene
 const Title = ({ destination: d, reviews }) => {
   // live figures once the reviews below have loaded, the saved ones until then
-  const { count, average } = reviews
-    ? reviewStats(reviews)
-    : { count: d.reviewCount || 0, average: (d.reviewAverage || 0).toFixed(1) };
+  const { count, average } = reviews ? reviewStats(reviews) : { count: d.reviewCount || 0, average: (d.reviewAverage || 0).toFixed(1) };
   const [saved, setSaved] = useState(false);
   const { isAuthenticated } = useSelector((state) => state.auth);
   const navigate = useNavigate();
@@ -69,27 +68,18 @@ const Title = ({ destination: d, reviews }) => {
   };
 
   return (
-    <header>
-      <nav className="sn-crumbs" aria-label="Breadcrumb">
-        <Link to="/destinations">Destinations</Link>
-        <span aria-hidden="true">/</span>
-        <span>{d.name}</span>
-      </nav>
-      <div className="dd-title-row">
-        <div>
-          <h1>{d.name}</h1>
-          <p className="dd-where">
-            <span>
-              <MapPin size={18} aria-hidden="true" /> {d.address}
-            </span>
-            {count > 0 && (
-              <a href="#reviews" className="dd-rating">
-                <Star size={18} fill="currentColor" aria-hidden="true" />
-                <b>{average}</b> {count} {count === 1 ? "review" : "reviews"}
-              </a>
-            )}
-          </p>
-        </div>
+    <Scene
+      size="tall"
+      photos={list(d.images)}
+      title={d.name}
+      crumbs={
+        <nav className="sn-crumbs" aria-label="Breadcrumb">
+          <Link to="/destinations">Destinations</Link>
+          <span aria-hidden="true">/</span>
+          <span>{d.name}</span>
+        </nav>
+      }
+      action={
         <div className="dd-actions">
           <button type="button" className={`sn-btn ghost small ${saved ? "on" : ""}`} aria-pressed={saved} onClick={toggleSaved}>
             <Bookmark size={18} fill={saved ? "currentColor" : "none"} aria-hidden="true" /> {saved ? "Saved" : "Save"}
@@ -101,19 +91,20 @@ const Title = ({ destination: d, reviews }) => {
             <Camera size={18} aria-hidden="true" /> Traveller posts
           </Link>
         </div>
-      </div>
-    </header>
-  );
-};
-
-const Photos = ({ destination: d }) => {
-  const images = list(d.images).slice(0, 3);
-  return (
-    <div className={`dd-photos n${images.length}`}>
-      {(images.length ? images : [null]).map((src, i) => (
-        <Photo key={src || i} src={src} alt={i === 0 ? d.name : `${d.name}, photo ${i + 1}`} loading={i ? "lazy" : "eager"} />
-      ))}
-    </div>
+      }
+    >
+      <p className="dd-where">
+        <span>
+          <MapPin size={18} aria-hidden="true" /> {d.address}
+        </span>
+        {count > 0 && (
+          <a href="#reviews" className="dd-rating">
+            <Star size={18} fill="currentColor" aria-hidden="true" />
+            <b>{average}</b> {count} {count === 1 ? "review" : "reviews"}
+          </a>
+        )}
+      </p>
+    </Scene>
   );
 };
 
@@ -125,11 +116,22 @@ const Facts = ({ destination: d }) => {
     ["Best time", [known(d.bestTimeToVisit?.season), months.length > 0 && `(${months.join(", ")})`].filter(Boolean).join(" ")],
     ["Typical stay", known(d.stats?.averageStayDuration)],
     ["Climate", known(d.weather?.climate)],
-    ["Permits", list(d.permits).map((p) => p.name).join(", ")],
+    [
+      "Permits",
+      list(d.permits)
+        .map((p) => p.name)
+        .join(", "),
+    ],
     ["Busy hours", list(d.stats?.peakHours).join(", ")],
     ["Quiet hours", list(d.stats?.quietHours).join(", ")],
     // only the positive answers: the database also says "false" when nobody has checked
-    ["Access", access.filter(Boolean).join(", ").replace(/^./, (c) => c.toUpperCase())],
+    [
+      "Access",
+      access
+        .filter(Boolean)
+        .join(", ")
+        .replace(/^./, (c) => c.toUpperCase()),
+    ],
   ].filter(([, v]) => v);
   return (
     <dl className="dd-facts">
@@ -223,29 +225,30 @@ const DestinationDetail = () => {
 
   const sections = buildSections(destination);
   return (
-    <article className="sn-wrap dd">
+    <article>
       <Title destination={destination} reviews={reviews} />
-      <Photos destination={destination} />
-      <nav className="dd-nav sn-chips" aria-label="On this page">
-        {sections.map((s) => (
-          <a key={s.id} href={`#${s.id}`} className="sn-chip">
-            {s.label}
-          </a>
-        ))}
-        <a href="#reviews" className="sn-chip">
-          Reviews
-        </a>
-      </nav>
-      <div className="dd-body">
-        <div className="dd-main">
+      <div className="sn-wrap dd">
+        <nav className="dd-nav sn-chips" aria-label="On this page">
           {sections.map((s) => (
-            <React.Fragment key={s.id}>{s.body}</React.Fragment>
+            <a key={s.id} href={`#${s.id}`} className="sn-chip">
+              {s.label}
+            </a>
           ))}
-          <div id="reviews">
-            <ReviewsSection kind="destination" targetId={destination._id} onReviews={setReviews} />
+          <a href="#reviews" className="sn-chip">
+            Reviews
+          </a>
+        </nav>
+        <div className="dd-body">
+          <div className="dd-main">
+            {sections.map((s) => (
+              <React.Fragment key={s.id}>{s.body}</React.Fragment>
+            ))}
+            <div id="reviews">
+              <ReviewsSection kind="destination" targetId={destination._id} onReviews={setReviews} />
+            </div>
           </div>
+          <Aside destination={destination} />
         </div>
-        <Aside destination={destination} />
       </div>
     </article>
   );

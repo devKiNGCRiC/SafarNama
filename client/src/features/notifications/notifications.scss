@@ -169,25 +169,14 @@ $sindoor: var(--red);
 
 // ---- full page
 .nt-page {
-  min-height: 100vh;
-  padding: var(--s-6) var(--gutter) var(--s-8);
+  min-height: 50vh;
+  padding: var(--s-3) var(--gutter) var(--s-8);
 }
 .nt-page-card {
-  max-width: 640px;
+  max-width: 760px;
   margin: 0 auto;
   background: var(--paper);
   border-radius: var(--r-lg);
   border: 1px solid var(--edge);
   overflow: hidden;
-  .nt-page-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 18px;
-    border-bottom: 1px solid var(--line);
-    h1 {
-      margin: 0;
-      font-size: var(--t-2xl);
-    }
-  }
 }

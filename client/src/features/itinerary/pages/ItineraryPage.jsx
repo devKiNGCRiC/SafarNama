@@ -7,6 +7,7 @@ import TripEditor from "../components/TripEditor";
 import SavedTrips from "../components/SavedTrips";
 import { generatePlan, saveItinerary, updateItinerary } from "../api";
 import { itineraryToStops, planToStops, suggestTitle, tripError, tripToPayload } from "../utils/tripPlan";
+import Scene from "../../../Components/Scene/Scene";
 import "../itinerary.scss";
 
 const DRAFT_KEY = "safarnama:itinerary-draft";
@@ -128,17 +129,19 @@ const ItineraryPage = () => {
 
   return (
     <>
-      <main className="it-page">
+      <Scene photo="paragliding" title="Plan a trip">
+        <p>Get a ready-made route in seconds, or build your own. Change anything, then save it.</p>
+      </Scene>
+      <div className="it-page">
         <div className="it-wrap">
-          <header className="it-head">
-            <h1>Plan a trip</h1>
-            <p>Get a ready-made route in seconds, or build your own. Change anything, then save it.</p>
-          </header>
-
           <div className="it-layout">
             <div className="it-left">
               <PlanForm onGenerate={generate} busy={planning} />
-              {planError && <p className="it-error" role="alert">{planError}</p>}
+              {planError && (
+                <p className="it-error" role="alert">
+                  {planError}
+                </p>
+              )}
             </div>
 
             <div className="it-right" ref={editorRef}>
@@ -158,7 +161,7 @@ const ItineraryPage = () => {
 
           <SavedTrips reloadKey={savedVersion} onEdit={edit} />
         </div>
-      </main>
+      </div>
     </>
   );
 };

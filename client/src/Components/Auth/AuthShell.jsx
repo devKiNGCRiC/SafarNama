@@ -1,5 +1,6 @@
 import React from "react";
 import Wordmark from "../common/Wordmark";
+import logo from "../../Assets/logo.svg";
 import photo from "../../Assets/auth-forest.webp";
 import "./AuthShell.scss";
 
@@ -9,7 +10,11 @@ const AuthShell = ({ title, intro, children }) => (
   <div className="auth-shell">
     <div className="auth-photo">
       <img src={photo} alt="" />
-      <Wordmark />
+      <div className="auth-brand">
+        <img src={logo} alt="" width="120" height="120" />
+        <Wordmark />
+        <p>Journeys across India</p>
+      </div>
     </div>
     <div className="auth-form">
       <h1>{title}</h1>

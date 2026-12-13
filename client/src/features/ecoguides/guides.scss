@@ -104,23 +104,8 @@ $sindoor: var(--red);
   border-radius: var(--r-lg);
   overflow: hidden;
   border: 1px solid var(--edge);
-  .gd-hero {
-    max-height: 340px;
-    overflow: hidden;
-    background: var(--leaf);
-    img {
-      display: block;
-      width: 100%;
-      max-height: 340px;
-      object-fit: cover;
-    }
-  }
   .gd-article-body {
     padding: 22px 28px 30px;
-    h1 {
-      margin: 8px 0 6px;
-      line-height: 1.2;
-    }
     .gd-byline {
       color: $muted;
       font-size: var(--t-sm);

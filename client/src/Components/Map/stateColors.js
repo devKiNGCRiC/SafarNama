@@ -15,13 +15,11 @@ const GROUPS = {
   white: [
     "Andaman and Nicobar Islands",
     "Assam",
-    "Bihar",
     "Dadra and Nagar Haveli and Daman and Diu",
     "Goa",
     "Haryana",
     "Madhya Pradesh",
     "Odisha",
-    "Tamil Nadu",
     "Telangana",
   ],
   green: [
@@ -33,16 +31,18 @@ const GROUPS = {
     "Kerala",
     "Lakshadweep",
     "Maharashtra",
-    "Meghalaya",
     "Mizoram",
     "Nagaland",
     "Rajasthan",
-    "Sikkim",
     "Uttarakhand",
   ],
-  yellow: [
+  red: [
+    "Bihar",
     "Chhattisgarh",
     "Himachal Pradesh",
+    "Meghalaya",
+    "Sikkim",
+    "Tamil Nadu",
   ],
 };
 
