@@ -1,0 +1,14 @@
+.notfound {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: var(--s-5) var(--s-7);
+}
+.notfound-stone {
+  width: 190px;
+  min-height: 250px;
+  font-size: 1.5rem;
+  border: 3px solid var(--pine);
+}

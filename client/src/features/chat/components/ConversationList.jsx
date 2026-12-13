@@ -25,7 +25,7 @@ const ConversationList = ({ activeId, onOpen, onNewChat, extraActions }) => {
   return (
     <div className="chat-list">
       <div className="chat-list-head">
-        <h2>Messages</h2>
+        <h1>Messages</h1>
         <div className="chat-list-actions">
           {extraActions}
           <button type="button" className="chat-iconbtn" aria-label="New chat" onClick={onNewChat}>

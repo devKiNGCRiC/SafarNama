@@ -1,250 +1,127 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
-import axios from "axios";
-import "./Blogs.scss";
+import { Pencil, Search } from "lucide-react";
 import BlogCard from "../../Components/BlogCard/BlogCard";
-import { FiSearch, FiEdit, FiBookOpen, FiCalendar } from "react-icons/fi";
-import { AiOutlineSwapRight } from "react-icons/ai";
-import { API_URL } from '../../config/api';
-import { ensureAos } from '../../config/aos';
+import { currentUserId } from "../../utils/currentUser";
+import { CATEGORIES, getStories } from "./story";
+import "./story.scss";
+
+const matches = (blog, words) =>
+  [blog.title, blog.excerpt, blog.description, blog.category, blog.user?.username, ...(blog.tags || [])]
+    .join(" ")
+    .toLowerCase()
+    .includes(words);
 
 const Blogs = () => {
-  const [blogs, setBlogs] = useState([]);
-  const auth = useSelector((state) => state.auth);
-
-  // Get userId from multiple possible sources
-  const getUserId = () => {
-    if (auth?.user?._id) return auth.user._id;
-    if (auth?.user?.id) return auth.user.id;
-    const directUserId = localStorage.getItem("userId");
-    if (directUserId) return directUserId;
-    const userStr = localStorage.getItem("user");
-    if (userStr) {
-      try {
-        const user = JSON.parse(userStr);
-        return user._id || user.id || user.userId;
-      } catch (e) {
-        return null;
-      }
-    }
-    return null;
-  };
-  const [filteredBlogs, setFilteredBlogs] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [activeCategory, setActiveCategory] = useState("All");
-
-  const categories = ["All", "Travel", "Adventure", "Culture", "Food", "Tips"];
+  const me = currentUserId(useSelector((state) => state.auth));
+  const [blogs, setBlogs] = useState(null); // null while loading
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All");
 
   useEffect(() => {
-    ensureAos();
-  }, []);
+    let alive = true;
+    setFailed(false);
+    getStories()
+      .then((list) => alive && setBlogs(list))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, [attempt]);
 
-  // Get all blogs
-  const getAllBlogs = async () => {
-    try {
-      const { data } = await axios.get(
-        `${API_URL}/api/v1/blog/all-blog`,
-      );
-      if (data?.success) {
-        setBlogs(data?.blogs);
-        setFilteredBlogs(data?.blogs);
-      }
-    } catch (err) {
-      console.error(err);
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    getAllBlogs();
-  }, []);
-
-  // Filter blogs by search and category
-  useEffect(() => {
-    let result = [...blogs];
-
-    // Search filter
-    if (searchTerm) {
-      result = result.filter(
-        (blog) =>
-          blog.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          blog.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          blog.excerpt?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          blog.category?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          blog.tags?.some((tag) =>
-            tag.toLowerCase().includes(searchTerm.toLowerCase()),
-          ),
-      );
-    }
-
-    // Category filter
-    if (activeCategory !== "All") {
-      result = result.filter((blog) => blog.category === activeCategory);
-    }
-
-    setFilteredBlogs(result);
-  }, [searchTerm, activeCategory, blogs]);
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-  };
-
-  if (loading) {
-    return (
-      <div className="blogs-loading-state">
-        <div className="loader"></div>
-        <p>Loading travel stories...</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="blogs-error-state">
-        <h2>Oops! Something went wrong</h2>
-        <p>{error}</p>
-        <button onClick={getAllBlogs} className="btn">
-          Try Again
-        </button>
-      </div>
-    );
-  }
+  const words = query.trim().toLowerCase();
+  const shown = (blogs || []).filter((b) => (category === "All" || b.category === category) && matches(b, words));
+  const filtering = words || category !== "All";
 
   return (
-    <div className="blogs-page">
-      <section className="blogs-hero-section">
-        <div className="section-overlay"></div>
-        <div className="blogs-content">
-          {/* Hero Badge */}
-          <div className="hero-badge" data-aos="fade-down">
-            <span>📝 Travel Stories</span>
-          </div>
-
-          {/* Hero Title */}
-          <h1
-            className="blogs-hero-title"
-            data-aos="zoom-in"
-            data-aos-delay="100"
-          >
-            <span className="brand-safar">Safar</span>
-            <span className="brand-nama">Nama</span> Stories
-          </h1>
-
-          <p
-            className="blogs-hero-subtitle"
-            data-aos="fade-up"
-            data-aos-delay="200"
-          >
-            Share your journey, inspire fellow travelers 🌏
-          </p>
-
-          {/* Search Bar */}
-          <div
-            className="blogs-search-container"
-            data-aos="fade-up"
-            data-aos-delay="300"
-          >
-            <form className="search-form" onSubmit={handleSearch}>
-              <div className="search-input-wrapper">
-                <FiSearch className="search-icon" />
-                <input
-                  type="text"
-                  placeholder='Search stories... try "Himalayan trek" or "Kerala cuisine"'
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="search-input"
-                />
-              </div>
-            </form>
-          </div>
-
-          {/* Quick Actions */}
-          <div
-            className="blogs-actions"
-            data-aos="fade-up"
-            data-aos-delay="400"
-          >
-            <Link to="/create-blog" className="btn btn-primary">
-              <FiEdit className="icon" />
-              Write Your Story
-              <AiOutlineSwapRight className="icon" />
-            </Link>
-            <Link to="/myblog" className="btn btn-secondary">
-              <FiBookOpen className="icon" />
-              My Blogs
-            </Link>
-          </div>
+    <div className="sn-wrap sn-page">
+      <header className="sn-head">
+        <div>
+          <h1>Travel stories</h1>
+          <p>Longer reads from people who went.</p>
         </div>
-      </section>
+        <div className="story-tools">
+          <Link to="/myblog" className="sn-btn ghost">
+            My stories
+          </Link>
+          <Link to="/create-blog" className="sn-btn">
+            <Pencil size={18} aria-hidden="true" /> Write a story
+          </Link>
+        </div>
+      </header>
 
-      {/* Main Content */}
-      <section className="blogs-main-section section">
-        <div className="container">
-          {/* Category Filters */}
-          <div className="category-filters" data-aos="fade-up">
-            <ul>
-              {categories.map((category) => (
-                <li
-                  key={category}
-                  className={activeCategory === category ? "active" : ""}
-                  onClick={() => setActiveCategory(category)}
-                >
-                  {category}
-                </li>
-              ))}
-            </ul>
-          </div>
+      <div className="sn-form">
+        <div className="sn-search">
+          <Search size={20} aria-hidden="true" />
+          <input
+            className="sn-input"
+            type="search"
+            aria-label="Search stories"
+            placeholder="Search by place, title or writer"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+        <div className="sn-chips" role="group" aria-label="Kind of story">
+          {["All", ...CATEGORIES].map((c) => (
+            <button key={c} type="button" className="sn-chip" aria-pressed={c === category} onClick={() => setCategory(c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+      </div>
 
-          {/* Blogs Grid */}
-          <div className="blogs-grid" data-aos="fade-up" data-aos-delay="100">
-            {filteredBlogs && filteredBlogs.length > 0 ? (
-              filteredBlogs.map((blog) => (
-                <BlogCard
-                  key={blog._id}
-                  id={blog._id}
-                  isUser={getUserId() === blog.user?._id}
-                  title={blog.title}
-                  description={blog.description}
-                  image={blog.image}
-                  username={blog.user?.username || "Anonymous"}
-                  time={blog.createdAt}
-                  excerpt={blog.excerpt}
-                  category={blog.category}
-                />
-              ))
-            ) : (
-              <div className="no-blogs-message">
-                <FiBookOpen className="empty-icon" />
-                <h3>No Stories Found</h3>
-                <p>
-                  {searchTerm || activeCategory !== "All"
-                    ? "Try adjusting your filters or search terms"
-                    : "Be the first to share your travel adventure!"}
-                </p>
-                <Link to="/create-blog" className="btn">
-                  <FiEdit className="icon" />
-                  Create First Story
-                  <AiOutlineSwapRight className="icon" />
-                </Link>
-              </div>
-            )}
-          </div>
-
-          {/* View All Link */}
-          {filteredBlogs.length > 0 && (
-            <div className="blogs-footer" data-aos="fade-up">
-              <p className="blogs-count">
-                Showing {filteredBlogs.length} of {blogs.length} stories
-              </p>
-            </div>
+      {failed ? (
+        <div className="sn-state" role="alert">
+          <h2>The stories did not load</h2>
+          <p>Check your connection and try again.</p>
+          <button type="button" className="sn-btn" onClick={() => setAttempt((n) => n + 1)}>
+            Try again
+          </button>
+        </div>
+      ) : !blogs ? (
+        <div className="sn-grid story-grid">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="sn-skel" style={{ height: 300 }} />
+          ))}
+        </div>
+      ) : shown.length === 0 ? (
+        <div className="sn-state" role="status">
+          <h2>{filtering ? "No story matches that" : "No stories yet"}</h2>
+          <p>{filtering ? "Try a different word, or look at every kind of story." : "Been somewhere worth telling about? Write the first one."}</p>
+          {filtering ? (
+            <button
+              type="button"
+              className="sn-btn ghost"
+              onClick={() => {
+                setQuery("");
+                setCategory("All");
+              }}
+            >
+              Show all stories
+            </button>
+          ) : (
+            <Link to="/create-blog" className="sn-btn">
+              Write a story
+            </Link>
           )}
         </div>
-      </section>
+      ) : (
+        <div className="sn-grid story-grid">
+          {shown.map((b, i) => (
+            <BlogCard
+              key={b._id}
+              blog={b}
+              lead={i === 0 && !filtering}
+              mine={Boolean(me) && b.user?._id === me}
+              onDeleted={(id) => setBlogs((list) => list.filter((x) => x._id !== id))}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

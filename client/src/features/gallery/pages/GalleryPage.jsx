@@ -17,7 +17,7 @@ const GalleryPage = () => {
     <div className="gl-page">
       <div className="gl-wrap">
         <div className="gl-head">
-          <h1>Travel Gallery</h1>
+          <h1>Gallery</h1>
           <p>Photos from the SafarNama community</p>
         </div>
         <PhotoGrid

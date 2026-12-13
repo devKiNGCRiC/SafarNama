@@ -17,8 +17,9 @@ notifications and presence.
 ## What's in it
 
 ### Plan a trip
-- **Destinations** — browse eco-friendly places across India with categories, an interactive map
-  (Leaflet), weather, best-time-to-visit, permits, sustainability notes and reviews.
+- **Destinations** — browse eco-friendly places across India with categories, best time to visit,
+  permits, sustainability notes, traveller reviews and the distance from your city.
+- **Map of India** (`/map`) — every destination on a map drawn from Survey of India boundaries.
 - **Itinerary planner** (`/itinerary`) — tell it how many days you have, when you're travelling,
   your pace and what you enjoy, and a rule-based planner builds a day-by-day route from the
   destinations in the database (no AI, no external API — it scores destinations by season fit,
@@ -69,7 +70,7 @@ notifications and presence.
 
 | | |
 |---|---|
-| **Client** | React 18 · Vite · React Router 6 · Redux Toolkit · SCSS · Leaflet/React-Leaflet · socket.io-client · lucide-react |
+| **Client** | React 18 · Vite · React Router 7 · Redux Toolkit · SCSS · Leaflet/React-Leaflet · socket.io-client · lucide-react |
 | **Server** | Node.js (ESM) · Express 4 · MongoDB + Mongoose 8 · Socket.IO 4 · JWT auth · Helmet, `express-rate-limit`, `express-mongo-sanitize`, `xss-clean` |
 | **Services** | MongoDB Atlas · Cloudinary (photos/video) · Nodemailer (Gmail, for password reset) |
 | **Testing** | `node:test` + Supertest against an in-memory MongoDB (`mongodb-memory-server`) — the test suite never touches a real database; client logic is covered by plain `node:test` unit tests, plus ESLint and a production build check |
@@ -149,7 +150,20 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for a free-tier walkthrough (Render for the A
 client, Atlas + Cloudinary for storage) — including why the API needs a long-running host (it
 holds WebSocket connections) rather than a serverless one.
 
+## Design
+
+Colours, type, spacing and the shared components are described in
+[docs/DESIGN.md](docs/DESIGN.md).
+
+## Credits
+
+Map boundaries: Survey of India, via [DataMeet](https://github.com/datameet/maps),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Known limitations
+
+- A destination only appears on the map, and only shows a distance, once its latitude and longitude
+  are filled in (Admin → Destinations → Edit).
 
 - Booking/payment and social login are built but switched off by default (see above) — turning
   them on needs a real payment gateway and your own OAuth credentials respectively.

@@ -1,369 +1,252 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import "./Navbar.css";
-import "./NavbarCommunity.scss";
-
-// Import Logo
-import logoSVG from "../../Assets/logo.svg";
-
-// Import Icons
-import { AiFillCloseCircle } from "react-icons/ai";
-import { PiDotsNineBold } from "react-icons/pi";
 import {
-  RiRobot2Fill,
-  RiNotification3Line,
-  RiUserLine,
-  RiHome3Line,
-  RiMapPinLine,
-  RiCompassDiscoverLine,
-  RiCameraLine,
-  RiChat3Line,
-  RiBookOpenLine,
-  RiImageLine,
-  RiInformationLine,
-  RiSettings4Line,
-  RiLogoutCircleLine,
-  RiLoginCircleLine,
-  RiSearchLine,
-  RiCalendarEventLine,
-  RiCommunityLine,
-  RiArrowDownSLine,
-  RiLeafLine,
-} from "react-icons/ri";
+  BookOpen,
+  Calendar,
+  Camera,
+  ChevronDown,
+  Compass,
+  Home,
+  Image,
+  Leaf,
+  LogOut,
+  Map,
+  Menu,
+  MessageCircle,
+  MessagesSquare,
+  Mountain,
+  PenLine,
+  Route,
+  Settings,
+  Shield,
+  User,
+  X,
+} from "lucide-react";
 import { ECO_GUIDES_ENABLED, EVENTS_ENABLED, FORUM_ENABLED, GALLERY_ENABLED } from "../../config/features";
 import { logoutUser } from "../../actions/authAction";
 import UnreadBadge from "../../features/chat/components/UnreadBadge";
-import NotificationBell, { NotificationCount } from "../../features/notifications/components/NotificationBell";
+import NotificationBell from "../../features/notifications/components/NotificationBell";
+import Wordmark from "../common/Wordmark";
+import logo from "../../Assets/logo.svg";
+import "./Navbar.scss";
 
-const ProtectedLink = ({ to, children, onClick }) => {
-  const navigate = useNavigate();
-  const { isAuthenticated } = useSelector((state) => state.auth);
+// Pages marked `login` send signed-out visitors to the sign-in page (ProtectedRoute) and back again.
+const PLACES = [
+  { to: "/destinations", label: "Destinations", icon: Compass },
+  { to: "/map", label: "Map", icon: Map },
+  { to: "/tours", label: "Tours", icon: Mountain },
+  { to: "/itinerary", label: "Plan a trip", icon: Route },
+];
+const COMMUNITY = [
+  { to: "/safargram", label: "SafarGram", icon: Camera, login: true },
+  { to: "/blogs", label: "Travel stories", icon: BookOpen, login: true },
+  FORUM_ENABLED && { to: "/forum", label: "Forum", icon: MessagesSquare },
+  EVENTS_ENABLED && { to: "/events", label: "Events", icon: Calendar },
+  GALLERY_ENABLED && { to: "/gallery", label: "Gallery", icon: Image },
+  ECO_GUIDES_ENABLED && { to: "/eco-guides", label: "Eco-guides", icon: Leaf },
+].filter(Boolean);
 
-  const handleClick = (e) => {
-    if (!isAuthenticated) {
-      e.preventDefault();
-      toast.error("Please login first to access this page");
-      navigate("/auth", { state: { from: { pathname: to } } });
-    } else if (onClick) {
-      onClick();
-    }
-  };
+// A button that opens a small menu; closes on a click elsewhere, Escape, or a page change.
+const Dropdown = ({ label, className = "", align = "left", children, ...button }) => {
+  const [open, setOpen] = useState(false);
+  const root = useRef(null);
+  const { pathname } = useLocation();
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => !root.current?.contains(e.target) && setOpen(false);
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   return (
-    <Link to={to} onClick={handleClick}>
-      {children}
-    </Link>
+    <div className={`nav-drop ${className}`} ref={root}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} {...button}>
+        {label}
+      </button>
+      {open && (
+        <div className={`nav-menu ${align}`} onClick={() => setOpen(false)}>
+          {children}
+        </div>
+      )}
+    </div>
   );
 };
 
+const Avatar = ({ user }) =>
+  user?.avatar ? (
+    <img className="nav-avatar" src={user.avatar} alt="" />
+  ) : (
+    <span className="nav-avatar letter">{(user?.username || "U").charAt(0).toUpperCase()}</span>
+  );
+
+const MenuLink = ({ to, label, icon: Icon, children }) => (
+  <NavLink to={to} className="nav-item">
+    <Icon size={20} aria-hidden="true" />
+    {label}
+    {children}
+  </NavLink>
+);
+
 const Navbar = () => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [communityOpen, setCommunityOpen] = useState(false);
-  const communityRef = useRef(null);
-  const auth = useSelector((state) => state.auth);
-  const { user, isAuthenticated } = auth || {};
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const closeRef = useRef(null);
+  const { user, isAuthenticated } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const location = useLocation();
+  const { pathname } = useLocation();
 
-  // Pages that have their own search functionality (hide navbar searchbar)
-  const pagesWithSearch = ["/", "/home", "/destinations", "/tours", "/search"];
-  const shouldShowSearch = !pagesWithSearch.includes(location.pathname);
+  useEffect(() => setDrawerOpen(false), [pathname]);
 
-  // the sections that live under "Community" on the desktop bar
-  const communityLinks = [
-    EVENTS_ENABLED && { to: "/events", label: "Events" },
-    ECO_GUIDES_ENABLED && { to: "/eco-guides", label: "Eco-Guides" },
-    GALLERY_ENABLED && { to: "/gallery", label: "Gallery" },
-    FORUM_ENABLED && { to: "/forum", label: "Forum" },
-  ].filter(Boolean);
-
-  // the dropdown closes on a click elsewhere, on Escape, and when the page changes
+  // the drawer: page behind it stays still, Escape closes it, focus starts inside
   useEffect(() => {
-    if (!communityOpen) return undefined;
-    const onClick = (e) => !communityRef.current?.contains(e.target) && setCommunityOpen(false);
-    const onKey = (e) => e.key === "Escape" && setCommunityOpen(false);
-    document.addEventListener("mousedown", onClick);
+    if (!drawerOpen) return undefined;
+    const onKey = (e) => e.key === "Escape" && setDrawerOpen(false);
+    document.body.classList.add("menu-open");
     document.addEventListener("keydown", onKey);
+    closeRef.current?.focus();
     return () => {
-      document.removeEventListener("mousedown", onClick);
+      document.body.classList.remove("menu-open");
       document.removeEventListener("keydown", onKey);
     };
-  }, [communityOpen]);
-  useEffect(() => setCommunityOpen(false), [location.pathname]);
+  }, [drawerOpen]);
 
-  const toggleMobileMenu = (isOpen) => {
-    setIsMobileMenuOpen(isOpen);
-    // document.body.classList.toggle('menu-open', isOpen);
-    if (isOpen) {
-      document.body.classList.add("menu-open");
-    } else {
-      document.body.classList.remove("menu-open");
-    }
-  };
-
-  const handleLogout = () => {
+  const logout = () => {
     dispatch(logoutUser());
-    toast.success("Logged out successfully");
+    toast.success("You are logged out");
     navigate("/");
-    setIsMobileMenuOpen(false);
+    setDrawerOpen(false);
   };
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/destinations?q=${encodeURIComponent(searchQuery)}`);
-      setSearchQuery("");
-      toggleMobileMenu(false);
-    }
-  };
+  const accountLinks = isAuthenticated && (
+    <>
+      <MenuLink to="/profile" label="Profile" icon={User} />
+      <MenuLink to="/myblog" label="My stories" icon={PenLine} />
+      <MenuLink to="/settings" label="Settings" icon={Settings} />
+      {user?.role === "admin" && <MenuLink to="/admin" label="Admin" icon={Shield} />}
+      <button type="button" className="nav-item" onClick={logout}>
+        <LogOut size={20} aria-hidden="true" />
+        Log out
+      </button>
+    </>
+  );
 
   return (
-    <div className="navBarWrapper">
-      <div className="navBar">
-        {/* Logo Section */}
-        <div className="navBarLogo">
-          <Link to="/">
-            <img src={logoSVG} className="logoimg" alt="SafarNama Logo" />
-            <span className="first">
-              Safar<span className="second">Nama</span>
-            </span>
-          </Link>
-        </div>
+    <header className="nav">
+      <div className="sn-wrap nav-bar">
+        <Link to="/home" className="nav-logo" aria-label="SafarNama home">
+          <img src={logo} alt="" width="36" height="36" />
+          <Wordmark />
+        </Link>
 
-        {/* Desktop Navigation */}
-        <div className="navBarDesktop">
-          <ul className="navLinks">
-            <li>
-              <Link to="/home">Home</Link>
-            </li>
-            <li>
-              <Link to="/destinations">Destination</Link>
-            </li>
-            {communityLinks.length > 0 && (
-              <li className="navDropdown" ref={communityRef}>
-                <button
-                  type="button"
-                  className="navDropdownToggle"
-                  aria-haspopup="true"
-                  aria-expanded={communityOpen}
-                  onClick={() => setCommunityOpen((open) => !open)}
-                >
-                  Community <RiArrowDownSLine />
-                </button>
-                {communityOpen && (
-                  <ul className="navDropdownMenu">
-                    {communityLinks.map((link) => (
-                      <li key={link.to}>
-                        <Link to={link.to}>{link.label}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            )}
-            <li>
-              <Link to="/aboutus">About-Us</Link>
-            </li>
-            <li>
-              <ProtectedLink to="/blogs">Blog</ProtectedLink>
-            </li>
-            <li>
-              <ProtectedLink to="/safargram">SafarGram</ProtectedLink>
-            </li>
-            <li>
-              <ProtectedLink to="/chat">
-                Chat
+        <nav className="nav-links" aria-label="Main">
+          {PLACES.map((l) => (
+            <NavLink key={l.to} to={l.to}>
+              {l.label}
+            </NavLink>
+          ))}
+          <Dropdown
+            label={
+              <>
+                Community <ChevronDown size={18} aria-hidden="true" />
+              </>
+            }
+          >
+            {COMMUNITY.map((l) => (
+              <MenuLink key={l.to} {...l} />
+            ))}
+          </Dropdown>
+        </nav>
+
+        <div className="nav-actions">
+          {isAuthenticated ? (
+            <>
+              <Link to="/chat" className="nav-icon nav-chat" aria-label="Messages">
+                <MessageCircle size={22} />
                 <UnreadBadge />
-              </ProtectedLink>
-            </li>
-          </ul>
-
-          {shouldShowSearch && (
-            <form className="searchBar" onSubmit={handleSearch}>
-              <input
-                type="text"
-                placeholder="Search destinations..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-              <button type="submit">
-                <RiSearchLine className="icon" />
-              </button>
-            </form>
+              </Link>
+              <NotificationBell />
+              <Dropdown className="nav-account" align="right" aria-label="Your account" label={<Avatar user={user} />}>
+                <div className="nav-who">
+                  <strong>{user?.username}</strong>
+                  <span>{user?.email}</span>
+                </div>
+                {accountLinks}
+              </Dropdown>
+            </>
+          ) : (
+            <Link to="/auth" className="sn-btn yellow small nav-login">
+              Log in
+            </Link>
           )}
-
-          <div className="navActions">
-            {isAuthenticated && <NotificationBell />}
-            {!isAuthenticated && (
-              <Link to="/auth" className="signUpBtn">
-                Sign Up
-              </Link>
-            )}
-          </div>
-        </div>
-
-        {/* Mobile Controls */}
-        <div className="mobileControls">
-          <PiDotsNineBold
-            className="menuIcon"
-            onClick={() => toggleMobileMenu(true)}
-          />
-        </div>
-
-        {/* Mobile Menu Overlay */}
-        <div
-          className={`mobileMenuOverlay ${isMobileMenuOpen ? "show" : ""}`}
-          onClick={() => toggleMobileMenu(false)}
-        />
-
-        {/* Mobile Menu */}
-        <div className={`mobileMenu ${isMobileMenuOpen ? "show" : ""}`}>
-          <div className="mobileMenuContent">
-            {isAuthenticated && user && (
-              <div className="userProfile">
-                <div className="avatarContainer">
-                  {user?.avatar ? (
-                    <img src={user.avatar} alt="Profile" />
-                  ) : (
-                    <RiUserLine className="avatarIcon" />
-                  )}
-                </div>
-                <div className="userInfo">
-                  <h3>{user?.username || "User"}</h3>
-                  <p>{user?.email}</p>
-                </div>
-              </div>
-            )}
-
-            <form className="mobileSearch" onSubmit={handleSearch}>
-              <input
-                type="text"
-                placeholder="Search..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-              <button type="submit">
-                <RiSearchLine className="icon" />
-              </button>
-            </form>
-
-            <nav className="mobileNav">
-              <Link to="/" onClick={() => toggleMobileMenu(false)}>
-                <RiHome3Line className="icon" />
-                Home
-              </Link>
-              <Link to="/map" onClick={() => toggleMobileMenu(false)}>
-                <RiMapPinLine className="icon" />
-                Map
-              </Link>
-              <Link to="/destinations" onClick={() => toggleMobileMenu(false)}>
-                <RiCompassDiscoverLine className="icon" />
-                Destinations
-              </Link>
-              {FORUM_ENABLED && (
-                <Link to="/forum" onClick={() => toggleMobileMenu(false)}>
-                  <RiCommunityLine className="icon" />
-                  Forum
-                </Link>
-              )}
-              {GALLERY_ENABLED && (
-                <Link to="/gallery" onClick={() => toggleMobileMenu(false)}>
-                  <RiImageLine className="icon" />
-                  Gallery
-                </Link>
-              )}
-              {ECO_GUIDES_ENABLED && (
-                <Link to="/eco-guides" onClick={() => toggleMobileMenu(false)}>
-                  <RiLeafLine className="icon" />
-                  Eco-Guides
-                </Link>
-              )}
-              {EVENTS_ENABLED && (
-                <Link to="/events" onClick={() => toggleMobileMenu(false)}>
-                  <RiCalendarEventLine className="icon" />
-                  Events
-                </Link>
-              )}
-              <Link to="/aboutus" onClick={() => toggleMobileMenu(false)}>
-                <RiInformationLine className="icon" />
-                About Us
-              </Link>
-              <ProtectedLink
-                to="/safargram"
-                onClick={() => toggleMobileMenu(false)}
-              >
-                <RiCameraLine className="icon" />
-                SafarGram
-              </ProtectedLink>
-              <ProtectedLink to="/chat" onClick={() => toggleMobileMenu(false)}>
-                <RiChat3Line className="icon" />
-                Chat
-                <UnreadBadge />
-              </ProtectedLink>
-              <ProtectedLink to="/notifications" onClick={() => toggleMobileMenu(false)}>
-                <RiNotification3Line className="icon" />
-                Notifications
-                <NotificationCount />
-              </ProtectedLink>
-              <ProtectedLink
-                to="/blogs"
-                onClick={() => toggleMobileMenu(false)}
-              >
-                <RiBookOpenLine className="icon" />
-                Blog
-              </ProtectedLink>
-            </nav>
-
-            <div className="mobileActions">
-
-              {isAuthenticated ? (
-                <>
-                  <button
-                    onClick={() => {
-                      navigate(`/profile/${user.username}`);
-                      toggleMobileMenu(false);
-                    }}
-                  >
-                    <RiUserLine className="icon" />
-                    Profile
-                  </button>
-                  <button
-                    onClick={() => {
-                      navigate("/settings");
-                      toggleMobileMenu(false);
-                    }}
-                  >
-                    <RiSettings4Line className="icon" />
-                    Settings
-                  </button>
-                  <button className="logoutBtn" onClick={handleLogout}>
-                    <RiLogoutCircleLine className="icon" />
-                    Logout
-                  </button>
-                </>
-              ) : (
-                <Link
-                  to="/auth"
-                  className="signUpBtn"
-                  onClick={() => toggleMobileMenu(false)}
-                >
-                  <RiLoginCircleLine className="icon" />
-                  Sign Up / Login
-                </Link>
-              )}
-            </div>
-          </div>
-
-          <button className="closeBtn" onClick={() => toggleMobileMenu(false)}>
-            <AiFillCloseCircle className="icon" />
+          <button
+            type="button"
+            className="nav-icon nav-burger"
+            aria-label="Open menu"
+            aria-expanded={drawerOpen}
+            onClick={() => setDrawerOpen(true)}
+          >
+            <Menu size={26} />
           </button>
         </div>
       </div>
-    </div>
+
+      {drawerOpen && (
+        <div className="nav-drawer-wrap">
+          <div className="nav-scrim" onClick={() => setDrawerOpen(false)} />
+          <div className="nav-drawer" role="dialog" aria-modal="true" aria-label="Menu">
+            <div className="nav-drawer-top">
+              {isAuthenticated ? (
+                <Link to="/profile" className="nav-drawer-user">
+                  <Avatar user={user} />
+                  <strong>{user?.username}</strong>
+                </Link>
+              ) : (
+                <Link to="/auth" className="sn-btn small">
+                  Log in or sign up
+                </Link>
+              )}
+              <button
+                type="button"
+                className="sn-iconbtn"
+                aria-label="Close menu"
+                ref={closeRef}
+                onClick={() => setDrawerOpen(false)}
+              >
+                <X size={26} />
+              </button>
+            </div>
+            <nav aria-label="Menu" onClick={(e) => e.target.closest("a") && setDrawerOpen(false)}>
+              <MenuLink to="/home" label="Home" icon={Home} />
+              {PLACES.map((l) => (
+                <MenuLink key={l.to} {...l} />
+              ))}
+              <h2>Community</h2>
+              {COMMUNITY.map((l) => (
+                <MenuLink key={l.to} {...l} />
+              ))}
+              {isAuthenticated && (
+                <>
+                  <MenuLink to="/chat" label="Messages" icon={MessageCircle}>
+                    <UnreadBadge />
+                  </MenuLink>
+                  <h2>Your account</h2>
+                  {accountLinks}
+                </>
+              )}
+            </nav>
+          </div>
+        </div>
+      )}
+    </header>
   );
 };
 

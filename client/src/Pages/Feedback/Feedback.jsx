@@ -1,99 +1,87 @@
-import React, { useState } from 'react';
-import "./Feedback.css";
-import { API_URL } from '../../config/api';
-//import Navbar from '../../Components/Navbar/Navbar';
+import React, { useState } from "react";
+import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
+import { http } from "../../config/api";
+import { currentUserId } from "../../utils/currentUser";
+import TextField from "../../Components/common/TextField";
+
+const RATINGS = ["Poor", "Fair", "Good", "Very good", "Excellent"]; // saved as 1 to 5
 
 const Feedback = () => {
-    const [feedbackData, setFeedbackData] = useState({
-        name: '',
-        email: '',
-        feedback: '',
-        rating: '5',
-    });
+  const auth = useSelector((state) => state.auth);
+  const [feedback, setFeedback] = useState("");
+  const [rating, setRating] = useState(0);
+  const [status, setStatus] = useState("idle"); // idle | sending | sent
+  const [error, setError] = useState("");
 
-    const handleChange = (e) => {
-        setFeedbackData({ ...feedbackData, [e.target.name]: e.target.value });
-    };
+  const submit = async (e) => {
+    e.preventDefault();
+    if (status === "sending") return;
+    if (!rating) return setError("Choose how SafarNama has been for you");
+    if (!feedback.trim()) return setError("Write a line or two so we know why");
+    setError("");
+    setStatus("sending");
+    try {
+      await http.post("/api/v1/feedback", { feedback: feedback.trim(), rating, userId: currentUserId(auth) || undefined });
+      setStatus("sent");
+    } catch (err) {
+      setError(err.response?.data?.message || "Your feedback did not go through. Please send it again.");
+      setStatus("idle");
+    }
+  };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        fetch(`${API_URL}/api/v1/feedback`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(feedbackData),
-        })
-            .then(response => response.json())
-            .then(data => {
-                alert(data.message);
-                setFeedbackData({ name: '', email: '', feedback: '', rating: '5' });
-            })
-            .catch(error => console.error('Error:', error));
-    };
-
-    return (
-        <div className='feedback'>
-            {/* <Navbar /> */}
-            <div className="feedback-container">
-            
-            <h1 className='h1'>We Value Your Feedback!</h1>
-            <p className='p'>Please fill out the form below to share your experience with us:</p>
-
-            <form onSubmit={handleSubmit} className='forms'>
-                <label htmlFor="name" className='label'>Name:</label>
-                <input
-                    type="text"
-                    className='inputs'
-                    id="name"
-                    name="name"
-                    value={feedbackData.name}
-                    onChange={handleChange}
-                    placeholder="Your name..."
-                    required
-                />
-
-                <label htmlFor="email" className='label'>Email:</label>
-                <input
-                    type="email"
-                    className='inputs'
-                    id="email"
-                    name="email"
-                    value={feedbackData.email}
-                    onChange={handleChange}
-                    placeholder="Your email..."
-                    required
-                />
-
-                <label htmlFor="feedback" className='label'>Your Feedback:</label>
-                <textarea
-                    id="feedback"
-                    className='textarea'
-                    name="feedback"
-                    value={feedbackData.feedback}
-                    onChange={handleChange}
-                    rows="6"
-                    placeholder="Write your feedback here..."
-                    required
-                ></textarea>
-
-                <label htmlFor="rating" className='label'>Rate Us:</label>
-                <select
-                    id="rating"
-                    name="rating"
-                    value={feedbackData.rating}
-                    onChange={handleChange}
-                >
-                    <option value="5">Excellent</option>
-                    <option value="4">Very Good</option>
-                    <option value="3">Good</option>
-                    <option value="2">Fair</option>
-                    <option value="1">Poor</option>
-                </select>
-
-                <button type="submit" className="feedback_button">Submit Feedback</button>
-            </form>
-            </div>
+  return (
+    <div className="sn-wrap narrow sn-page">
+      <header className="sn-head">
+        <div>
+          <h1>Give feedback</h1>
+          <p>
+            What works, what does not, what is missing. If you need an answer, use the{" "}
+            <Link to="/contact-Us" className="sn-link">contact page</Link> instead.
+          </p>
         </div>
-    );
+      </header>
+      {status === "sent" ? (
+        <div className="sn-panel sn-state" role="status">
+          <h2>Thank you, we have it</h2>
+          <Link to="/home" className="sn-btn">
+            Go to the home page
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="sn-panel sn-form">
+          <div className="sn-field" role="group" aria-labelledby="fb-rate">
+            <span className="label" id="fb-rate">
+              How is SafarNama so far?
+            </span>
+            <div className="sn-chips">
+              {RATINGS.map((name, i) => (
+                <button key={name} type="button" className="sn-chip" aria-pressed={rating === i + 1} onClick={() => setRating(i + 1)}>
+                  {name}
+                </button>
+              ))}
+            </div>
+          </div>
+          <TextField
+            label="Tell us more"
+            as="textarea"
+            rows={6}
+            maxLength={2000}
+            value={feedback}
+            onChange={(e) => setFeedback(e.target.value)}
+          />
+          {error && (
+            <p className="sn-note bad" role="alert">
+              {error}
+            </p>
+          )}
+          <button type="submit" className="sn-btn" disabled={status === "sending"}>
+            {status === "sending" ? "Sending…" : "Send feedback"}
+          </button>
+        </form>
+      )}
+    </div>
+  );
 };
 
 export default Feedback;

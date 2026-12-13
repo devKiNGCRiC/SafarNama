@@ -20,13 +20,13 @@ test("spotsText handles unlimited, full, one and many spots (never 'NaN')", () =
 test("formatDateRange: same day shows one date with a time span", () => {
   const out = formatDateRange("2026-10-12T04:30:00Z", "2026-10-12T07:30:00Z", "UTC");
   assert.match(out, /12 Oct 2026/);
-  assert.match(out, /04:30 – 07:30/);
-  assert.equal(out.includes("→"), false);
+  assert.match(out, /04:30 to 07:30/);
+  assert.equal(/2026.*2026/.test(out), false);
 });
 
 test("formatDateRange: multi-day shows both ends", () => {
   const out = formatDateRange("2026-10-12T04:30:00Z", "2026-10-14T16:00:00Z", "UTC");
-  assert.match(out, /12 Oct 2026, 04:30 → 14 Oct 2026, 16:00/);
+  assert.match(out, /12 Oct 2026, 04:30 to 14 Oct 2026, 16:00/);
 });
 
 test("dateBadge gives day and upper-case month", () => {

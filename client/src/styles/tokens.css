@@ -1,0 +1,68 @@
+/* SafarNama design tokens: the only place colours, type, spacing and corners are decided.
+   Component stylesheets use these names and never their own hex values. */
+:root {
+  /* Surfaces: mountain mist, with pine for dark areas */
+  --paper: #ffffff;
+  --mist: #f1f5f2;
+  --tint: #e0ebe4;
+  --pine: #12382e;
+  --pine-deep: #0c2a22;
+  --pine-lift: #1c4a3d;
+
+  /* Text */
+  --ink: #16231e;
+  --ink-soft: #4c5c55; /* 6.6:1 on white */
+  --on-pine: #f1f5f2;
+  --on-pine-soft: #b4c8be;
+
+  /* Lines */
+  --line: #d3ddd6;
+  --line-strong: #8fa198;
+
+  /* Accents: teal for links, highway-stone yellow for signposts, rhododendron for likes and danger */
+  --teal: #17614f;
+  --yellow: #f7c325;
+  --yellow-deep: #e0ab0a;
+  --yellow-tint: #fdf1c8;
+  --yellow-ink: #6b4e00; /* text on yellow-tint */
+  --rhodo: #b92a43;
+  --rhodo-tint: #f9e4e8;
+
+  /* Wordmark only (see docs/DESIGN.md) */
+  --brand-red: #ff0000;
+  --brand-yellow: #ffc107;
+
+  /* Type */
+  --font: "Anek Latin", "Anek Devanagari", system-ui, "Segoe UI", sans-serif;
+  --font-wordmark: "Shrikhand", "Anek Latin", cursive;
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9375rem;
+  --t-md: 1.0625rem;
+  --t-lg: 1.25rem;
+  --t-xl: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  --t-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  --t-3xl: clamp(2.125rem, 1.5rem + 3vw, 3.75rem);
+
+  /* Space (4px steps) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: clamp(3rem, 2rem + 4vw, 5.5rem);
+
+  /* Corners: controls, panels, pills. --r-stone is the milestone shape. */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+  --r-stone: 999px 999px 6px 6px;
+
+  --shadow-pop: 0 12px 32px rgba(12, 42, 34, 0.18); /* menus and dialogs only */
+
+  --nav-h: 64px;
+  --page-w: 1200px;
+  --gutter: clamp(1rem, 0.5rem + 2vw, 2rem);
+}

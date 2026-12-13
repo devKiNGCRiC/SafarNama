@@ -1,51 +1,32 @@
-import React, { useEffect, useState } from 'react';
-import './SplashScreen.scss';
-import logo from '../../Assets/logo.jpg';
+import React, { useEffect } from "react";
+import Wordmark from "../common/Wordmark";
+import "./SplashScreen.scss";
 
+const SEEN = "sn-splash-seen";
+
+// Shown once per browser session, and never to people who ask for less motion.
+export const shouldShowSplash = () => {
+  try {
+    if (sessionStorage.getItem(SEEN)) return false;
+    sessionStorage.setItem(SEEN, "1");
+  } catch {
+    return false; // storage blocked: skip it rather than show it on every page load
+  }
+  return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
+
+// Sits on top of the page while it loads underneath, so it never makes anyone wait.
 const SplashScreen = ({ onFinish }) => {
-    const [fadeOut, setFadeOut] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(onFinish, 1100);
+    return () => clearTimeout(timer);
+  }, [onFinish]);
 
-    useEffect(() => {
-        // Start fade out after 2 seconds
-        const fadeTimeout = setTimeout(() => {
-            setFadeOut(true);
-        }, 2000);
-
-        // Call onFinish callback
-        const finishTimeout = setTimeout(() => {
-            onFinish();
-        }, 2500);
-
-        return () => {
-            clearTimeout(fadeTimeout);
-            clearTimeout(finishTimeout);
-        };
-    }, [onFinish]);
-
-    return (
-        <div className={`splash-screen ${fadeOut ? 'fade-out' : ''}`}>
-            {/* Gradient Background */}
-            <div className="splash-bg">
-                <div className="gradient-overlay"></div>
-            </div>
-
-            {/* Content */}
-            <div className="splash-content">
-                {/* Logo */}
-                <div className="logo-container">
-                    <img src={logo} alt="SafarNama" className="splash-logo" />
-                </div>
-
-                {/* Brand Name */}
-                <div className="brand-name">
-                    <h1>
-                        <span className="safar">Safar</span><span className="nama">Nama</span>
-                    </h1>
-                    <p className="tagline">🇮🇳 Your Gateway to Eco-Tourism</p>
-                </div>
-            </div>
-        </div>
-    );
+  return (
+    <div className="splash" aria-hidden="true">
+      <Wordmark />
+    </div>
+  );
 };
 
 export default SplashScreen;

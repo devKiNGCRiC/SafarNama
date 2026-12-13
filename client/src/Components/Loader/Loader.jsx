@@ -1,16 +1,11 @@
-import React from 'react';
-import './Loader.scss';
+import React from "react";
+import "./Loader.scss";
 
-const Loader = () => {
-  return (
-    <div className="loader-container">
-      <div className="loader">
-        <div className="loader__circle"></div>
-        <div className="loader__circle"></div>
-        <div className="loader__circle"></div>
-      </div>
-    </div>
-  );
-};
+const Loader = () => (
+  <div className="loader" role="status">
+    <span className="loader-stone" />
+    <span className="sn-sr">Loading</span>
+  </div>
+);
 
 export default Loader;

@@ -1,69 +1,58 @@
-// Profile -> Saved -> Destinations
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import toast from 'react-hot-toast';
-import './SavedItems.css';
-import { getSavedDestinations, unsaveDestination } from '../../../api/profileRequest';
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
+import { getSavedDestinations, unsaveDestination } from "../../../api/profileRequest";
+import DestinationCard from "../../Place/DestinationCard";
 
+// Profile -> Saved -> Destinations
 const SavedItems = () => {
-  const [savedDestinations, setSavedDestinations] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [places, setPlaces] = useState(null); // null while loading
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
     getSavedDestinations()
-      .then((r) => alive && setSavedDestinations(r.data))
-      .catch(() => alive && setError('Could not load your saved destinations'))
-      .finally(() => alive && setLoading(false));
+      .then((r) => alive && setPlaces(r.data))
+      .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
     };
   }, []);
 
-  const removeSavedDestination = async (destinationId) => {
+  const remove = async (place) => {
     try {
-      await unsaveDestination(destinationId);
-      setSavedDestinations((prev) => prev.filter((d) => d._id !== destinationId));
+      await unsaveDestination(place._id);
+      setPlaces((list) => list.filter((d) => d._id !== place._id));
+      toast.success(`${place.name} removed`);
     } catch (e) {
-      toast.error(e?.message || 'Failed to remove destination');
+      toast.error(e?.message || "Could not remove that place");
     }
   };
 
-  if (loading) return <div className="loading">Loading saved destinations...</div>;
-  if (error) return <div className="error">{error}</div>;
-
+  if (failed) return <p className="sn-state" role="alert">Your saved places did not load. Reload the page to try again.</p>;
+  if (!places) return <div className="sn-skel" style={{ height: 240 }} />;
+  if (places.length === 0) {
+    return (
+      <div className="sn-state">
+        <h3>Nothing saved yet</h3>
+        <p>Open a destination and press Save to keep it here.</p>
+        <Link to="/destinations" className="sn-btn">
+          See destinations
+        </Link>
+      </div>
+    );
+  }
   return (
-    <div className="saved-items-container">
-      <h2>Saved Destinations</h2>
-      {savedDestinations.length === 0 ? (
-        <p className="no-saved-items">
-          No saved destinations yet. Open a destination and tap <strong>Save</strong>.
-        </p>
-      ) : (
-        <div className="saved-destinations-grid">
-          {savedDestinations.map((destination) => (
-            <div key={destination._id} className="saved-destination-card">
-              {destination.images?.[0] && (
-                <img src={destination.images[0]} alt={destination.name} className="destination-image" />
-              )}
-              <div className="destination-info">
-                <h3>{destination.name}</h3>
-                <p>{destination.address}</p>
-                <div className="card-actions">
-                  <Link to={`/destinations/${destination._id}`} className="view-btn">
-                    View Details
-                  </Link>
-                  <button onClick={() => removeSavedDestination(destination._id)} className="remove-btn">
-                    Remove
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+    <ul className="sn-grid">
+      {places.map((d) => (
+        <li key={d._id} className="pf-place">
+          <DestinationCard destination={d} />
+          <button type="button" className="sn-btn ghost small" onClick={() => remove(d)} aria-label={`Remove ${d.name} from saved`}>
+            Remove
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 };
 

@@ -33,8 +33,8 @@ function FeedList({ tab }) {
     return (
       <div className="sg-state">
         {tab === "following"
-          ? "Follow travellers to see their posts here. Try the Discover tab!"
-          : "No posts yet. Be the first to share a journey!"}
+          ? "Follow travellers to see their posts here. Try the Discover tab."
+          : "No posts yet. Share the first one."}
       </div>
     );
   }
@@ -90,12 +90,14 @@ const FeedPage = () => {
   return (
     <SafarLayout>
       <div className="sg-header">
-        <Wordmark />
+        <h1>
+          <Wordmark />
+        </h1>
         <Link to="/safargram/explore" className="sg-iconlink" aria-label="Explore and search">
           <Search size={22} />
         </Link>
         <button className="sg-btn sg-share-inline" onClick={() => setShowCreate(true)}>
-          <Camera size={16} style={{ verticalAlign: "-3px" }} /> Share your journey
+          <Camera size={18} aria-hidden="true" /> Post
         </button>
       </div>
 

@@ -1,26 +1,28 @@
-// Chat - same palette as SafarGram (tokens from styles/indian-theme.css)
-$saffron: var(--saffron-primary, #ff9933);
-$ink: var(--charcoal, #36454f);
-$muted: var(--stone-grey, #808080);
-$sindoor: var(--red-sindoor, #e63946);
-$green: var(--forest-green, #138808);
+// Chat (tokens from styles/tokens.css)
+$saffron: var(--yellow);
+$ink: var(--ink);
+$muted: var(--ink-soft);
+$sindoor: var(--rhodo);
+$green: var(--teal);
 
 .chat-page {
-  padding-top: 70px; // clears the fixed navbar
-  background:
-    radial-gradient(circle at 8% 0%, rgba(255, 153, 51, 0.14), transparent 38%),
-    radial-gradient(circle at 92% 12%, rgba(19, 136, 8, 0.08), transparent 38%),
-    var(--cream-marble, #fff8e7);
+  background: var(--mist);
 }
 
 .chat-shell {
   display: grid;
   grid-template-columns: 1fr;
-  height: calc(100vh - 70px);
-  min-height: 480px;
-  max-width: 1200px;
+  height: calc(100dvh - var(--nav-h));
+  min-height: 420px;
+  // the phone tab bar is on screen while browsing the list, hidden inside a conversation
+  @media (max-width: 768px) {
+    .has-bottom-nav & {
+      height: calc(100dvh - var(--nav-h) - 60px);
+    }
+  }
+  max-width: var(--page-w);
   margin: 0 auto;
-  background: #fff;
+  background: var(--paper);
   overflow: hidden;
 
   // Phones: one pane at a time
@@ -39,13 +41,16 @@ $green: var(--forest-green, #138808);
 
 @media (min-width: 900px) {
   .chat-page {
-    padding: 86px 16px 24px;
+    padding: 24px var(--gutter);
   }
   .chat-shell {
     grid-template-columns: 360px 1fr;
-    height: calc(100vh - 120px);
-    border-radius: 18px;
-    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.12);
+    .chat-page &,
+    & {
+      height: calc(100dvh - var(--nav-h) - 48px);
+    }
+    border-radius: var(--r-lg);
+    box-shadow: 0 0 0 1px var(--line);
     .chat-pane-list,
     .chat-pane-thread,
     &.has-thread .chat-pane-list,
@@ -53,7 +58,7 @@ $green: var(--forest-green, #138808);
       display: block;
     }
     .chat-pane-list {
-      border-right: 1px solid rgba(0, 0, 0, 0.08);
+      border-right: 1px solid var(--line);
     }
     .chat-back {
       display: none;
@@ -75,7 +80,7 @@ $green: var(--forest-green, #138808);
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: linear-gradient(135deg, #ffd700, #ff6b35);
+  background: var(--teal);
   color: #fff;
   img {
     width: 100%;
@@ -90,7 +95,7 @@ $green: var(--forest-green, #138808);
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background: #2ecc71;
+    background: var(--teal);
     border: 2px solid #fff;
   }
 }
@@ -103,22 +108,24 @@ $green: var(--forest-green, #138808);
   color: $ink;
   display: inline-flex;
   &:hover {
-    background: rgba(255, 153, 51, 0.15);
+    background: var(--tint);
   }
 }
 .chat-btn {
+  min-height: 44px;
+  line-height: 1.2;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-md);
   padding: 8px 16px;
   font-weight: 600;
   cursor: pointer;
   color: #fff;
-  background: linear-gradient(135deg, $saffron, #ff6b35);
+  background: var(--pine);
   margin-right: 8px;
   &.ghost {
     background: transparent;
     color: $ink;
-    border: 1px solid rgba(0, 0, 0, 0.18);
+    border: 1px solid var(--line);
   }
   &.danger {
     background: $sindoor;
@@ -127,7 +134,7 @@ $green: var(--forest-green, #138808);
 .chat-link {
   background: none;
   border: 0;
-  color: #c1502e;
+  color: var(--teal);
   font-weight: 600;
   cursor: pointer;
   &.center {
@@ -143,10 +150,10 @@ $green: var(--forest-green, #138808);
 .chat-badge {
   background: $sindoor;
   color: #fff;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   min-width: 20px;
   padding: 1px 6px;
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
   font-weight: 700;
   text-align: center;
   &.nav {
@@ -165,10 +172,10 @@ $green: var(--forest-green, #138808);
   align-items: center;
   justify-content: space-between;
   padding: 14px 16px 6px;
+  h1,
   h2 {
     margin: 0;
-    font-family: "Shrikhand", cursive;
-    color: #c1502e;
+    color: var(--teal);
     font-size: 1.5rem;
   }
   .chat-list-actions {
@@ -178,7 +185,7 @@ $green: var(--forest-green, #138808);
 }
 .chat-tabs {
   display: flex;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid var(--line);
   button {
     flex: 1;
     padding: 10px;
@@ -209,10 +216,10 @@ $green: var(--forest-green, #138808);
   text-align: left;
   align-items: center;
   &:hover {
-    background: rgba(255, 153, 51, 0.09);
+    background: var(--mist);
   }
   &.active {
-    background: rgba(255, 153, 51, 0.18);
+    background: var(--tint);
   }
   .chat-item-text {
     flex: 1;
@@ -234,7 +241,7 @@ $green: var(--forest-green, #138808);
   }
   .chat-preview {
     color: $muted;
-    font-size: 0.88rem;
+    font-size: var(--t-sm);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -250,15 +257,15 @@ $green: var(--forest-green, #138808);
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: #fffdf8;
+  background: var(--paper);
 }
 .chat-thread-head {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-  background: #fff;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
   .chat-thread-title {
     flex: 1;
     display: flex;
@@ -280,9 +287,9 @@ $green: var(--forest-green, #138808);
     right: 0;
     top: 100%;
     z-index: 10;
-    background: #fff;
-    border-radius: 10px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    background: var(--paper);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-pop);
     min-width: 200px;
     button {
       display: block;
@@ -293,15 +300,15 @@ $green: var(--forest-green, #138808);
       text-align: left;
       cursor: pointer;
       &:hover {
-        background: rgba(255, 153, 51, 0.12);
+        background: var(--tint);
       }
     }
   }
 }
 .chat-request {
   padding: 12px 16px;
-  background: rgba(255, 153, 51, 0.14);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  background: var(--tint);
+  border-bottom: 1px solid var(--line);
   p {
     margin: 0 0 8px;
   }
@@ -317,15 +324,15 @@ $green: var(--forest-green, #138808);
 .chat-day {
   align-self: center;
   margin: 10px 0 6px;
-  font-size: 0.75rem;
+  font-size: var(--t-xs);
   color: $muted;
   background: rgba(0, 0, 0, 0.05);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   padding: 2px 10px;
 }
 .chat-system {
   align-self: center;
-  font-size: 0.8rem;
+  font-size: var(--t-xs);
   color: $muted;
   margin: 6px 0;
   text-align: center;
@@ -340,7 +347,7 @@ $green: var(--forest-green, #138808);
   &.mine {
     align-items: flex-end;
     .chat-bubble {
-      background: linear-gradient(135deg, $saffron, #ff8a3d);
+      background: var(--pine);
       color: #fff;
       border-bottom-right-radius: 4px;
       .chat-time {
@@ -351,8 +358,8 @@ $green: var(--forest-green, #138808);
   &.theirs {
     align-items: flex-start;
     .chat-bubble {
-      background: #fff;
-      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: var(--paper);
+      border: 1px solid var(--line);
       border-bottom-left-radius: 4px;
     }
   }
@@ -360,7 +367,7 @@ $green: var(--forest-green, #138808);
 .chat-bubble {
   max-width: min(78%, 460px);
   padding: 8px 12px;
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -369,9 +376,9 @@ $green: var(--forest-green, #138808);
     opacity: 0.65;
   }
   &.failed {
-    background: #f8d7da !important;
-    color: #842029 !important;
-    border: 1px solid #f1aeb5;
+    background: var(--rhodo-tint) !important;
+    color: var(--rhodo) !important;
+    border: 1px solid var(--rhodo);
   }
   .chat-text {
     white-space: pre-wrap;
@@ -379,16 +386,16 @@ $green: var(--forest-green, #138808);
   .chat-photo {
     max-width: 100%;
     max-height: 320px;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     display: block;
   }
   .chat-sender {
-    font-size: 0.75rem;
+    font-size: var(--t-xs);
     font-weight: 700;
-    color: #c1502e;
+    color: var(--teal);
   }
   .chat-time {
-    font-size: 0.68rem;
+    font-size: var(--t-xs);
     color: $muted;
     align-self: flex-end;
   }
@@ -398,7 +405,7 @@ $green: var(--forest-green, #138808);
   border: 0;
   color: $sindoor;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: var(--t-xs);
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -407,15 +414,15 @@ $green: var(--forest-green, #138808);
 .chat-typing {
   color: $green;
   font-style: italic;
-  font-size: 0.85rem;
+  font-size: var(--t-xs);
   padding: 4px 4px 0;
 }
 
 // ---- composer
 .chat-composer {
   padding: 10px 12px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-  background: #fff;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
   &.disabled {
     text-align: center;
     color: $muted;
@@ -428,7 +435,7 @@ $green: var(--forest-green, #138808);
       width: 84px;
       height: 84px;
       object-fit: cover;
-      border-radius: 10px;
+      border-radius: var(--r-md);
     }
     button {
       position: absolute;
@@ -450,8 +457,8 @@ $green: var(--forest-green, #138808);
     flex: 1;
     resize: none;
     max-height: 120px;
-    border: 1px solid rgba(0, 0, 0, 0.2);
-    border-radius: 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-lg);
     padding: 9px 14px;
     font: inherit;
   }
@@ -462,7 +469,7 @@ $green: var(--forest-green, #138808);
     height: 40px;
     cursor: pointer;
     color: #fff;
-    background: linear-gradient(135deg, $saffron, #ff6b35);
+    background: var(--pine);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -494,7 +501,7 @@ $green: var(--forest-green, #138808);
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(12, 42, 34, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -506,8 +513,8 @@ $green: var(--forest-green, #138808);
   max-height: 86vh;
   display: flex;
   flex-direction: column;
-  background: #fff;
-  border-radius: 16px;
+  background: var(--paper);
+  border-radius: var(--r-lg);
   padding: 16px;
   .chat-modal-head {
     display: flex;
@@ -519,8 +526,8 @@ $green: var(--forest-green, #138808);
   }
   .chat-search {
     margin: 12px 0 6px;
-    border: 1px solid rgba(0, 0, 0, 0.2);
-    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
     padding: 9px 14px;
     font: inherit;
   }
@@ -537,9 +544,9 @@ $green: var(--forest-green, #138808);
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: rgba(19, 136, 8, 0.1);
+      background: rgba(23, 97, 79, 0.1);
       color: $green;
-      border-radius: 999px;
+      border-radius: var(--r-pill);
       padding: 3px 10px;
       button {
         background: none;

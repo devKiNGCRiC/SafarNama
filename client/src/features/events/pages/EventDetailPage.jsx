@@ -58,7 +58,7 @@ const EventDetailPage = () => {
   return (
     <div className="ev-page">
       <div className="ev-wrap">
-        <p><Link to="/events">← All events</Link></p>
+        <p className="sn-crumbs"><Link to="/events">All events</Link></p>
         <article className="ev-detail">
           <div className="ev-hero">{event.images?.[0] && <img src={event.images[0]} alt="" />}</div>
           <div className="ev-detail-body">

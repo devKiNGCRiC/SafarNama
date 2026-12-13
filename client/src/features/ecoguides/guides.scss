@@ -1,10 +1,10 @@
 // Eco-Guides. Buttons, tabs, chips, modal and admin table come from the shared "ev-" styles in
 // features/events/events.scss (imported by each component); this file adds the guide-specific bits.
-$saffron: var(--saffron-primary, #ff9933);
-$ink: var(--charcoal, #36454f);
-$muted: var(--stone-grey, #808080);
-$green: var(--forest-green, #138808);
-$sindoor: var(--red-sindoor, #e63946);
+$saffron: var(--yellow);
+$ink: var(--ink);
+$muted: var(--ink-soft);
+$green: var(--teal);
+$sindoor: var(--rhodo);
 
 .gd-grid {
   display: grid;
@@ -17,17 +17,17 @@ $sindoor: var(--red-sindoor, #e63946);
 }
 
 .gd-card {
-  background: #fff;
-  border-radius: 18px;
+  background: var(--paper);
+  border-radius: var(--r-lg);
   overflow: hidden;
-  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 0 0 1px var(--line);
   display: flex;
   flex-direction: column;
   .gd-cover {
     position: relative;
     display: block;
     height: 170px;
-    background: linear-gradient(135deg, #b7e4a3, #138808);
+    background: var(--teal);
     img {
       width: 100%;
       height: 100%;
@@ -47,9 +47,9 @@ $sindoor: var(--red-sindoor, #e63946);
       left: 10px;
       background: rgba(0, 0, 0, 0.6);
       color: #fff;
-      border-radius: 999px;
+      border-radius: var(--r-pill);
       padding: 2px 10px;
-      font-size: 0.75rem;
+      font-size: var(--t-xs);
       font-weight: 600;
     }
   }
@@ -66,7 +66,7 @@ $sindoor: var(--red-sindoor, #e63946);
         color: $ink;
         text-decoration: none;
         &:hover {
-          color: #c1502e;
+          color: var(--teal);
         }
       }
     }
@@ -74,7 +74,7 @@ $sindoor: var(--red-sindoor, #e63946);
       margin: 0;
       flex: 1;
       color: $ink;
-      font-size: 0.92rem;
+      font-size: var(--t-sm);
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
@@ -85,7 +85,7 @@ $sindoor: var(--red-sindoor, #e63946);
       flex-wrap: wrap;
       gap: 6px 12px;
       color: $muted;
-      font-size: 0.82rem;
+      font-size: var(--t-xs);
       align-items: center;
       span {
         display: inline-flex;
@@ -100,14 +100,14 @@ $sindoor: var(--red-sindoor, #e63946);
 .gd-article {
   max-width: 780px;
   margin: 0 auto;
-  background: #fff;
-  border-radius: 20px;
+  background: var(--paper);
+  border-radius: var(--r-lg);
   overflow: hidden;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 0 0 1px var(--line);
   .gd-hero {
     max-height: 340px;
     overflow: hidden;
-    background: linear-gradient(135deg, #b7e4a3, #138808);
+    background: var(--teal);
     img {
       display: block;
       width: 100%;
@@ -123,7 +123,7 @@ $sindoor: var(--red-sindoor, #e63946);
     }
     .gd-byline {
       color: $muted;
-      font-size: 0.9rem;
+      font-size: var(--t-sm);
       display: flex;
       flex-wrap: wrap;
       gap: 4px 14px;
@@ -140,12 +140,12 @@ $sindoor: var(--red-sindoor, #e63946);
       gap: 8px;
       margin-top: 18px;
       a {
-        background: rgba(19, 136, 8, 0.1);
+        background: rgba(23, 97, 79, 0.1);
         color: $green;
-        border-radius: 999px;
+        border-radius: var(--r-pill);
         padding: 3px 12px;
         font-weight: 600;
-        font-size: 0.85rem;
+        font-size: var(--t-xs);
         text-decoration: none;
       }
     }
@@ -155,7 +155,7 @@ $sindoor: var(--red-sindoor, #e63946);
       flex-wrap: wrap;
       margin-top: 22px;
       padding-top: 16px;
-      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      border-top: 1px solid var(--line);
       .gd-like.liked {
         background: $sindoor;
         color: #fff;
@@ -167,10 +167,10 @@ $sindoor: var(--red-sindoor, #e63946);
 .gd-comments {
   max-width: 780px;
   margin: 22px auto 0;
-  background: #fff;
-  border-radius: 18px;
+  background: var(--paper);
+  border-radius: var(--r-lg);
   padding: 18px 22px 22px;
-  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.07);
+  box-shadow: 0 0 0 1px var(--line);
   h2 {
     margin: 0 0 12px;
     font-size: 1.15rem;
@@ -183,8 +183,8 @@ $sindoor: var(--red-sindoor, #e63946);
     textarea {
       flex: 1;
       font: inherit;
-      border: 1px solid rgba(0, 0, 0, 0.2);
-      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-md);
       padding: 9px 12px;
       resize: vertical;
       min-height: 44px;
@@ -192,13 +192,13 @@ $sindoor: var(--red-sindoor, #e63946);
   }
   .gd-comment {
     padding: 10px 0;
-    border-top: 1px solid rgba(0, 0, 0, 0.07);
+    border-top: 1px solid var(--line);
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 0.88rem;
+      font-size: var(--t-sm);
       strong {
         color: $ink;
       }

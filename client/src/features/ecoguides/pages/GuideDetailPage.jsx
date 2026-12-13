@@ -104,7 +104,7 @@ const GuideDetailPage = () => {
   return (
     <div className="ev-page">
       <div className="ev-wrap">
-        <p><Link to="/eco-guides">← All guides</Link></p>
+        <p className="sn-crumbs"><Link to="/eco-guides">All guides</Link></p>
         <article className="gd-article">
           {guide.cover && <div className="gd-hero"><img src={guide.cover} alt="" /></div>}
           <div className="gd-article-body">

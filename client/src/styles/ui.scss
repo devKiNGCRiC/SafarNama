@@ -1,0 +1,499 @@
+// Shared building blocks (prefix sn-). Pages are assembled from these; a page's own
+// stylesheet only holds what is special about that page.
+
+.sn-wrap {
+  width: 100%;
+  max-width: calc(var(--page-w) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  &.narrow {
+    max-width: calc(760px + 2 * var(--gutter));
+  }
+}
+.sn-page {
+  padding-block: var(--s-6) var(--s-8);
+  min-height: 70vh;
+}
+.sn-section {
+  padding-block: var(--s-8);
+  &.paper {
+    background: var(--paper);
+  }
+  &.pine {
+    background: var(--pine);
+    color: var(--on-pine);
+  }
+}
+
+// Title row at the top of every inner page
+.sn-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-4) var(--s-6);
+  margin-bottom: var(--s-5);
+  p {
+    margin-top: var(--s-2);
+    color: var(--ink-soft);
+    max-width: 62ch;
+  }
+  .pine & p {
+    color: var(--on-pine-soft);
+  }
+}
+.sn-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-2);
+  font-size: var(--t-sm);
+  color: var(--ink-soft);
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  span {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+// Buttons: pine on light surfaces, yellow on dark ones and for the one main action
+.sn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0.5rem 1.125rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--r-md);
+  background: var(--pine);
+  color: #fff;
+  font-weight: 600;
+  font-size: var(--t-md);
+  line-height: 1.2;
+  text-align: center;
+  transition: background-color 0.15s;
+  svg {
+    flex: none;
+  }
+  &:hover {
+    background: var(--pine-lift);
+  }
+  &.yellow {
+    background: var(--yellow);
+    color: var(--ink);
+    &:hover {
+      background: var(--yellow-deep);
+    }
+  }
+  &.ghost {
+    background: transparent;
+    border-color: var(--line-strong);
+    color: var(--ink);
+    &:hover {
+      background: var(--tint);
+    }
+    .pine & {
+      color: var(--on-pine);
+      border-color: var(--on-pine-soft);
+      &:hover {
+        background: var(--pine-lift);
+      }
+    }
+  }
+  &.danger {
+    background: var(--rhodo);
+  }
+  &.small {
+    min-height: 40px;
+    padding: 0.35rem 0.875rem;
+    font-size: var(--t-sm);
+  }
+  &.wide {
+    width: 100%;
+  }
+  &:disabled {
+    opacity: 0.55;
+  }
+}
+.sn-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-md);
+  &:hover {
+    background: var(--tint);
+  }
+}
+.sn-link {
+  color: var(--teal);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  &:hover {
+    text-decoration-thickness: 2.5px;
+  }
+  .pine & {
+    color: var(--yellow);
+  }
+}
+
+// Filter chips: a row that scrolls sideways on small screens instead of stacking
+.sn-chips {
+  display: flex;
+  gap: var(--s-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 3px;
+  margin: -3px;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+.sn-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding: 0.25rem 1rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 500;
+  font-size: var(--t-sm);
+  white-space: nowrap;
+  &:hover {
+    border-color: var(--line-strong);
+  }
+  &.active,
+  &[aria-pressed="true"] {
+    background: var(--pine);
+    border-color: var(--pine);
+    color: #fff;
+  }
+}
+.sn-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.625rem;
+  border-radius: var(--r-sm);
+  background: var(--tint);
+  color: var(--pine);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+// Forms
+.sn-field {
+  display: grid;
+  gap: var(--s-1);
+  label,
+  .label {
+    font-size: var(--t-sm);
+    font-weight: 600;
+  }
+  small {
+    color: var(--ink-soft);
+    font-size: var(--t-xs);
+  }
+  .error {
+    color: var(--rhodo);
+    font-size: var(--t-sm);
+  }
+  i {
+    font-style: normal;
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+}
+.sn-secret {
+  position: relative;
+  .sn-input {
+    padding-right: 3.25rem;
+  }
+  .sn-iconbtn {
+    position: absolute;
+    right: 3px;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--ink-soft);
+  }
+}
+.sn-note {
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--tint);
+  &.bad {
+    background: var(--rhodo-tint);
+    color: var(--rhodo);
+  }
+}
+.sn-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.625rem 0.875rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  color: var(--ink);
+  &:focus {
+    outline: 3px solid var(--yellow);
+    outline-offset: 0;
+    border-color: var(--pine);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--rhodo);
+  }
+}
+textarea.sn-input {
+  min-height: 132px;
+  resize: vertical;
+}
+// Every select gets the same arrow. ":root" keeps it ahead of the feature styles that set a background.
+:root select:not([multiple]) {
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%234c5c55' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+}
+.sn-form {
+  display: grid;
+  gap: var(--s-4);
+  .row {
+    display: grid;
+    gap: var(--s-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  }
+}
+.sn-search {
+  position: relative;
+  flex: 1 1 280px;
+  svg {
+    position: absolute;
+    left: 0.875rem;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--ink-soft);
+    pointer-events: none;
+  }
+  .sn-input {
+    padding-left: 2.75rem;
+  }
+}
+
+.sn-panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: clamp(1rem, 0.6rem + 1.6vw, 1.75rem);
+}
+.sn-grid {
+  display: grid;
+  gap: var(--s-5);
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+}
+
+// Loading, empty and error states share one look
+.sn-state {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  padding: var(--s-6) 0;
+  color: var(--ink-soft);
+  max-width: 56ch;
+  h1,
+  h2,
+  h3 {
+    color: var(--ink);
+  }
+  > .sn-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+.sn-skel {
+  background: var(--tint);
+  border-radius: var(--r-lg);
+  animation: sn-pulse 1.4s ease-in-out infinite alternate;
+}
+@keyframes sn-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+// A question that opens
+.sn-faq {
+  border-top: 1px solid var(--line);
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-4);
+    min-height: 60px;
+    padding-block: var(--s-3);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    svg {
+      flex: none;
+      color: var(--teal);
+      transition: rotate 0.2s;
+    }
+  }
+  details[open] summary svg {
+    rotate: 45deg;
+  }
+  p {
+    padding-bottom: var(--s-4);
+    color: var(--ink-soft);
+    max-width: 68ch;
+  }
+}
+
+.sn-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sn-skip {
+  position: absolute;
+  left: var(--s-4);
+  top: -100px;
+  z-index: 3000;
+  background: var(--yellow);
+  color: var(--ink);
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  border-radius: var(--r-md);
+  &:focus {
+    top: var(--s-2);
+  }
+}
+
+// The wordmark. Colours and typeface come from docs/DESIGN.md.
+.sn-wordmark {
+  font-family: var(--font-wordmark);
+  font-weight: 400;
+  font-stretch: 100%;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  .safar {
+    color: var(--brand-red);
+  }
+  .nama {
+    color: var(--brand-yellow);
+  }
+}
+
+// Kilometre stone: the signature shape. Yellow cap, white body, like the ones on our highways.
+.sn-stone {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-stone);
+  overflow: hidden;
+  background: #fff;
+  color: var(--ink);
+  text-align: center;
+  .cap {
+    background: var(--yellow);
+    padding: 1.35em 0.75em 0.5em;
+    font-weight: 700;
+    font-stretch: 80%;
+    line-height: 1.1;
+  }
+  .body {
+    flex: 1;
+    display: grid;
+    align-content: center;
+    padding: 0.6em 0.5em 0.8em;
+  }
+  .num {
+    font-size: 2.1em;
+    font-weight: 800;
+    font-stretch: 78%;
+    line-height: 1;
+  }
+}
+
+.sn-nophoto {
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  color: var(--line-strong);
+}
+
+// A native <dialog>: focus stays inside and Esc closes it. Slides up from the bottom on phones.
+.sn-dialog {
+  width: min(640px, calc(100vw - 2rem));
+  max-height: min(88vh, 860px);
+  margin: auto;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  overscroll-behavior: contain;
+  &::backdrop {
+    background: rgba(12, 42, 34, 0.6);
+  }
+  > header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding: var(--s-3) var(--s-3) var(--s-3) var(--s-5);
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  > form,
+  > .body {
+    padding: var(--s-5);
+  }
+  > form > footer {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--s-2);
+    margin: var(--s-2) calc(-1 * var(--s-5)) calc(-1 * var(--s-5));
+    padding: var(--s-3) var(--s-5) calc(var(--s-3) + env(safe-area-inset-bottom, 0px));
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 600px) {
+  .sn-dialog {
+    width: 100%;
+    max-width: none;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+}

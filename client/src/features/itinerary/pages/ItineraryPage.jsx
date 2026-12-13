@@ -2,9 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
-import Navbar from "../../../Components/Navbar/Navbar";
-import Sidebar from "../../../Components/Sidebar/Sidebar";
-import Footer from "../../../Components/Footer/Footer";
 import PlanForm from "../components/PlanForm";
 import TripEditor from "../components/TripEditor";
 import SavedTrips from "../components/SavedTrips";
@@ -131,12 +128,10 @@ const ItineraryPage = () => {
 
   return (
     <>
-      <Navbar />
-      <Sidebar />
       <main className="it-page">
         <div className="it-wrap">
           <header className="it-head">
-            <h1>Plan your yatra</h1>
+            <h1>Plan a trip</h1>
             <p>Get a ready-made route in seconds, or build your own. Change anything, then save it.</p>
           </header>
 
@@ -164,7 +159,6 @@ const ItineraryPage = () => {
           <SavedTrips reloadKey={savedVersion} onEdit={edit} />
         </div>
       </main>
-      <Footer />
     </>
   );
 };

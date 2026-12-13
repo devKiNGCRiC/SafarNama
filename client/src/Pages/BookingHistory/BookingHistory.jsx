@@ -1,117 +1,77 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { Calendar, MapPin, Users, CreditCard } from 'lucide-react';
-import './BookingHistory.css';
-import Navbar from '../../Components/Navbar/Navbar';
-import Sidebar from '../../Components/Sidebar/Sidebar';
-import { API_URL } from '../../config/api';
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
+import { http } from "../../config/api";
+import { rupees } from "../../utils/money";
+import "../Booking/booking.scss";
+
+const STATUS = { PENDING: "Waiting for payment", CONFIRMED: "Confirmed", CANCELLED: "Cancelled", COMPLETED: "Finished" };
+const day = (d) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 
 const BookingHistory = () => {
-  const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  const [bookings, setBookings] = useState(null); // null while loading
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    fetchBookings();
+    let alive = true;
+    http
+      .get("/api/v1/booking")
+      .then((r) => alive && setBookings(r.data.data || []))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
   }, []);
 
-  const fetchBookings = async () => {
+  const cancel = async (b) => {
+    if (!window.confirm(`Cancel your booking for ${b.tourName}?`)) return;
     try {
-      const token = localStorage.getItem('token');
-      const response = await axios.get(
-        `${API_URL}/api/v1/booking`,
-        {
-          headers: { Authorization: `Bearer ${token}` }
-        }
-      );
-
-      if (response.data.success) {
-        setBookings(response.data.data);
-      }
+      await http.patch(`/api/v1/booking/${b._id}`, { status: "CANCELLED" });
+      setBookings((list) => list.map((x) => (x._id === b._id ? { ...x, status: "CANCELLED" } : x)));
+      toast.success("Booking cancelled");
     } catch (error) {
-      console.error('Error fetching bookings:', error);
-    } finally {
-      setLoading(false);
+      toast.error(error.response?.data?.message || "Could not cancel the booking");
     }
   };
-
-  const handleCancelBooking = async (bookingId) => {
-    if (!window.confirm('Are you sure you want to cancel this booking?')) return;
-
-    try {
-      const token = localStorage.getItem('token');
-      await axios.patch(
-        `${API_URL}/api/v1/booking/${bookingId}`,
-        { status: 'CANCELLED' },
-        {
-          headers: { Authorization: `Bearer ${token}` }
-        }
-      );
-
-      fetchBookings(); // Refresh the list
-    } catch (error) {
-      alert('Failed to cancel booking');
-    }
-  };
-
-  if (loading) {
-    return <div className="loading">Loading bookings...</div>;
-  }
 
   return (
-    <>
-      <Navbar />
-      <Sidebar />
-      <div className="booking-history-container">
-        <h1>My Bookings</h1>
-
-        {bookings.length === 0 ? (
-          <div className="no-bookings">
-            <h3>No bookings found</h3>
-            <p>Start exploring tours and plan your next adventure!</p>
-            <button onClick={() => navigate('/tours')} className="explore-btn">
-              Explore Tours
-            </button>
-          </div>
-        ) : (
-          <div className="bookings-grid">
-            {bookings.map(booking => (
-              <div key={booking._id} className="booking-card">
-                <div className="booking-details">
-                  <h3>{booking.tourName}</h3>
-                  <div className="booking-info">
-                    <span>
-                      <Calendar size={16} />
-                      {new Date(booking.bookAt).toLocaleDateString()}
-                    </span>
-                    <span>
-                      <Users size={16} />
-                      {booking.guestSize} guests
-                    </span>
-                    <span>
-                      <CreditCard size={16} />
-                      ₹{booking.totalAmount}
-                    </span>
-                  </div>
-                  <div className="status-badge">
-                    Status: {booking.status}
-                  </div>
-                  {booking.status === 'CONFIRMED' && (
-                    <button 
-                      onClick={() => handleCancelBooking(booking._id)}
-                      className="cancel-btn"
-                    >
-                      Cancel Booking
-                    </button>
-                  )}
-                </div>
+    <div className="sn-wrap narrow sn-page">
+      <header className="sn-head">
+        <h1>My bookings</h1>
+      </header>
+      {failed && <p className="sn-note bad" role="alert">Your bookings did not load. Reload the page to try again.</p>}
+      {!failed && !bookings && <div className="sn-skel" style={{ height: 200 }} />}
+      {bookings?.length === 0 && (
+        <div className="sn-state">
+          <h2>No bookings yet</h2>
+          <Link to="/tours" className="sn-btn">
+            See tours
+          </Link>
+        </div>
+      )}
+      {bookings?.length > 0 && (
+        <ul className="booking-list">
+          {bookings.map((b) => (
+            <li key={b._id}>
+              <div>
+                <h2>{b.tourName}</h2>
+                <p>
+                  {day(b.bookAt)}, {b.guestSize} {b.guestSize === 1 ? "person" : "people"}, {rupees(b.totalAmount)}
+                </p>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </>
+              <div className="booking-side">
+                <span className="sn-tag">{STATUS[b.status] || b.status}</span>
+                {b.status === "CONFIRMED" && (
+                  <button type="button" className="sn-btn ghost small" onClick={() => cancel(b)}>
+                    Cancel
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 };
 

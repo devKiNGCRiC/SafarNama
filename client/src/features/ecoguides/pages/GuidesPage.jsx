@@ -34,8 +34,8 @@ const GuidesPage = () => {
       <div className="ev-wrap">
         <div className="ev-head">
           <div>
-            <h1>Eco-Tourism Guides</h1>
-            <p>Discover sustainable travel tips and local insights</p>
+            <h1>Eco-guides</h1>
+            <p>Practical ways to travel lightly, from people who do.</p>
           </div>
           {user?.role === "admin" && <Link to="/admin/eco-guides" className="ev-btn ghost">Manage guides</Link>}
         </div>

@@ -23,7 +23,7 @@ import {
     unfollowUserAction
 } from '../../actions/profileActions';
 import { clearProfile } from '../../store/reducers/profileSlice';
-import './Profile.scss';
+import '../../Components/Profile/profile.scss';
 
 const Profile = () => {
     const { username } = useParams();
@@ -65,10 +65,12 @@ const Profile = () => {
 
     if (notFound) {
         return (
-            <div className="pf-page" style={{ textAlign: 'center' }}>
-                <h2>We could not find that traveller</h2>
-                <p>The profile may have been renamed or removed.</p>
-                <Link to="/safargram/explore">Find people on SafarGram</Link>
+            <div className="sn-wrap sn-page">
+                <div className="sn-state" role="alert">
+                    <h1>We could not find that traveller</h1>
+                    <p>The profile may have been renamed or removed.</p>
+                    <Link to="/safargram/explore" className="sn-btn">Find people on SafarGram</Link>
+                </div>
             </div>
         );
     }
@@ -77,7 +79,7 @@ const Profile = () => {
     }
     // (also covers the split second when the store still holds the previous person's profile)
     if (!profile || loading || !sameUsername(profile.user?.username, targetUsername)) {
-        return <Loader fullScreen />;
+        return <Loader />;
     }
 
     const isFollowing = (profile.profile?.followers || []).some((f) => String(f?._id ?? f) === String(myId));
@@ -106,7 +108,7 @@ const Profile = () => {
 
     return (
         <div className="pf-page">
-            <div className="pf-shell">
+            <div className="sn-wrap pf-shell">
                 <ProfileHeader
                     user={profile.user}
                     profile={profile.profile}
@@ -136,7 +138,7 @@ const Profile = () => {
                         />
                     </aside>
 
-                    <main className="pf-content">
+                    <div className="pf-content">
                         <ProfileTabs
                             activeTab={activeTab}
                             setActiveTab={setActiveTab}
@@ -145,7 +147,7 @@ const Profile = () => {
                             isOwnProfile={isOwnProfile}
                             username={profile.user.username}
                         />
-                    </main>
+                    </div>
                 </div>
             </div>
 

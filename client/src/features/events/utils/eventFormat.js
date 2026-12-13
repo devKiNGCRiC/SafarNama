@@ -27,7 +27,7 @@ export function spotsText(event) {
 const fmt = (date, options, timeZone) =>
   new Intl.DateTimeFormat("en-GB", { ...options, ...(timeZone ? { timeZone } : {}) }).format(new Date(date));
 
-// "Sat, 12 Oct 2026 · 10:00 – 13:00"  or  "12 Oct 2026, 10:00 → 14 Oct 2026, 16:00"
+// "Sat, 12 Oct 2026, 10:00 to 13:00"  or  "12 Oct 2026, 10:00 to 14 Oct 2026, 16:00"
 export function formatDateRange(start, end, timeZone) {
   const dayOnly = { weekday: "short", day: "numeric", month: "short", year: "numeric" };
   const timeOnly = { hour: "2-digit", minute: "2-digit", hour12: false };
@@ -35,9 +35,9 @@ export function formatDateRange(start, end, timeZone) {
 
   const sameDay = fmt(start, dayOnly, timeZone) === fmt(end, dayOnly, timeZone);
   if (sameDay) {
-    return `${fmt(start, dayOnly, timeZone)} · ${fmt(start, timeOnly, timeZone)} – ${fmt(end, timeOnly, timeZone)}`;
+    return `${fmt(start, dayOnly, timeZone)}, ${fmt(start, timeOnly, timeZone)} to ${fmt(end, timeOnly, timeZone)}`;
   }
-  return `${fmt(start, full, timeZone)} → ${fmt(end, full, timeZone)}`;
+  return `${fmt(start, full, timeZone)} to ${fmt(end, full, timeZone)}`;
 }
 
 // { day: "12", month: "OCT" } for the little calendar badge on cards

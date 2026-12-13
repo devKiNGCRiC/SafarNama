@@ -92,7 +92,7 @@ const PostCard = ({ post, onChange, onDeleted, detail = false }) => {
           className={`sg-save ${post.savedByMe ? "on" : ""}`}
           onClick={() => toggle("savedByMe", null, savePost, unsavePost)}
         >
-          <Bookmark size={22} /> {post.savedByMe ? "In Bucket List" : "Add to Bucket List"}
+          <Bookmark size={22} /> {post.savedByMe ? "In bucket list" : "Add to bucket list"}
         </button>
       </div>
 

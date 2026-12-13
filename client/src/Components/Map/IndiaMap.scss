@@ -1,0 +1,68 @@
+.india {
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  figcaption {
+    margin-top: var(--s-2);
+    font-size: var(--t-xs);
+    color: var(--ink-soft);
+    a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .pine & {
+      color: var(--on-pine-soft);
+    }
+  }
+}
+.india-state {
+  fill: #cfe0d5;
+  stroke: var(--mist);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  .pine & {
+    fill: #2a5d4d;
+    stroke: var(--pine);
+  }
+}
+.india-hit {
+  fill: transparent;
+}
+.india-stone {
+  fill: #fff;
+  stroke: var(--pine-deep);
+  stroke-width: 1.2;
+}
+.india-cap {
+  fill: var(--yellow);
+  stroke: var(--pine-deep);
+  stroke-width: 1.2;
+}
+.india-pin text {
+  font-size: 17px;
+  font-weight: 600;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--mist);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+// on a clickable map names appear for the stone being pointed at
+a > .india-pin text {
+  opacity: 0;
+}
+a:hover > .india-pin text,
+a:focus-visible > .india-pin text {
+  opacity: 1;
+}
+a:hover > .india-pin .india-stone,
+a:focus-visible > .india-pin .india-stone {
+  fill: var(--yellow);
+}
+.india a:focus-visible {
+  outline: none;
+}

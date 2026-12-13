@@ -15,17 +15,17 @@ class Boundary extends React.Component {
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <div style={{ padding: "120px 20px", textAlign: "center" }}>
-        <h2>Something went wrong on this page</h2>
-        <p>The rest of the site is fine. Try again, or go back to the home page.</p>
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          style={{ marginRight: 12, padding: "8px 18px", cursor: "pointer" }}
-        >
-          Reload
-        </button>
-        <Link to="/home">Go to Home</Link>
+      <div className="sn-wrap sn-page">
+        <div className="sn-state" role="alert">
+          <h1>This page stopped working</h1>
+          <p>The rest of the site is fine. Reload the page, or go somewhere else and come back.</p>
+          <button type="button" className="sn-btn" onClick={() => window.location.reload()}>
+            Reload the page
+          </button>
+          <Link to="/home" className="sn-link">
+            Go to the home page
+          </Link>
+        </div>
       </div>
     );
   }

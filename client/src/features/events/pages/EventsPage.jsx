@@ -59,8 +59,8 @@ const EventsPage = () => {
       <div className="ev-wrap">
         <div className="ev-head">
           <div>
-            <h1>Eco-Tourism Events</h1>
-            <p>Join us in making tourism sustainable and impactful</p>
+            <h1>Events</h1>
+            <p>Clean-up drives, workshops and festivals you can join.</p>
           </div>
           {user?.role === "admin" && (
             <Link to="/admin/events" className="ev-btn ghost">Manage events</Link>

@@ -1,17 +1,20 @@
-$ink: var(--charcoal, #36454f);
-$muted: var(--stone-grey, #808080);
-$sindoor: var(--red-sindoor, #e63946);
+$ink: var(--ink);
+$muted: var(--ink-soft);
+$sindoor: var(--rhodo);
 
 .rp-trigger {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
   gap: 4px;
   background: none;
   border: 0;
   padding: 0;
   color: $muted;
   font: inherit;
-  font-size: 0.86rem;
+  font-size: var(--t-sm);
   cursor: pointer;
   &:hover {
     color: $sindoor;
@@ -21,7 +24,7 @@ $sindoor: var(--red-sindoor, #e63946);
   position: fixed;
   inset: 0;
   z-index: 3000;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(12, 42, 34, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -30,8 +33,8 @@ $sindoor: var(--red-sindoor, #e63946);
 .rp-modal {
   width: 100%;
   max-width: 420px;
-  background: #fff;
-  border-radius: 16px;
+  background: var(--paper);
+  border-radius: var(--r-lg);
   padding: 20px;
   color: $ink;
   h3 {
@@ -59,8 +62,8 @@ $sindoor: var(--red-sindoor, #e63946);
     box-sizing: border-box;
     margin-top: 4px;
     font: inherit;
-    border: 1px solid rgba(0, 0, 0, 0.2);
-    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
     padding: 8px 10px;
   }
   .rp-error {
@@ -75,17 +78,19 @@ $sindoor: var(--red-sindoor, #e63946);
   }
 }
 .rp-btn {
+  min-height: 44px;
+  line-height: 1.2;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-md);
   padding: 8px 18px;
   font-weight: 700;
   cursor: pointer;
   color: #fff;
-  background: linear-gradient(135deg, var(--saffron-primary, #ff9933), #ff6b35);
+  background: var(--pine);
   &.ghost {
     background: transparent;
     color: $ink;
-    border: 1px solid rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--line-strong);
   }
   &:disabled {
     opacity: 0.55;

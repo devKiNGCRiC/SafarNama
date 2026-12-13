@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { http } from "../../config/api";
-import "../Auth/PasswordPages.scss";
+import AuthShell from "../../Components/Auth/AuthShell";
+import TextField from "../../Components/common/TextField";
 
 // Leave the newsletter. Emails can link here as /unsubscribe?email=... to fill in the address.
 const Unsubscribe = () => {
@@ -20,40 +21,34 @@ const Unsubscribe = () => {
       setMessage(res.data.message);
       setStatus("done");
     } catch (err) {
-      setMessage(err.response?.data?.message || "Could not unsubscribe right now. Please try again.");
+      setMessage(err.response?.data?.message || "Could not unsubscribe you right now. Please try again.");
       setStatus("idle");
     }
   };
 
   return (
-    <div className="pw-page">
-      <div className="pw-card">
-        <h1>Unsubscribe</h1>
-        {status === "done" ? (
-          <>
-            <p className="pw-ok" role="status">{message}</p>
-            <Link to="/home" className="pw-btn">Back to SafarNama</Link>
-          </>
-        ) : (
-          <form onSubmit={submit} noValidate>
-            <p>Enter your email address to stop getting the SafarNama newsletter. Your account, if you have one, is not affected.</p>
-            <label htmlFor="unsub-email">Email</label>
-            <input
-              id="unsub-email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-            />
-            {message && <div className="pw-error" role="alert">{message}</div>}
-            <button className="pw-btn" disabled={status === "sending" || !email.trim()}>
-              {status === "sending" ? "Unsubscribing…" : "Unsubscribe"}
-            </button>
-          </form>
-        )}
-      </div>
-    </div>
+    <AuthShell
+      title="Unsubscribe"
+      intro={status !== "done" && "This stops the SafarNama newsletter. Your account, if you have one, stays as it is."}
+    >
+      {status === "done" ? (
+        <div className="sn-form">
+          <p className="sn-note" role="status">
+            {message}
+          </p>
+          <Link to="/home" className="sn-btn wide">
+            Go to the home page
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="sn-form" noValidate>
+          <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={message} />
+          <button type="submit" className="sn-btn wide" disabled={status === "sending" || !email.trim()}>
+            {status === "sending" ? "Unsubscribing…" : "Unsubscribe"}
+          </button>
+        </form>
+      )}
+    </AuthShell>
   );
 };
 

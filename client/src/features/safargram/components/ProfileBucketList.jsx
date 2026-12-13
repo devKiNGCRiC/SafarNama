@@ -6,7 +6,7 @@ const ProfileBucketList = () => (
   <PagedPostGrid
     fetchPage={(cursor) => getSaved(cursor)}
     deps={[]}
-    emptyText="Your Bucket List is empty. Tap “Add to Bucket List” on any post."
+    emptyText="Your bucket list is empty. Tap “Add to bucket list” on any post."
   />
 );
 

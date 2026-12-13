@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Hash, MapPin, Search } from "lucide-react";
+import { ArrowLeft, Hash, MapPin, Search } from "lucide-react";
 import { getExplore, searchSafargram } from "../api";
 import PagedPostGrid from "../components/PagedPostGrid";
 import PersonRow from "../components/PersonRow";
@@ -94,8 +94,10 @@ const ExplorePage = () => {
   return (
     <SafarLayout grid>
       <div className="sg-title">
-        <Link to="/safargram">←</Link>
-        <h2>Explore</h2>
+        <Link to="/safargram" className="sn-iconbtn" aria-label="Back to the feed">
+          <ArrowLeft size={22} />
+        </Link>
+        <h1>Explore</h1>
       </div>
 
       <div className="sg-searchbox">

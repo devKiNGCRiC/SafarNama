@@ -1,318 +1,148 @@
-import React, { useState, useEffect } from "react";
-import "./BlogView.scss";
-import axios from "axios";
-import { useParams, useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
-import {
-  FiArrowLeft,
-  FiEdit,
-  FiTrash,
-  FiHeart,
-  FiShare2,
-  FiCalendar,
-  FiUser,
-  FiClock,
-  FiTag,
-} from "react-icons/fi";
-import { API_URL } from '../../config/api';
-import { ensureAos } from '../../config/aos';
+import { Heart, Pencil, Share2, Trash2 } from "lucide-react";
+import { http } from "../../config/api";
+import { currentUserId } from "../../utils/currentUser";
+import Loader from "../../Components/Loader/Loader";
+import Photo from "../../Components/common/Photo";
+import { deleteStory, getStory, readMinutes, storyDate } from "./story";
+import "./story.scss";
 
 const BlogView = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const auth = useSelector((state) => state.auth);
+  const me = currentUserId(useSelector((state) => state.auth));
   const [blog, setBlog] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [missing, setMissing] = useState(false);
   const [liking, setLiking] = useState(false);
 
-  // Get userId from multiple possible sources
-  const getUserId = () => {
-    if (auth?.user?._id) return auth.user._id;
-    if (auth?.user?.id) return auth.user.id;
-    const directUserId = localStorage.getItem("userId");
-    if (directUserId) return directUserId;
-    const userStr = localStorage.getItem("user");
-    if (userStr) {
-      try {
-        const user = JSON.parse(userStr);
-        return user._id || user.id || user.userId;
-      } catch (e) {
-        return null;
-      }
-    }
-    return null;
-  };
-
-  const isOwner = getUserId() === blog?.user?._id;
-
-  // Get blog details
-  const getBlogDetail = async () => {
-    try {
-      const { data } = await axios.get(
-        `${API_URL}/api/v1/blog/get-blog/${id}`,
-      );
-      if (data?.success) {
-        setBlog(data?.blog);
-      }
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to load blog");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    getBlogDetail();
-    ensureAos();
+    let alive = true;
+    setBlog(null);
+    setMissing(false);
+    getStory(id)
+      .then((b) => alive && setBlog(b))
+      .catch(() => alive && setMissing(true));
+    return () => {
+      alive = false;
+    };
   }, [id]);
 
-  const handleDelete = async () => {
-    if (!window.confirm("Are you sure you want to delete this blog?")) return;
+  if (missing) {
+    return (
+      <div className="sn-wrap narrow sn-page">
+        <div className="sn-state" role="alert">
+          <h1>We could not open that story</h1>
+          <p>It may have been deleted by the person who wrote it, or your connection dropped.</p>
+          <Link to="/blogs" className="sn-btn">
+            See all stories
+          </Link>
+        </div>
+      </div>
+    );
+  }
+  if (!blog) return <Loader />;
 
-    try {
-      const { data } = await axios.delete(
-        `${API_URL}/api/v1/blog/delete-blog/${id}`,
-      );
-      if (data?.success) {
-        toast.success("Blog deleted successfully!");
-        navigate("/myblog");
-      }
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to delete blog");
-    }
-  };
-
-  const handleEdit = () => {
-    navigate(`/blog-details/${id}`);
-  };
-
-  const handleLike = async () => {
+  const like = async () => {
     if (liking) return;
     setLiking(true);
     try {
-      const url = `${API_URL}/api/v1/blog/${id}/like`;
-      const { data } = blog.likedByMe ? await axios.delete(url) : await axios.post(url);
+      const { data } = await http[blog.likedByMe ? "delete" : "post"](`/api/v1/blog/${id}/like`);
       setBlog((b) => ({ ...b, ...data.data }));
     } catch (error) {
-      toast.error(error.response?.data?.message || "Could not update your like");
+      toast.error(error.response?.data?.message || "Could not save your like");
     } finally {
       setLiking(false);
     }
   };
 
-  const handleShare = () => {
-    const blogUrl = window.location.href;
-    navigator.clipboard.writeText(blogUrl);
-    toast.success("Link copied to clipboard!");
+  const share = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      navigator.share({ title: blog.title, url }).catch(() => {}); // closing the share sheet is not an error
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Link copied");
+    } catch {
+      toast.error("Could not copy the link");
+    }
   };
 
-  const formatDate = (dateString) => {
-    const options = { year: "numeric", month: "long", day: "numeric" };
-    return new Date(dateString).toLocaleDateString("en-US", options);
+  const remove = async () => {
+    if (!window.confirm("Delete this story? This cannot be undone.")) return;
+    try {
+      await deleteStory(id);
+      toast.success("Story deleted");
+      navigate("/myblog");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not delete the story");
+    }
   };
 
-  const calculateReadTime = (text) => {
-    const wordsPerMinute = 200;
-    const words = text?.split(/\s+/).length || 0;
-    const minutes = Math.ceil(words / wordsPerMinute);
-    return minutes;
-  };
-
-  if (loading) {
-    return (
-      <div className="blog-view-loading">
-        <div className="loading-spinner"></div>
-        <p>Loading your story...</p>
+  const writer = blog.user?.username;
+  const likes = blog.likeCount ?? 0;
+  return (
+    <article className="sn-wrap narrow story">
+      <nav className="sn-crumbs" aria-label="Breadcrumb">
+        <Link to="/blogs">Travel stories</Link>
+        {blog.category && (
+          <>
+            <span aria-hidden="true">/</span>
+            <span>{blog.category}</span>
+          </>
+        )}
+      </nav>
+      <h1>{blog.title}</h1>
+      {blog.excerpt && <p className="story-lede">{blog.excerpt}</p>}
+      <p className="story-by" style={{ marginTop: "0.75rem" }}>
+        By {writer ? <Link to={`/profile/${writer}`} className="sn-link">{writer}</Link> : "a former member"},{" "}
+        {storyDate(blog.createdAt)}, {readMinutes(blog.description)} min read
+      </p>
+      <Photo src={blog.image} alt="" className="story-cover" loading="eager" />
+      <div className="story-text">
+        {blog.description
+          .split("\n")
+          .filter((p) => p.trim())
+          .map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
       </div>
-    );
-  }
-
-  if (!blog) {
-    return (
-      <div className="blog-view-error">
-        <div className="error-content">
-          <h2>Story Not Found</h2>
-          <p>The blog you're looking for doesn't exist or has been removed.</p>
-          <button
-            className="btn btn-primary"
-            onClick={() => navigate("/blogs")}
-          >
-            <FiArrowLeft />
-            <span>Back to Stories</span>
+      {blog.tags?.length > 0 && (
+        <ul className="story-tags" aria-label="Tags">
+          {blog.tags.map((t) => (
+            <li key={t} className="sn-tag">
+              {t}
+            </li>
+          ))}
+        </ul>
+      )}
+      <footer className="story-foot">
+        <div className="story-tools">
+          <button type="button" className={`sn-btn ghost ${blog.likedByMe ? "liked" : ""}`} onClick={like} disabled={liking} aria-pressed={Boolean(blog.likedByMe)}>
+            <Heart size={18} fill={blog.likedByMe ? "currentColor" : "none"} aria-hidden="true" />
+            {blog.likedByMe ? "Liked" : "Like"}
+            {likes > 0 && ` (${likes})`}
+          </button>
+          <button type="button" className="sn-btn ghost" onClick={share}>
+            <Share2 size={18} aria-hidden="true" /> Share
           </button>
         </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="blog-view-page">
-      {/* Back Button */}
-      <button
-        className="back-button-fixed"
-        onClick={() => navigate(-1)}
-        data-aos="fade-right"
-      >
-        <FiArrowLeft />
-        <span>Back</span>
-      </button>
-
-      {/* Hero Section with Image */}
-      <section className="blog-view-hero" data-aos="fade-in">
-        <div className="hero-image-wrapper">
-          <img src={blog.image} alt={blog.title} className="hero-image" />
-          <div className="hero-gradient-overlay"></div>
-        </div>
-
-        <div className="hero-content-wrapper">
-          <div className="hero-content">
-            {/* Category Badge */}
-            {blog.category && (
-              <div className="category-badge" data-aos="fade-down">
-                {blog.category}
-              </div>
-            )}
-
-            {/* Title */}
-            <h1 className="blog-title" data-aos="fade-up" data-aos-delay="100">
-              {blog.title}
-            </h1>
-
-            {/* Meta Info */}
-            <div
-              className="blog-meta-info"
-              data-aos="fade-up"
-              data-aos-delay="200"
-            >
-              <div className="meta-item">
-                <FiUser className="meta-icon" />
-                <span>{blog.user?.username || "Anonymous"}</span>
-              </div>
-              <div className="meta-divider">•</div>
-              <div className="meta-item">
-                <FiCalendar className="meta-icon" />
-                <span>{formatDate(blog.createdAt)}</span>
-              </div>
-              <div className="meta-divider">•</div>
-              <div className="meta-item">
-                <FiClock className="meta-icon" />
-                <span>{calculateReadTime(blog.description)} min read</span>
-              </div>
-            </div>
+        {me && me === blog.user?._id && (
+          <div className="story-tools">
+            <Link to={`/blog-details/${id}`} className="sn-btn ghost">
+              <Pencil size={18} aria-hidden="true" /> Edit
+            </Link>
+            <button type="button" className="sn-btn ghost" onClick={remove}>
+              <Trash2 size={18} aria-hidden="true" /> Delete
+            </button>
           </div>
-        </div>
-      </section>
-
-      {/* Main Content */}
-      <div className="blog-view-container">
-        <div className="blog-content-wrapper">
-          {/* Article Content */}
-          <article className="blog-article" data-aos="fade-up">
-            {/* Excerpt if available */}
-            {blog.excerpt && (
-              <div className="blog-excerpt">
-                <p>{blog.excerpt}</p>
-              </div>
-            )}
-
-            {/* Action Buttons */}
-            <div className="blog-actions">
-              <button
-                className={`action-btn ${blog.likedByMe ? "liked" : ""}`}
-                onClick={handleLike}
-                disabled={liking}
-                aria-pressed={Boolean(blog.likedByMe)}
-                title={blog.likedByMe ? "Unlike this story" : "Like this story"}
-              >
-                <FiHeart />
-                <span>{blog.likedByMe ? "Liked" : "Like"} ({blog.likeCount ?? 0})</span>
-              </button>
-              <button
-                className="action-btn"
-                onClick={handleShare}
-                title="Share this story"
-              >
-                <FiShare2 />
-                <span>Share</span>
-              </button>
-
-              {isOwner && (
-                <>
-                  <button
-                    className="action-btn edit-btn"
-                    onClick={handleEdit}
-                    title="Edit blog"
-                  >
-                    <FiEdit />
-                    <span>Edit</span>
-                  </button>
-                  <button
-                    className="action-btn delete-btn"
-                    onClick={handleDelete}
-                    title="Delete blog"
-                  >
-                    <FiTrash />
-                    <span>Delete</span>
-                  </button>
-                </>
-              )}
-            </div>
-
-            {/* Main Content */}
-            <div className="blog-content">
-              {blog.description
-                .split("\n")
-                .map(
-                  (paragraph, index) =>
-                    paragraph.trim() && <p key={index}>{paragraph}</p>,
-                )}
-            </div>
-
-            {/* Tags */}
-            {blog.tags && blog.tags.length > 0 && (
-              <div className="blog-tags">
-                <FiTag className="tags-icon" />
-                <div className="tags-list">
-                  {blog.tags.map((tag, index) => (
-                    <span key={index} className="tag">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </article>
-
-          {/* Author Card Sidebar */}
-          <aside className="blog-sidebar" data-aos="fade-left">
-            <div className="author-card">
-              <h3>About the Author</h3>
-              <div className="author-info">
-                <div className="author-avatar">
-                  {blog.user?.username?.charAt(0).toUpperCase() || "A"}
-                </div>
-                <div className="author-details">
-                  <h4>{blog.user?.username || "Anonymous"}</h4>
-                  <p>Travel Enthusiast & Storyteller</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Share Card */}
-            <div className="share-card">
-              <h3>Share This Story</h3>
-              <button className="share-btn" onClick={handleShare}>
-                <FiShare2 />
-                <span>Copy Link</span>
-              </button>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </div>
+        )}
+      </footer>
+    </article>
   );
 };
 

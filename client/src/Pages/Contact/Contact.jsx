@@ -1,135 +1,100 @@
-import React, { useState } from 'react';
-import './contact.css';
-import Navbar from "../../Components/Navbar/Navbar";
-import Footer from '../../Components/Footer/Footer';
-import { API_URL } from '../../config/api';
-import { FaAt, FaFacebook, FaInstagram, FaPaperPlane, FaPhoneAlt } from 'react-icons/fa';
+import React, { useState } from "react";
+import { Mail, Phone } from "lucide-react";
+import { http } from "../../config/api";
+import { SOCIALS } from "../../config/socials";
+import TextField from "../../Components/common/TextField";
+import "./Contact.scss";
+
+const EMPTY = { firstName: "", lastName: "", email: "", phone: "", message: "" };
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    phone: '',
-    message: '',
+  const [form, setForm] = useState(EMPTY);
+  const [status, setStatus] = useState("idle"); // idle | sending | sent
+  const [error, setError] = useState("");
+
+  const field = (name) => ({
+    name,
+    value: form[name],
+    onChange: (e) => setForm((f) => ({ ...f, [name]: e.target.value })),
+    required: true,
   });
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-  const handleSubmit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-
-    console.log("Submitting form data:", formData);
-
-    fetch(`${API_URL}/api/v1/contact`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(formData),
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        console.log("Response from server:", data);
-        alert(data.message);
-
-        setFormData({
-          firstName: '',
-          lastName: '',
-          email: '',
-          phone: '',
-          message: '',
-        });
-      })
-      .catch((error) => {
-        console.error('Error:', error);
-      });
+    if (status === "sending") return;
+    setStatus("sending");
+    setError("");
+    try {
+      await http.post("/api/v1/contact", form);
+      setForm(EMPTY);
+      setStatus("sent");
+    } catch (err) {
+      setError(err.response?.data?.message || "Your message did not go through. Check your connection and send it again.");
+      setStatus("idle");
+    }
   };
 
   return (
-    <div>
-      <Navbar />
-      <section id="section-wrapper">
-        <div className="box-wrapper">
-          <div className="info-wrap">
-            <h2 className="info-title">Contact Information</h2>
-            <h3 className="info-sub-title">Fill up the form and we'll get back to you as soon as we can</h3>
-            <ul className="info-details">
-              <li><FaPhoneAlt /> <a href="tel:+918732093825">+91 8732093825</a></li>
-              <li><FaPaperPlane /> <a href="mailto:safarnama252935@gmail.com">safarnama252935@gmail.com</a></li>
-            </ul>
-            <ul className="social-icons">
-              <li><a href="https://www.facebook.com/profile.php?id=61567204745011"><FaFacebook /></a></li>
-              <li><a href="https://www.threads.net/@safarnama_rkcbharat?invite=0"><FaAt /></a></li>
-              <li><a href="https://www.instagram.com/safarnama_rkcbharat"><FaInstagram /></a></li>
-            </ul>
-          </div>
-          
-          <div className="form-wrap">
-            <form onSubmit={handleSubmit}>
-              <h2 className="form-title">Send us a message</h2>
-              <div className="form-fields">
-                <div className="form-group">
-                  <input
-                    type="text"
-                    name="firstName"
-                    placeholder="First Name"
-                    value={formData.firstName}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <input
-                    type="text"
-                    name="lastName"
-                    placeholder="Last Name"
-                    value={formData.lastName}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder="Mail"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <input
-                    type="number"
-                    name="phone"
-                    placeholder="Phone"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <textarea
-                    name="message"
-                    placeholder="Write your message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    required
-                  ></textarea>
-                </div>
-              </div>
-              <input type="submit" value="Send Message" className="submit-button" />
-            </form>
-          </div>
+    <div className="sn-wrap sn-page">
+      <header className="sn-head">
+        <div>
+          <h1>Contact us</h1>
+          <p>Questions, corrections or something broken: tell us and a person will read it.</p>
         </div>
-      </section>
-      <Footer />
+      </header>
+      <div className="contact">
+        {status === "sent" ? (
+          <div className="sn-panel sn-state" role="status">
+            <h2>Your message is with us</h2>
+            <p>We will reply to the email you gave.</p>
+            <button type="button" className="sn-btn ghost" onClick={() => setStatus("idle")}>
+              Write another
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="sn-panel sn-form">
+            <div className="row">
+              <TextField label="First name" autoComplete="given-name" maxLength={60} {...field("firstName")} />
+              <TextField label="Last name" autoComplete="family-name" maxLength={60} {...field("lastName")} />
+            </div>
+            <div className="row">
+              <TextField label="Email" type="email" autoComplete="email" {...field("email")} />
+              <TextField label="Phone" type="tel" autoComplete="tel" maxLength={30} {...field("phone")} />
+            </div>
+            <TextField label="Message" as="textarea" rows={6} maxLength={2000} {...field("message")} />
+            {error && (
+              <p className="sn-note bad" role="alert">
+                {error}
+              </p>
+            )}
+            <button type="submit" className="sn-btn contact-send" disabled={status === "sending"}>
+              {status === "sending" ? "Sending…" : "Send message"}
+            </button>
+          </form>
+        )}
+        <aside>
+          <h2>Or reach us directly</h2>
+          <ul className="contact-ways">
+            <li>
+              <a href="mailto:safarnama252935@gmail.com">
+                <Mail size={22} aria-hidden="true" /> safarnama252935@gmail.com
+              </a>
+            </li>
+            <li>
+              <a href="tel:+918732093825">
+                <Phone size={22} aria-hidden="true" /> +91 87320 93825
+              </a>
+            </li>
+            {SOCIALS.map(({ name, icon: Icon, href }) => (
+              <li key={name}>
+                <a href={href} target="_blank" rel="noopener noreferrer">
+                  <Icon size={22} aria-hidden="true" /> {name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
     </div>
   );
 };

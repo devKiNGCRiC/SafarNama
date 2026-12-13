@@ -1,34 +1,27 @@
-import React, { useEffect, useState, lazy, Suspense } from "react";
+import React, { useCallback, useState, lazy } from "react";
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   Navigate,
+  Outlet,
 } from "react-router-dom";
-import { Provider, useDispatch } from "react-redux";
+import { Provider } from "react-redux";
 import store from "./store/index";
-import "./App.css";
-import "./styles/indian-theme.css"; // 🇮🇳 Legendary Indian Nature Theme
 
 // Critical Components (load immediately)
-import SplashScreen from "./Components/SplashScreen/SplashScreen";
-import Navbar from "./Components/Navbar/Navbar";
-import Sidebar from "./Components/Sidebar/Sidebar";
-import Footer from "./Components/Footer/Footer";
+import SplashScreen, { shouldShowSplash } from "./Components/SplashScreen/SplashScreen";
+import Layout from "./Components/Layout/Layout";
 import ProtectedRoute from "./Components/Auth/ProtectedRoute";
-import Loader from "./Components/Loader/Loader";
 import HomePage from "./Pages/HomePage/HomePage"; // Keep home page immediate
 
 import { Toaster } from "react-hot-toast";
-import { loginSuccess } from "./store/reducers/authSlice";
 import { ChatProvider } from "./features/chat/ChatProvider";
 import { NotificationsProvider } from "./features/notifications/NotificationsProvider";
 import { StoriesProvider } from "./features/stories/StoriesProvider";
 import { BOOKING_ENABLED, ECO_GUIDES_ENABLED, EVENTS_ENABLED, FORUM_ENABLED, GALLERY_ENABLED } from "./config/features";
 import RouteEffects from "./Components/Routing/RouteEffects";
-import BottomNav from "./Components/BottomNav/BottomNav";
 import AdminRoute from "./Components/Routing/AdminRoute";
-import RoutedErrorBoundary from "./Components/Routing/RoutedErrorBoundary";
 
 // Lazy Load Pages (load only when needed)
 const Auth = lazy(() => import("./Pages/Auth/Auth"));
@@ -77,366 +70,131 @@ const SafarDestination = lazy(
   () => import("./features/safargram/pages/DestinationPostsPage"),
 );
 
-// Booking pages are only reachable when the feature is switched on.
-const BookingGate = ({ children }) =>
-  BOOKING_ENABLED ? children : <Navigate to="/home" replace />;
-
-// Admin-only page with the standard site chrome (the page brings its own admin tabs).
-const AdminShell = ({ children }) => (
-  <AdminRoute>
-    <div>
-      <Navbar />
-      {children}
-      <Footer />
-    </div>
-  </AdminRoute>
-);
-
-// Logged-in page with the standard site chrome.
-const Shell = ({ children }) => (
-  <ProtectedRoute>
-    <div>
-      <Navbar />
-      <Sidebar />
-      {children}
-      <Footer />
-    </div>
-  </ProtectedRoute>
-);
 const TourBooking = lazy(() => import("./Pages/Booking/TourBooking"));
 const Payment = lazy(() => import("./Pages/Payment/Payment"));
 const ThankYou = lazy(() => import("./Pages/Thankyou/ThankYou"));
 const Blogs = lazy(() => import("./Pages/Blog/Blogs"));
 const MyBlog = lazy(() => import("./Pages/Blog/MyBlog"));
 const BlogView = lazy(() => import("./Pages/Blog/BlogView"));
-const SearchResultList = lazy(
-  () => import("./Pages/SearchResultList/SearchResultList"),
-);
 const TourListing = lazy(() => import("./Pages/Tours/TourListing/TourListing"));
 const TourDetail = lazy(() => import("./Pages/Tours/TourDetail/TourDetail"));
 const CreateBlog = lazy(() => import("./Pages/Blog/CreateBlog"));
 const BlogDetails = lazy(() => import("./Pages/Blog/BlogDetails"));
-const DesignShowcase = lazy(() => import("./Pages/Test/DesignShowcase"));
 const Profile = lazy(() => import("./Pages/Profile/Profile"));
 const BookingHistory = lazy(
   () => import("./Pages/BookingHistory/BookingHistory"),
 );
 
+// Route groups: everything inside needs a login, an admin, or a switched-on feature.
+const LoggedIn = () => <ProtectedRoute><Outlet /></ProtectedRoute>;
+const AdminOnly = () => <AdminRoute><Outlet /></AdminRoute>;
+const Feature = ({ on }) => (on ? <Outlet /> : <Navigate to="/home" replace />);
+
 const AppContent = () => {
-  // useAuthPersist();
-  const [showSplash, setShowSplash] = useState(true);
-  const [isAppReady, setIsAppReady] = useState(false);
-  const dispatch = useDispatch();
-
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    const user = localStorage.getItem("user");
-
-    if (token && user) {
-      dispatch(
-        loginSuccess({
-          user: JSON.parse(user),
-          token,
-        }),
-      );
-    }
-
-    // Mark app as ready after a small delay
-    setTimeout(() => setIsAppReady(true), 100);
-  }, [dispatch]);
-
-  const handleSplashFinish = () => {
-    setShowSplash(false);
-  };
-
-  // Show splash screen until app is ready
-  if (showSplash || !isAppReady) {
-    return <SplashScreen onFinish={handleSplashFinish} />;
-  }
+  // The logged-in user is restored from localStorage by authSlice itself.
+  const [showSplash, setShowSplash] = useState(shouldShowSplash);
+  const hideSplash = useCallback(() => setShowSplash(false), []);
 
   return (
     <div className="App">
-      <Toaster />
+      {showSplash && <SplashScreen onFinish={hideSplash} />}
+      <Toaster position="top-center" toastOptions={{ className: "sn-toast" }} containerStyle={{ top: 76 }} />
       <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <RouteEffects />
-        <BottomNav />
-        <RoutedErrorBoundary>
-        <Suspense fallback={<Loader />}>
-          <Routes>
-            {/* Public Routes */}
-            <Route path="/" element={<Navigate to="/home" />} />
+        <Routes>
+          <Route element={<Layout />}>
+            {/* Open to everyone */}
+            <Route path="/" element={<Navigate to="/home" replace />} />
             <Route path="/home" element={<HomePage />} />
-            <Route
-              path="/auth"
-              element={
-                <div>
-                  <Navbar />
-                  <Sidebar />
-                  <Auth />
-                  <Footer />
-                </div>
-              }
-            />
-            <Route
-              path="/aboutus"
-              element={
-                <div>
-                  <Navbar />
-                  <Sidebar />
-                  <AboutUs />
-                  <Footer />
-                </div>
-              }
-            />
-
-            <Route path="/contact-Us" element={<Contact />} />
-            <Route
-              path="/map"
-              element={
-                <div>
-                  <Navbar />
-                  <Sidebar />
-                  <MapPage />
-                  <Footer />
-                </div>
-              }
-            />
-
-            {/* Protected Routes */}
-            <Route path="/me" element={<Navigate to="/profile" replace />} />
-            <Route
-              path="/profile/:username?"
-              element={
-                <ProtectedRoute>
-                  <div>
-                    <Navbar />
-                    <Sidebar />
-                    <Profile />
-                    <Footer />
-                  </div>
-                </ProtectedRoute>
-              }
-            />
-            
-            <Route path="/homegram" element={<Navigate to="/safargram" replace />} />
-            <Route path="/safargram" element={<Shell><SafarFeed /></Shell>} />
-            <Route path="/safargram/explore" element={<Shell><SafarExplore /></Shell>} />
-            <Route path="/safargram/saved" element={<Shell><SafarSaved /></Shell>} />
-            <Route path="/notifications" element={<Shell><NotificationsPage /></Shell>} />
-            <Route path="/settings" element={<Shell><SettingsPage /></Shell>} />
-            <Route path="/chat" element={<Shell><ChatPage /></Shell>} />
-            <Route path="/chat/with/:username" element={<Shell><ChatPage /></Shell>} />
-            <Route path="/chat/:conversationId" element={<Shell><ChatPage /></Shell>} />
-            <Route path="/safargram/post/:id" element={<Shell><SafarPost /></Shell>} />
-            <Route path="/safargram/tag/:tag" element={<Shell><SafarTag /></Shell>} />
-            <Route
-              path="/safargram/destination/:id"
-              element={<Shell><SafarDestination /></Shell>}
-            />
-
-            {/* <Route path="/profile/:id" element={
-                            <ProtectedRoute>
-                                <div className="App">
-                                    <div className="blur" style={{top: '-14%', right: '0'}}></div>
-                                    <div className="blur" style={{top: '38%', left: '-8rem'}}></div>
-                                    <Sidebar />
-                                    <Profile />
-                                </div>
-                            </ProtectedRoute>
-                        } /> */}
-
-            <Route
-              path="/blogs"
-              element={
-                <ProtectedRoute>
-                  <div>
-                    <Navbar />
-                    <Sidebar />
-                    <Blogs />
-                    <Footer />
-                  </div>
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/myblog"
-              element={
-                <ProtectedRoute>
-                  <div>
-                    <Navbar />
-                    <Sidebar />
-                    <MyBlog />
-                    <Footer />
-                  </div>
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/create-blog"
-              element={
-                <ProtectedRoute>
-                  <div>
-                    <Navbar />
-                    <Sidebar />
-                    <CreateBlog />
-                    <Footer />
-                  </div>
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/blog/:id"
-              element={
-                <ProtectedRoute>
-                  <div>
-                    <Navbar />
-                    <Sidebar />
-                    <BlogView />
-                    <Footer />
-                  </div>
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/blog-details/:id"
-              element={
-                <ProtectedRoute>
-                  <div>
-                    <Navbar />
-                    <Sidebar />
-                    <BlogDetails />
-                    <Footer />
-                  </div>
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/booking"
-              element={
-                <BookingGate>
-                <ProtectedRoute>
-                  <div>
-                    <Navbar />
-                    <Sidebar />
-                    <TourBooking />
-                    <Footer />
-                  </div>
-                </ProtectedRoute>
-                </BookingGate>
-              }
-            />
-
-            <Route
-              path="/feedback"
-              element={
-                <ProtectedRoute>
-                  <div>
-                    <Navbar />
-                    <Sidebar />
-                    <Feedback />
-                    <Footer />
-                  </div>
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Semi-Protected Routes (View public, actions protected) */}
-            <Route
-              path="/destinations"
-              element={
-                <div>
-                  <Sidebar />
-                  <AllDestinations />
-                </div>
-              }
-            />
-
-            <Route
-              path="/destinations/:id"
-              element={
-                <div>
-                  <DestinationDetail />
-                </div>
-              }
-            />
-
-            {/* Admin area (admins only) */}
-            <Route path="/admin" element={<AdminShell><AdminDashboard /></AdminShell>} />
-            <Route path="/admin/users" element={<AdminShell><AdminUsers /></AdminShell>} />
-            <Route path="/admin/reports" element={<AdminShell><AdminReports /></AdminShell>} />
-            <Route path="/admin/messages" element={<AdminShell><AdminMessages /></AdminShell>} />
-            <Route path="/admin/itineraries" element={<AdminShell><AdminItineraries /></AdminShell>} />
-            <Route path="/admin/destinations" element={<AdminShell><AdminDestinations /></AdminShell>} />
-            <Route path="/admin/destinations/new" element={<AdminShell><AdminDestinationForm /></AdminShell>} />
-            <Route path="/admin/destinations/edit/:id" element={<AdminShell><AdminDestinationForm /></AdminShell>} />
-            <Route path="/forum" element={FORUM_ENABLED ? <div><Navbar /><ForumPage /><Footer /></div> : <Navigate to="/home" replace />} />
-            <Route path="/forum/:id" element={FORUM_ENABLED ? <div><Navbar /><ForumThreadPage /><Footer /></div> : <Navigate to="/home" replace />} />
-            <Route path="/communityforum" element={<Navigate to="/forum" replace />} />
-            <Route path="/gallery" element={GALLERY_ENABLED ? <div><Navbar /><GalleryPage /><Footer /></div> : <Navigate to="/home" replace />} />
-            <Route path="/gallery/:id" element={GALLERY_ENABLED ? <div><Navbar /><GalleryPhotoPage /><Footer /></div> : <Navigate to="/home" replace />} />
-            <Route path="/eco-guides" element={ECO_GUIDES_ENABLED ? <div><Navbar /><EcoGuides /><Footer /></div> : <Navigate to="/home" replace />} />
-            <Route path="/eco-guides/:id" element={ECO_GUIDES_ENABLED ? <div><Navbar /><EcoGuideDetail /><Footer /></div> : <Navigate to="/home" replace />} />
-            <Route
-              path="/admin/eco-guides"
-              element={
-                ECO_GUIDES_ENABLED ? (
-                  <AdminRoute><div><Navbar /><ManageEcoGuides /><Footer /></div></AdminRoute>
-                ) : (
-                  <Navigate to="/home" replace />
-                )
-              }
-            />
-            <Route path="/itinerary" element={<ItineraryBuilder />} />
-            <Route path="/events" element={EVENTS_ENABLED ? <div><Navbar /><Events /><Footer /></div> : <Navigate to="/home" replace />} />
-            <Route path="/events/:id" element={EVENTS_ENABLED ? <div><Navbar /><EventDetail /><Footer /></div> : <Navigate to="/home" replace />} />
-            <Route
-              path="/admin/events"
-              element={
-                EVENTS_ENABLED ? (
-                  <AdminRoute><div><Navbar /><ManageEvents /><Footer /></div></AdminRoute>
-                ) : (
-                  <Navigate to="/home" replace />
-                )
-              }
-            />
-            <Route path="/FAQ" element={<FAQ />} />
-
+            <Route path="/destinations" element={<AllDestinations />} />
+            <Route path="/destinations/:id" element={<DestinationDetail />} />
+            <Route path="/map" element={<MapPage />} />
             <Route path="/tours" element={<TourListing />} />
             <Route path="/tours/:id" element={<TourDetail />} />
-            <Route path="/payment" element={<BookingGate><Payment /></BookingGate>} />
+            <Route path="/itinerary" element={<ItineraryBuilder />} />
+            <Route path="/aboutus" element={<AboutUs />} />
+            <Route path="/contact-Us" element={<Contact />} />
+            <Route path="/FAQ" element={<FAQ />} />
+            <Route path="/unsubscribe" element={<Unsubscribe />} />
 
-            <Route path="/thank-you" element={<BookingGate><ThankYou /></BookingGate>} />
-            <Route path="/bookings" element={<BookingGate><BookingHistory /></BookingGate>} />
+            <Route element={<Feature on={FORUM_ENABLED} />}>
+              <Route path="/forum" element={<ForumPage />} />
+              <Route path="/forum/:id" element={<ForumThreadPage />} />
+            </Route>
+            <Route path="/communityforum" element={<Navigate to="/forum" replace />} />
+            <Route element={<Feature on={GALLERY_ENABLED} />}>
+              <Route path="/gallery" element={<GalleryPage />} />
+              <Route path="/gallery/:id" element={<GalleryPhotoPage />} />
+            </Route>
+            <Route element={<Feature on={ECO_GUIDES_ENABLED} />}>
+              <Route path="/eco-guides" element={<EcoGuides />} />
+              <Route path="/eco-guides/:id" element={<EcoGuideDetail />} />
+            </Route>
+            <Route element={<Feature on={EVENTS_ENABLED} />}>
+              <Route path="/events" element={<Events />} />
+              <Route path="/events/:id" element={<EventDetail />} />
+            </Route>
 
-            {/* Password reset (the emailed link opens /reset-password/:token) */}
-            <Route
-              path="/forgot-password"
-              element={<div><Navbar /><ForgotPassword /><Footer /></div>}
-            />
-            <Route path="/unsubscribe" element={<div><Navbar /><Unsubscribe /><Footer /></div>} />
-            <Route
-              path="/reset-password/:token"
-              element={<div><Navbar /><ResetPassword /><Footer /></div>}
-            />
+            {/* Account */}
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            {/* the emailed link opens /reset-password/:token */}
+            <Route path="/reset-password/:token" element={<ResetPassword />} />
 
-            {/* Design System Showcase (Development Only) */}
-            <Route path="/design-showcase" element={import.meta.env.DEV ? <DesignShowcase /> : <Navigate to="/home" replace />} />
+            {/* Login needed */}
+            <Route element={<LoggedIn />}>
+              <Route path="/profile/:username?" element={<Profile />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
+              <Route path="/feedback" element={<Feedback />} />
+              <Route path="/safargram" element={<SafarFeed />} />
+              <Route path="/safargram/explore" element={<SafarExplore />} />
+              <Route path="/safargram/saved" element={<SafarSaved />} />
+              <Route path="/safargram/post/:id" element={<SafarPost />} />
+              <Route path="/safargram/tag/:tag" element={<SafarTag />} />
+              <Route path="/safargram/destination/:id" element={<SafarDestination />} />
+              <Route path="/chat" element={<ChatPage />} />
+              <Route path="/chat/with/:username" element={<ChatPage />} />
+              <Route path="/chat/:conversationId" element={<ChatPage />} />
+              <Route path="/blogs" element={<Blogs />} />
+              <Route path="/blog/:id" element={<BlogView />} />
+              <Route path="/myblog" element={<MyBlog />} />
+              <Route path="/create-blog" element={<CreateBlog />} />
+              <Route path="/blog-details/:id" element={<BlogDetails />} />
+            </Route>
+            <Route path="/me" element={<Navigate to="/profile" replace />} />
+            <Route path="/homegram" element={<Navigate to="/safargram" replace />} />
 
-            {/* <Route path='/tours' element={<Tours />} />
-                        <Route path='/tours/:id' element={<TourDetail />} />
-                        <Route path='/tours/search' element={<SearchResultList />} />
-                        <Route path="/payments" element={<Payment />} />
-                        <Route path="/thankyou" element={<ThankYou />} /> */}
+            {/* Booking is only reachable when the feature is switched on */}
+            <Route element={<Feature on={BOOKING_ENABLED} />}>
+              <Route path="/booking" element={<ProtectedRoute><TourBooking /></ProtectedRoute>} />
+              <Route path="/payment" element={<Payment />} />
+              <Route path="/thank-you" element={<ThankYou />} />
+              <Route path="/bookings" element={<BookingHistory />} />
+            </Route>
+
+            {/* Admins only */}
+            <Route element={<AdminOnly />}>
+              <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="/admin/users" element={<AdminUsers />} />
+              <Route path="/admin/reports" element={<AdminReports />} />
+              <Route path="/admin/messages" element={<AdminMessages />} />
+              <Route path="/admin/itineraries" element={<AdminItineraries />} />
+              <Route path="/admin/destinations" element={<AdminDestinations />} />
+              <Route path="/admin/destinations/new" element={<AdminDestinationForm />} />
+              <Route path="/admin/destinations/edit/:id" element={<AdminDestinationForm />} />
+              <Route element={<Feature on={ECO_GUIDES_ENABLED} />}>
+                <Route path="/admin/eco-guides" element={<ManageEcoGuides />} />
+              </Route>
+              <Route element={<Feature on={EVENTS_ENABLED} />}>
+                <Route path="/admin/events" element={<ManageEvents />} />
+              </Route>
+            </Route>
+
             {/* Any other address */}
-            <Route path="*" element={<div><Navbar /><NotFound /><Footer /></div>} />
-          </Routes>
-        </Suspense>
-        </RoutedErrorBoundary>
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
       </Router>
     </div>
   );
@@ -444,17 +202,15 @@ const AppContent = () => {
 
 function App() {
   return (
-    <div>
-      <Provider store={store}>
-        <ChatProvider>
-          <NotificationsProvider>
+    <Provider store={store}>
+      <ChatProvider>
+        <NotificationsProvider>
           <StoriesProvider>
             <AppContent />
           </StoriesProvider>
-          </NotificationsProvider>
-        </ChatProvider>
-      </Provider>
-    </div>
+        </NotificationsProvider>
+      </ChatProvider>
+    </Provider>
   );
 }
 

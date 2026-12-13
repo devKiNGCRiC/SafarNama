@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Briefcase, Calendar, Globe, Link as LinkIcon, Lock, MapPin, Pencil } from 'lucide-react';
+import { Briefcase, Calendar, Globe, Lock, MapPin, Pencil } from 'lucide-react';
 import { hostnameOf, platformLabel, safeHref } from '../../../features/profile/utils/profileLinks';
-import './ProfileInfo.scss';
 
-// The "About" card: everything about the person except the name and bio (those are in the header).
 // true on screens wide enough for the side-by-side layout
 const useWideScreen = () => {
     const query = '(min-width: 901px)';
@@ -17,6 +15,7 @@ const useWideScreen = () => {
     return wide;
 };
 
+// The "About" card: everything about the person except the name and bio (those are in the header).
 const ProfileInfo = ({ user, profile, isOwnProfile, onEditClick }) => {
     const wide = useWideScreen();
     // on phones the details are folded away so the posts are the first thing under the header
@@ -26,7 +25,7 @@ const ProfileInfo = ({ user, profile, isOwnProfile, onEditClick }) => {
     const interests = profile?.interests || [];
     const hasDetails = Boolean(profile?.location || profile?.occupation || website || interests.length || links.length || profile?.bio);
 
-    const joined = new Date(user?.createdAt).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    const joined = new Date(user?.createdAt).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 
     return (
         <section className={`pf-about ${wide || openOnPhone ? 'open' : 'folded'}`} aria-label="About">
@@ -43,9 +42,9 @@ const ProfileInfo = ({ user, profile, isOwnProfile, onEditClick }) => {
 
             {!hasDetails && (
                 <div className="pf-about-empty">
-                    <p>{isOwnProfile ? 'Tell other travellers about yourself: add a bio, where you are based and what you love.' : 'This traveller has not added any details yet.'}</p>
+                    <p>{isOwnProfile ? 'Tell other travellers where you are based and what you like.' : 'This traveller has not added any details yet.'}</p>
                     {isOwnProfile && (
-                        <button type="button" className="pf-btn primary small" onClick={onEditClick}>
+                        <button type="button" className="sn-btn small" onClick={onEditClick}>
                             <Pencil size={14} /> Complete your profile
                         </button>
                     )}
@@ -53,21 +52,21 @@ const ProfileInfo = ({ user, profile, isOwnProfile, onEditClick }) => {
             )}
 
             <ul className="pf-facts">
-                {profile?.location && <li><MapPin size={16} /> <span>{profile.location}</span></li>}
-                {profile?.occupation && <li><Briefcase size={16} /> <span>{profile.occupation}</span></li>}
+                {profile?.location && <li><MapPin size={18} aria-hidden="true" /> <span>{profile.location}</span></li>}
+                {profile?.occupation && <li><Briefcase size={18} aria-hidden="true" /> <span>{profile.occupation}</span></li>}
                 {website && (
                     <li>
-                        <Globe size={16} />
-                        <a href={website} target="_blank" rel="noopener noreferrer nofollow">{hostnameOf(website)}</a>
+                        <Globe size={18} aria-hidden="true" />
+                        <a href={website} className="sn-link" target="_blank" rel="noopener noreferrer nofollow">{hostnameOf(website)}</a>
                     </li>
                 )}
-                <li><Calendar size={16} /> <span>Joined {joined}</span></li>
+                <li><Calendar size={18} aria-hidden="true" /> <span>Joined {joined}</span></li>
             </ul>
 
             {interests.length > 0 && (
                 <div className="pf-block">
                     <h3>Interests</h3>
-                    <div className="pf-chips">{interests.map((i) => <span key={i} className="pf-chip">{i}</span>)}</div>
+                    <div className="pf-chips">{interests.map((i) => <span key={i} className="sn-tag">{i}</span>)}</div>
                 </div>
             )}
 
@@ -76,8 +75,8 @@ const ProfileInfo = ({ user, profile, isOwnProfile, onEditClick }) => {
                     <h3>Find me on</h3>
                     <div className="pf-chips">
                         {links.map((l) => (
-                            <a key={l.platform} className="pf-chip link" href={safeHref(l.url)} target="_blank" rel="noopener noreferrer nofollow">
-                                <LinkIcon size={13} /> {platformLabel(l.platform)}
+                            <a key={l.platform} className="sn-link" href={safeHref(l.url)} target="_blank" rel="noopener noreferrer nofollow">
+                                {platformLabel(l.platform)}
                             </a>
                         ))}
                     </div>
@@ -86,7 +85,7 @@ const ProfileInfo = ({ user, profile, isOwnProfile, onEditClick }) => {
 
             {/* the server only sends the email to its owner, so other people never see it */}
             {isOwnProfile && user?.email && (
-                <p className="pf-private"><Lock size={13} /> {user.email} <em>(only you can see this)</em></p>
+                <p className="pf-private"><Lock size={16} aria-hidden="true" /> {user.email} <em>(only you can see this)</em></p>
             )}
             </div>
             )}

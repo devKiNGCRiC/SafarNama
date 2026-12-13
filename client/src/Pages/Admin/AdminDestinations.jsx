@@ -1,89 +1,84 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import { Link } from 'react-router-dom';
-import toast from 'react-hot-toast';
-import AdminLayout from '../../features/admin/components/AdminLayout';
-import './AdminDestinations.css';
-import { API_URL } from '../../config/api';
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
+import { http } from "../../config/api";
+import AdminLayout from "../../features/admin/components/AdminLayout";
 
 const AdminDestinations = () => {
-  const [destinations, setDestinations] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [destinations, setDestinations] = useState(null); // null while loading
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    fetchDestinations();
+    let alive = true;
+    http
+      .get("/api/v1/destinations")
+      .then((r) => alive && setDestinations(r.data.data))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
   }, []);
 
-  const fetchDestinations = async () => {
+  const remove = async (d) => {
+    if (!window.confirm(`Delete ${d.name} and its reviews? This cannot be undone.`)) return;
     try {
-      const res = await axios.get(`${API_URL}/api/v1/destinations`);
-      setDestinations(res.data.data);
-      setLoading(false);
+      await http.delete(`/api/v1/destinations/${d._id}`);
+      setDestinations((list) => list.filter((x) => x._id !== d._id));
+      toast.success(`${d.name} deleted`);
     } catch (error) {
-      console.error('Error fetching destinations:', error);
-      toast.error('Could not load the destinations');
-      setLoading(false);
+      toast.error(error.response?.data?.message || "Could not delete that destination");
     }
   };
-
-  const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this destination?')) {
-      try {
-        await axios.delete(`${API_URL}/api/v1/destinations/${id}`);
-        setDestinations(destinations.filter(dest => dest._id !== id));
-        toast.success('Destination deleted');
-      } catch (error) {
-        console.error('Error deleting destination:', error);
-        toast.error(error.response?.data?.message || 'Could not delete the destination');
-      }
-    }
-  };
-
-  if (loading) return <AdminLayout title="Destinations"><div className="loading">Loading...</div></AdminLayout>;
 
   return (
-    <AdminLayout>
-    <div className="admin-destinations">
-      <div className="header">
-        <h1>Manage Destinations</h1>
-        <Link to="/admin/destinations/new" className="add-button">
-          Add New Destination
+    <AdminLayout title="Destinations">
+      <p style={{ marginBottom: "1rem" }}>
+        <Link to="/admin/destinations/new" className="sn-btn">
+          Add a destination
         </Link>
-      </div>
-
-      <div className="destinations-table">
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Address</th>
-              <th>Featured</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {destinations.map((dest) => (
-              <tr key={dest._id}>
-                <td>{dest.name}</td>
-                <td>{dest.address}</td>
-                <td>{dest.featured ? 'Yes' : 'No'}</td>
-                <td className="actions">
-                  <Link to={`/admin/destinations/edit/${dest._id}`} className="edit-button">
-                    Edit
-                  </Link>
-                  <button
-                    onClick={() => handleDelete(dest._id)}
-                    className="delete-button"
-                  >
-                    Delete
-                  </button>
-                </td>
+      </p>
+      {failed && <p className="ad-state" role="alert">The destinations did not load. Reload the page to try again.</p>}
+      {!failed && !destinations && <p className="ad-state">Loading…</p>}
+      {destinations?.length === 0 && <p className="ad-state">No destinations yet.</p>}
+      {destinations?.length > 0 && (
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Where</th>
+                <th>On the map</th>
+                <th>On the home page</th>
+                <th>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+            </thead>
+            <tbody>
+              {destinations.map((d) => (
+                <tr key={d._id}>
+                  <td>
+                    <Link to={`/destinations/${d._id}`} className="sn-link">
+                      {d.name}
+                    </Link>
+                  </td>
+                  <td>{d.address}</td>
+                  <td>{d.location?.coordinates?.length === 2 ? "Yes" : "No, add coordinates"}</td>
+                  <td>{d.featured ? "Yes" : "No"}</td>
+                  <td>
+                    <div className="ad-actions">
+                      <Link to={`/admin/destinations/edit/${d._id}`} className="sn-btn ghost small" aria-label={`Edit ${d.name}`}>
+                        Edit
+                      </Link>
+                      <button type="button" className="sn-btn ghost small" onClick={() => remove(d)} aria-label={`Delete ${d.name}`}>
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </AdminLayout>
   );
 };

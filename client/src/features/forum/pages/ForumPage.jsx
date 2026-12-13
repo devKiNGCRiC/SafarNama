@@ -50,8 +50,8 @@ const ForumPage = () => {
       <div className="fm-wrap">
         <div className="fm-head">
           <div>
-            <h1>Community Forum</h1>
-            <p>Ask, share and plan together with fellow eco-travellers</p>
+            <h1>Forum</h1>
+            <p>Ask about roads, stays, weather and permits. Answer what you know.</p>
           </div>
           <button type="button" className="fm-btn" onClick={startThread}>+ New thread</button>
         </div>

@@ -1,27 +1,21 @@
-// ThankYou.js
-import React from 'react';
-import { Link } from 'react-router-dom'; // Use Link for navigation in React
-import { FaCheckCircle } from 'react-icons/fa';
-import './ThankYou.css';
+import React from "react";
+import { Link, useLocation } from "react-router-dom";
 
 const ThankYou = () => {
+  const { state } = useLocation();
   return (
-    <section className="thank-you-section">
-      <div className="container">
-        <div className="row">
-          <div className="col-lg-12 pt-5 text-center">
-            <div className="thank__you">
-              <span><FaCheckCircle /></span>
-              <h1 className="mb-3 fw-semibold">Thank You!</h1>
-              <h3 className="mb-4">Your tour is booked.</h3>
-              <button className="btn btn-primary">
-                <Link to="/">Back to Home</Link>
-              </button>
-            </div>
-          </div>
-        </div>
+    <div className="sn-wrap sn-page">
+      <div className="sn-state">
+        <h1>{state?.tourName ? `${state.tourName} is booked` : "Your tour is booked"}</h1>
+        <p>You will find the date and details under your bookings.</p>
+        <Link to="/bookings" className="sn-btn">
+          See my bookings
+        </Link>
+        <Link to="/home" className="sn-link">
+          Go to the home page
+        </Link>
       </div>
-    </section>
+    </div>
   );
 };
 

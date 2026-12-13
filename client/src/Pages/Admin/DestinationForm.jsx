@@ -1,285 +1,185 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import axios from 'axios';
-import toast from 'react-hot-toast';
-import AdminLayout from '../../features/admin/components/AdminLayout';
-import './DestinationForm.css';
-import { API_URL } from '../../config/api';
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import toast from "react-hot-toast";
+import { http } from "../../config/api";
+import AdminLayout from "../../features/admin/components/AdminLayout";
+import TextField from "../../Components/common/TextField";
+import "./DestinationForm.scss";
+
+const CATEGORIES = ["Mountain", "Nature", "Park", "Beach", "Recommended"]; // the ones the server accepts
+const TEXTS = ["name", "address", "description", "history", "significance"];
+// Lists whose items have several fields
+const LISTS = {
+  activities: { title: "Things to do", add: "Add an activity", fields: [["name", "Name"], ["duration", "How long"], ["description", "Description"], ["image", "Link to a photo"]] },
+  cuisine: { title: "Food", add: "Add a dish", fields: [["name", "Name"], ["description", "Description"], ["image", "Link to a photo"]] },
+};
+const EMPTY = {
+  ...Object.fromEntries(TEXTS.map((k) => [k, ""])),
+  images: [""],
+  category: [],
+  activities: [],
+  cuisine: [],
+  featured: false,
+  latitude: "",
+  longitude: "",
+};
+
+const toForm = (d) => ({
+  ...EMPTY,
+  ...Object.fromEntries(TEXTS.map((k) => [k, d[k] || ""])),
+  images: d.images?.length ? d.images : [""],
+  category: [].concat(d.category || []),
+  activities: d.activities || [],
+  cuisine: d.cuisine || [],
+  featured: Boolean(d.featured),
+  longitude: d.location?.coordinates?.[0] ?? "",
+  latitude: d.location?.coordinates?.[1] ?? "",
+});
+
+// Only what this form edits is sent, so the destination's other details stay as they are.
+const toBody = ({ latitude, longitude, ...f }) => ({
+  ...f,
+  images: f.images.map((x) => x.trim()).filter(Boolean),
+  activities: f.activities.filter((x) => x.name?.trim()),
+  cuisine: f.cuisine.filter((x) => x.name?.trim()),
+  ...(latitude !== "" && longitude !== "" && { location: { type: "Point", coordinates: [Number(longitude), Number(latitude)] } }),
+});
 
 const DestinationForm = () => {
   const navigate = useNavigate();
   const { id } = useParams();
-  const isEditMode = Boolean(id);
-
-  const [formData, setFormData] = useState({
-    name: '',
-    address: '',
-    description: '',
-    history: '',
-    significance: '',
-    images: [''],
-    activities: [{ name: '', description: '', duration: '', image: '' }],
-    cuisine: [{ name: '', description: '', image: '' }],
-    featured: false
-  });
+  const [form, setForm] = useState(id ? null : EMPTY); // null while loading
+  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (isEditMode) {
-      fetchDestination();
-    }
+    if (!id) return undefined;
+    let alive = true;
+    http
+      .get(`/api/v1/destinations/${id}`)
+      .then((r) => alive && setForm(toForm(r.data.data)))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
   }, [id]);
 
-  const fetchDestination = async () => {
-    try {
-      const res = await axios.get(`${API_URL}/api/v1/destinations/${id}`);
-      setFormData(res.data.data);
-    } catch (error) {
-      console.error('Error fetching destination:', error);
-      toast.error('Could not load this destination');
-    }
-  };
+  const title = id ? "Edit destination" : "Add a destination";
+  if (!form) {
+    return (
+      <AdminLayout title={title}>
+        <p className="ad-state">{failed ? "This destination did not load. Reload the page to try again." : "Loading…"}</p>
+      </AdminLayout>
+    );
+  }
 
-  const handleSubmit = async (e) => {
+  const set = (name, value) => setForm((f) => ({ ...f, [name]: value }));
+  const field = (name) => ({ name, value: form[name], onChange: (e) => set(name, e.target.value) });
+  const replaceAt = (name, i, value) => set(name, form[name].map((x, n) => (n === i ? value : x)));
+  const removeAt = (name, i) => set(name, form[name].filter((_, n) => n !== i));
+
+  const submit = async (e) => {
     e.preventDefault();
+    if (saving) return;
+    if ((form.latitude === "") !== (form.longitude === "")) return setError("Fill in both latitude and longitude, or leave both empty");
+    setError("");
+    setSaving(true);
     try {
-      if (isEditMode) {
-        await axios.put(`${API_URL}/api/v1/destinations/${id}`, formData);
-      } else {
-        await axios.post(`${API_URL}/api/v1/destinations`, formData);
-      }
-      toast.success(isEditMode ? 'Destination updated' : 'Destination added');
-      navigate('/admin/destinations');
-    } catch (error) {
-      console.error('Error saving destination:', error);
-      toast.error(error.response?.data?.message || 'Could not save the destination');
+      await (id ? http.put(`/api/v1/destinations/${id}`, toBody(form)) : http.post("/api/v1/destinations", toBody(form)));
+      toast.success(id ? "Destination saved" : "Destination added");
+      navigate("/admin/destinations");
+    } catch (err) {
+      setError(err.response?.data?.message || "The destination was not saved. Please try again.");
+      setSaving(false);
     }
-  };
-
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }));
-  };
-
-  const handleArrayChange = (index, field, subfield, value, arrayName) => {
-    setFormData(prev => {
-      const newArray = [...prev[arrayName]];
-      if (subfield) {
-        newArray[index] = { ...newArray[index], [subfield]: value };
-      } else {
-        newArray[index] = value;
-      }
-      return { ...prev, [arrayName]: newArray };
-    });
-  };
-
-  const addArrayItem = (arrayName, template) => {
-    setFormData(prev => ({
-      ...prev,
-      [arrayName]: [...prev[arrayName], template]
-    }));
-  };
-
-  const removeArrayItem = (arrayName, index) => {
-    setFormData(prev => ({
-      ...prev,
-      [arrayName]: prev[arrayName].filter((_, i) => i !== index)
-    }));
   };
 
   return (
-    <AdminLayout>
-    <div className="destination-form">
-      <h1>{isEditMode ? 'Edit Destination' : 'Add New Destination'}</h1>
-      
-      <form onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label>Name:</label>
-          <input
-            type="text"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-          />
+    <AdminLayout title={title}>
+      <form onSubmit={submit} className="sn-panel sn-form dest-form">
+        <div className="row">
+          <TextField label="Name" required {...field("name")} />
+          <TextField label="District and state" required placeholder="Lower Subansiri, Arunachal Pradesh" {...field("address")} />
+        </div>
+        <div className="row">
+          <TextField label="Latitude" optional type="number" step="any" min={6} max={38} placeholder="27.5880" {...field("latitude")} />
+          <TextField label="Longitude" optional type="number" step="any" min={68} max={98} placeholder="93.8280" {...field("longitude")} />
+        </div>
+        <p className="dest-hint">Without coordinates the place is missing from the map. In Google Maps, right-click the spot to copy them: latitude comes first.</p>
+
+        <TextField label="About" as="textarea" rows={4} required {...field("description")} />
+        <TextField label="History" as="textarea" rows={3} required {...field("history")} />
+        <TextField label="Why it matters" as="textarea" rows={3} required {...field("significance")} />
+
+        <div className="sn-field" role="group" aria-label="Kind of place">
+          <span className="label">Kind of place</span>
+          <div className="sn-chips">
+            {CATEGORIES.map((c) => {
+              const on = form.category.includes(c);
+              return (
+                <button key={c} type="button" className="sn-chip" aria-pressed={on} onClick={() => set("category", on ? form.category.filter((x) => x !== c) : [...form.category, c])}>
+                  {c}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="form-group">
-          <label>Address:</label>
-          <input
-            type="text"
-            name="address"
-            value={formData.address}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label>Description:</label>
-          <textarea
-            name="description"
-            value={formData.description}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label>History:</label>
-          <textarea
-            name="history"
-            value={formData.history}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label>Significance:</label>
-          <textarea
-            name="significance"
-            value={formData.significance}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label>Images:</label>
-          {formData.images.map((image, index) => (
-            <div key={index} className="array-item">
-              <input
-                type="text"
-                value={image}
-                onChange={(e) => handleArrayChange(index, null, null, e.target.value, 'images')}
-                placeholder="Image URL"
-              />
-              <button
-                type="button"
-                onClick={() => removeArrayItem('images', index)}
-                className="remove-button"
-              >
+        <fieldset>
+          <legend>Photos</legend>
+          {form.images.map((src, i) => (
+            <div key={i} className="dest-line">
+              <input className="sn-input" inputMode="url" aria-label={`Link to photo ${i + 1}`} placeholder="https://" value={src} onChange={(e) => replaceAt("images", i, e.target.value)} />
+              <button type="button" className="sn-btn ghost" onClick={() => removeAt("images", i)} aria-label={`Remove photo ${i + 1}`}>
                 Remove
               </button>
             </div>
           ))}
-          <button
-            type="button"
-            onClick={() => addArrayItem('images', '')}
-            className="add-button"
-          >
-            Add Image
+          <button type="button" className="sn-btn ghost small" onClick={() => set("images", [...form.images, ""])}>
+            Add a photo
           </button>
-        </div>
+        </fieldset>
 
-        <div className="form-group">
-          <label>Activities:</label>
-          {formData.activities.map((activity, index) => (
-            <div key={index} className="array-item">
-              <input
-                type="text"
-                value={activity.name}
-                onChange={(e) => handleArrayChange(index, 'activities', 'name', e.target.value, 'activities')}
-                placeholder="Activity Name"
-              />
-              <input
-                type="text"
-                value={activity.description}
-                onChange={(e) => handleArrayChange(index, 'activities', 'description', e.target.value, 'activities')}
-                placeholder="Description"
-              />
-              <input
-                type="text"
-                value={activity.duration}
-                onChange={(e) => handleArrayChange(index, 'activities', 'duration', e.target.value, 'activities')}
-                placeholder="Duration"
-              />
-              <input
-                type="text"
-                value={activity.image}
-                onChange={(e) => handleArrayChange(index, 'activities', 'image', e.target.value, 'activities')}
-                placeholder="Image URL"
-              />
-              <button
-                type="button"
-                onClick={() => removeArrayItem('activities', index)}
-                className="remove-button"
-              >
-                Remove
-              </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={() => addArrayItem('activities', { name: '', description: '', duration: '', image: '' })}
-            className="add-button"
-          >
-            Add Activity
+        {Object.entries(LISTS).map(([name, list]) => (
+          <fieldset key={name}>
+            <legend>{list.title}</legend>
+            {form[name].map((item, i) => (
+              <div key={item._id || i} className="dest-item">
+                <div className="row">
+                  {list.fields.map(([key, label]) => (
+                    <TextField key={key} label={label} value={item[key] || ""} onChange={(e) => replaceAt(name, i, { ...item, [key]: e.target.value })} />
+                  ))}
+                </div>
+                <button type="button" className="sn-btn ghost small" onClick={() => removeAt(name, i)} aria-label={`Remove ${item.name || "this one"}`}>
+                  Remove
+                </button>
+              </div>
+            ))}
+            <button type="button" className="sn-btn ghost small" onClick={() => set(name, [...form[name], {}])}>
+              {list.add}
+            </button>
+          </fieldset>
+        ))}
+
+        <label className="dest-check">
+          <input type="checkbox" checked={form.featured} onChange={(e) => set("featured", e.target.checked)} />
+          Show on the home page
+        </label>
+        {error && (
+          <p className="sn-note bad" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="dest-actions">
+          <button type="submit" className="sn-btn" disabled={saving}>
+            {saving ? "Saving…" : id ? "Save changes" : "Add destination"}
           </button>
-        </div>
-
-        <div className="form-group">
-          <label>Cuisine:</label>
-          {formData.cuisine.map((item, index) => (
-            <div key={index} className="array-item">
-              <input
-                type="text"
-                value={item.name}
-                onChange={(e) => handleArrayChange(index, 'cuisine', 'name', e.target.value, 'cuisine')}
-                placeholder="Cuisine Name"
-              />
-              <input
-                type="text"
-                value={item.description}
-                onChange={(e) => handleArrayChange(index, 'cuisine', 'description', e.target.value, 'cuisine')}
-                placeholder="Description"
-              />
-              <input
-                type="text"
-                value={item.image}
-                onChange={(e) => handleArrayChange(index, 'cuisine', 'image', e.target.value, 'cuisine')}
-                placeholder="Image URL"
-              />
-              <button
-                type="button"
-                onClick={() => removeArrayItem('cuisine', index)}
-                className="remove-button"
-              >
-                Remove
-              </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={() => addArrayItem('cuisine', { name: '', description: '', image: '' })}
-            className="add-button"
-          >
-            Add Cuisine
-          </button>
-        </div>
-
-        <div className="form-group checkbox">
-          <label>
-            <input
-              type="checkbox"
-              name="featured"
-              checked={formData.featured}
-              onChange={handleChange}
-            />
-            Featured Destination
-          </label>
-        </div>
-
-        <div className="form-actions">
-          <button type="submit" className="submit-button">
-            {isEditMode ? 'Update Destination' : 'Create Destination'}
-          </button>
+          <Link to="/admin/destinations" className="sn-btn ghost">
+            Cancel
+          </Link>
         </div>
       </form>
-    </div>
     </AdminLayout>
   );
 };

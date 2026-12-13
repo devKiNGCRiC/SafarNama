@@ -1,224 +1,173 @@
-// src/Pages/Tours/TourListing.jsx
-import React, { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import './TourListing.css';
-import Navbar from '../../../Components/Navbar/Navbar';
-import Sidebar from '../../../Components/Sidebar/Sidebar';
-import Footer from '../../../Components/Footer/Footer';
-import { Calendar, MapPin, Clock, Users } from 'lucide-react';
-import Loader from '../../../Components/Loader/Loader';
-import { API_URL } from '../../../config/api';
-const TourListing = () => {
-  const [tours, setTours] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [filters, setFilters] = useState({
-    month: '',
-    season: '',
-    minPrice: '',
-    maxPrice: '',
-    difficulty: ''
-  });
+import React, { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { SlidersHorizontal } from "lucide-react";
+import { http } from "../../../config/api";
+import Photo from "../../../Components/common/Photo";
+import "./TourListing.scss";
 
-  const location = useLocation();
-  const navigate = useNavigate();
-  const destinationId = new URLSearchParams(location.search).get('destination');
+const MONTHS = Array.from({ length: 12 }, (_, i) => new Date(2024, i).toLocaleString("en-IN", { month: "long" }));
+const EMPTY = { month: "", season: "", minPrice: "", maxPrice: "", difficulty: "" };
+const word = (s) => (s ? s[0] + s.slice(1).toLowerCase() : "");
+import { rupees } from "../../../utils/money";
+
+const nextDate = (tour) => {
+  const dates = (tour.schedule || []).map((s) => new Date(s.date)).filter((d) => d > new Date());
+  return dates.length ? new Date(Math.min(...dates)) : null;
+};
+
+const TourCard = ({ tour: t }) => {
+  const date = nextDate(t);
+  return (
+    <li>
+      <Link to={`/tours/${t._id}`} className="tour-card">
+        <Photo src={t.images?.[0]} />
+        <div>
+          <h2>{t.name}</h2>
+          <p className="tour-card-facts">
+            {[t.destination?.name, t.duration?.days && `${t.duration.days} days`, word(t.difficultyLevel)].filter(Boolean).join(", ")}
+          </p>
+          <p className="tour-card-desc">{t.description}</p>
+        </div>
+        <div className="tour-card-price">
+          <p>
+            <b>{rupees(t.pricing.adult)}</b> per person
+          </p>
+          <p>{date ? `Next: ${date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}` : "No dates yet"}</p>
+        </div>
+      </Link>
+    </li>
+  );
+};
+
+const TourListing = () => {
+  const [params, setParams] = useSearchParams();
+  const destination = params.get("destination");
+  const [tours, setTours] = useState(null); // null while loading
+  const [failed, setFailed] = useState(false);
+  const [filters, setFilters] = useState(EMPTY);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    fetchTours();
-  }, [destinationId, filters]);
+    let alive = true;
+    // wait a moment while a price is being typed
+    const timer = setTimeout(() => {
+      const query = Object.fromEntries(Object.entries({ ...filters, destination }).filter(([, v]) => v));
+      setFailed(false);
+      http
+        .get("/api/v1/tours", { params: query })
+        .then((r) => alive && setTours(r.data.data))
+        .catch(() => alive && setFailed(true));
+    }, 250);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [filters, destination]);
 
-  const fetchTours = async () => {
-    try {
-      setLoading(true);
-
-      // Build query string dynamically based on the filters
-      const queryParams = new URLSearchParams();
-
-      // const queryParams = new URLSearchParams({
-      //   ...filters,
-      //   destination: destinationId || ''
-      // }).toString();
-
-      if (filters.month) queryParams.append('month', filters.month);
-      if (filters.season) queryParams.append('season', filters.season);
-      if (filters.minPrice) queryParams.append('minPrice', filters.minPrice);
-      if (filters.maxPrice) queryParams.append('maxPrice', filters.maxPrice);
-      if (filters.difficulty) queryParams.append('difficulty', filters.difficulty);
-      if (destinationId) queryParams.append('destination', destinationId);
-
-      // const response = await axios.get(`${API_URL}/api/v1/tours?${queryParams.toString()}`);
-      const queryString = queryParams.toString();
-        const url = queryString ? `${API_URL}/api/v1/tours?${queryString}` : `${API_URL}/api/v1/tours`;
-
-        const response = await axios.get(url);
-
-      if (response.data.success) {
-        setTours(response.data.data);
-      }
-    } catch (error) {
-      setError(error.response?.data?.message || 'Failed to fetch tours');
-    } finally {
-      setLoading(false);
-    }
+  const set = (name) => (e) => setFilters((f) => ({ ...f, [name]: e.target.value }));
+  const used = Object.values(filters).filter(Boolean).length;
+  const clear = () => {
+    setFilters(EMPTY);
+    if (destination) setParams({});
   };
 
-  const handleFilterChange = (name, value) => {
-    setFilters(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
-  const formatDate = (date) => {
-    return new Date(date).toLocaleDateString('en-US', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    });
-  };
-
-  if (loading) {
-    return <div className="loading">Loading tours... <Loader/> </div>;
-  }
-
-  if (error) {
-    return <div className="error">{error}</div>;
+  let content;
+  if (failed) {
+    content = (
+      <div className="sn-state" role="alert">
+        <h2>The tours did not load</h2>
+        <p>Check your connection, then try again.</p>
+        <button type="button" className="sn-btn" onClick={() => setFilters((f) => ({ ...f }))}>
+          Try again
+        </button>
+      </div>
+    );
+  } else if (tours === null) {
+    content = <div className="sn-skel" style={{ height: 420 }} role="status" aria-label="Loading tours" />;
+  } else if (tours.length === 0) {
+    content = (
+      <div className="sn-state">
+        <h2>No tours match</h2>
+        <p>Try another month or a wider price range, or plan the trip yourself.</p>
+        <Link to="/itinerary" className="sn-btn">
+          Plan a trip
+        </Link>
+      </div>
+    );
+  } else {
+    content = (
+      <ul className="tour-list">
+        {tours.map((t) => (
+          <TourCard key={t._id} tour={t} />
+        ))}
+      </ul>
+    );
   }
 
   return (
-    <>
-      <Navbar />
-      <Sidebar />
-      <div className="tour-listing-container">
-        <div className="filter-section">
-          <h2>Filter Tours</h2>
-          
-          <div className="filter-group">
-            <label>Month</label>
-            <select 
-              value={filters.month}
-              onChange={(e) => handleFilterChange('month', e.target.value)}
-            >
-              <option value="">All Months</option>
-              {Array.from({ length: 12 }, (_, i) => i + 1).map(month => (
-                <option key={month} value={month}>
-                  {new Date(2024, month - 1).toLocaleString('default', { month: 'long' })}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="filter-group">
-            <label>Season</label>
-            <select
-              value={filters.season}
-              onChange={(e) => handleFilterChange('season', e.target.value)}
-            >
-              <option value="">All Seasons</option>
-              <option value="SPRING">Spring</option>
-              <option value="SUMMER">Summer</option>
-              <option value="AUTUMN">Autumn</option>
-              <option value="WINTER">Winter</option>
-            </select>
-          </div>
-
-          <div className="filter-group">
-            <label>Price Range</label>
-            <div className="price-inputs">
-              <input
-                type="text"
-                placeholder="Min"
-                value={filters.minPrice}
-                onChange={(e) => handleFilterChange('minPrice', e.target.value)}
-              />
-              <input
-                type="text"
-                placeholder="Max"
-                value={filters.maxPrice}
-                onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="filter-group">
-            <label>Difficulty</label>
-            <select
-              value={filters.difficulty}
-              onChange={(e) => handleFilterChange('difficulty', e.target.value)}
-            >
-              <option value="">All Levels</option>
-              <option value="EASY">Easy</option>
-              <option value="MODERATE">Moderate</option>
-              <option value="CHALLENGING">Challenging</option>
-              <option value="DIFFICULT">Difficult</option>
-            </select>
-          </div>
+    <div className="sn-wrap sn-page">
+      <header className="sn-head">
+        <div>
+          <h1>Tours</h1>
+          <p>Trips you can join, with dates, prices and a day-by-day plan.</p>
         </div>
+        <button type="button" className="sn-btn ghost tour-filter-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          <SlidersHorizontal size={20} aria-hidden="true" /> Filters{used > 0 && ` (${used})`}
+        </button>
+      </header>
 
-        <div className="tours-grid">
-          {tours.length === 0 ? (
-            <div className="no-tours">
-              <h3>No tours available for the selected criteria</h3>
-              <p>Try adjusting your filters or check back later for new tours.</p>
-            </div>
-          ) : (
-            tours.map(tour => (
-              <div key={tour._id} className="tour-card">
-                <div className="tour-image">
-                  <img src={tour.images[0]} alt={tour.name} />
-                  <span className="tour-difficulty" data-difficulty={tour.difficultyLevel}>
-                    {tour.difficultyLevel}
-                  </span>
-                </div>
-
-                <div className="tour-content">
-                  <h3>{tour.name}</h3>
-                  <p className="tour-destination">
-                    <MapPin size={16} />
-                    {tour.destination?.name}
-                  </p>
-                  
-                  <div className="tour-details">
-                    <div className="detail-item">
-                      <Clock size={16} />
-                      <span>{tour.duration.days} Days</span>
-                    </div>
-                    <div className="detail-item">
-                      <Users size={16} />
-                      <span>Max {tour.schedule[0]?.maxParticipants} people</span>
-                    </div>
-                    <div className="detail-item">
-                      <Calendar size={16} />
-                      <span>{formatDate(tour.schedule[0]?.date)}</span>
-                    </div>
-                  </div>
-
-                  <p className="tour-description">
-                    {tour.description.substring(0, 150)}...
-                  </p>
-
-                  <div className="tour-footer">
-                    <div className="tour-price">
-                      <span className="price">₹{tour.pricing.adult}</span>
-                      <span className="per-person">per person</span>
-                    </div>
-                    <button 
-                      className="view-details-btn"
-                      onClick={() => navigate(`/tours/${tour._id}`)}
-                    >
-                      View Details
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))
-          )}
+      <div className={`tour-filters ${open ? "open" : ""}`}>
+        <div className="sn-field">
+          <label htmlFor="t-month">Month</label>
+          <select id="t-month" className="sn-input" value={filters.month} onChange={set("month")}>
+            <option value="">Any month</option>
+            {MONTHS.map((m, i) => (
+              <option key={m} value={i + 1}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="sn-field">
+          <label htmlFor="t-season">Season</label>
+          <select id="t-season" className="sn-input" value={filters.season} onChange={set("season")}>
+            <option value="">Any season</option>
+            {["SPRING", "SUMMER", "AUTUMN", "WINTER"].map((s) => (
+              <option key={s} value={s}>
+                {word(s)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="sn-field">
+          <label htmlFor="t-level">Difficulty</label>
+          <select id="t-level" className="sn-input" value={filters.difficulty} onChange={set("difficulty")}>
+            <option value="">Any level</option>
+            {["EASY", "MODERATE", "CHALLENGING", "DIFFICULT"].map((s) => (
+              <option key={s} value={s}>
+                {word(s)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="sn-field" role="group" aria-labelledby="t-price">
+          <span className="label" id="t-price">
+            Price per person (₹)
+          </span>
+          <div className="tour-price">
+            <input className="sn-input" type="number" min="0" inputMode="numeric" aria-label="Lowest price" placeholder="From" value={filters.minPrice} onChange={set("minPrice")} />
+            <input className="sn-input" type="number" min="0" inputMode="numeric" aria-label="Highest price" placeholder="To" value={filters.maxPrice} onChange={set("maxPrice")} />
+          </div>
         </div>
       </div>
-      <Footer />
-    </>
+
+      {(used > 0 || destination) && (
+        <button type="button" className="sn-link tour-clear" onClick={clear}>
+          Show all tours
+        </button>
+      )}
+      {content}
+    </div>
   );
 };
 

@@ -15,7 +15,6 @@ export const loginUser = (credentials) => async (dispatch) => {
     try {
         
         const data  = await authApi.login(credentials);
-        console.log('Login response data:', data); // Debug log
 
         if (data && data.token) {
             dispatch(loginSuccess({
@@ -30,7 +29,6 @@ export const loginUser = (credentials) => async (dispatch) => {
         // dispatch(loginSuccess({ ...data, authType: 'local' }));
         // return { success: true, data };
     } catch (error) {
-        console.error('Login error:', error); // Debug log
         dispatch(loginFailure(error.message));
         return { success: false, error: error.message };
     }
@@ -41,7 +39,6 @@ export const registerUser = (userData) => async (dispatch) => {
     try {
         
         const data = await authApi.register(userData);
-        console.log('Registration response data:', data);
 
         if (data && data.success) {
             dispatch(registerSuccess(data));
@@ -69,7 +66,6 @@ export const logoutUser = () => async (dispatch) => {
 
         return { success: true, message: "Logged out successfully" };
     } catch (error) {
-        console.error('Logout error:', error);
         return { success: false, error: error.message };
     }
 };

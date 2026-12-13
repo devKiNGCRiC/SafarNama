@@ -36,7 +36,7 @@ const ProfileRail = () => {
           <Compass size={18} /> Explore
         </NavLink>
         <NavLink to="/safargram/saved" className={active}>
-          <Bookmark size={18} /> Bucket List
+          <Bookmark size={18} /> Bucket list
         </NavLink>
         <Link to={`/profile/${me.username}`}>
           <User size={18} /> My posts

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { MapPin } from "lucide-react";
+import { ArrowLeft, MapPin } from "lucide-react";
 import { getDestination, getDestinationPosts } from "../api";
 import PagedPostGrid from "../components/PagedPostGrid";
 import SafarLayout from "../components/SafarLayout";
@@ -24,9 +24,11 @@ const DestinationPostsPage = () => {
   return (
     <SafarLayout grid>
       <div className="sg-title">
-        <Link to="/safargram">←</Link>
-        <h2><MapPin size={20} /> {name || "Destination"}</h2>
-        <Link to={`/destinations/${id}`}>View destination</Link>
+        <Link to="/safargram" className="sn-iconbtn" aria-label="Back to the feed">
+          <ArrowLeft size={22} />
+        </Link>
+        <h1><MapPin size={24} aria-hidden="true" /> {name || "Destination"}</h1>
+        <Link to={`/destinations/${id}`} className="sn-link">View destination</Link>
       </div>
       <PagedPostGrid
         fetchPage={(cursor) => getDestinationPosts(id, cursor)}

@@ -1,0 +1,76 @@
+.place-grid {
+  display: grid;
+  gap: var(--s-6) var(--s-5);
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+}
+// Photo on top; the stone stands at the foot of it, with the name beside it.
+.place-card {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  column-gap: var(--s-4);
+  align-content: start;
+  &.no-stone {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  h3 {
+    transition: color 0.15s;
+  }
+  &:hover h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+}
+.place-photo {
+  grid-column: 1 / -1;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--r-lg);
+}
+.place-stone {
+  width: 84px;
+  min-height: 108px;
+  margin: -56px 0 0 var(--s-3);
+  font-size: 0.8125rem;
+  border: 2px solid var(--pine);
+  z-index: 1;
+}
+.place-text {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding-top: var(--s-3);
+}
+.place-where {
+  color: var(--ink-soft);
+  font-size: var(--t-sm);
+}
+.place-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--t-sm);
+  color: var(--ink-soft);
+  svg {
+    color: var(--yellow-deep);
+  }
+  b {
+    color: var(--ink);
+  }
+}
+
+.start-city {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  label {
+    font-size: var(--t-sm);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .sn-input {
+    width: auto;
+    min-height: 44px;
+  }
+}

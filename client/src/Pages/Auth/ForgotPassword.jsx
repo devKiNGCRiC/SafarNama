@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { forgotPassword } from "../../api/authRequest";
-import "./PasswordPages.scss";
+import AuthShell from "../../Components/Auth/AuthShell";
+import TextField from "../../Components/common/TextField";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
@@ -12,7 +13,7 @@ const ForgotPassword = () => {
     e.preventDefault();
     const value = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      setError("Please enter a valid email address.");
+      setError("Enter your full email address");
       return;
     }
     setError("");
@@ -26,41 +27,36 @@ const ForgotPassword = () => {
     }
   };
 
-  return (
-    <div className="pw-page">
-      <div className="pw-card">
-        <h1>Forgot your password?</h1>
+  if (status === "sent") {
+    return (
+      <AuthShell title="Check your email">
+        <div className="sn-form">
+          <p className="sn-note" role="status">
+            If an account exists for <b>{email.trim()}</b>, we have sent a link to reset the password. It works for 1 hour.
+          </p>
+          <p className="auth-intro">Nothing there? Look in spam, or try again in a few minutes.</p>
+          <Link to="/auth" className="sn-btn wide">
+            Back to log in
+          </Link>
+        </div>
+      </AuthShell>
+    );
+  }
 
-        {status === "sent" ? (
-          <>
-            <p className="pw-ok">
-              If an account exists for <strong>{email.trim()}</strong>, we have sent a link to reset the password.
-              It stays valid for 1 hour.
-            </p>
-            <p className="pw-hint">Nothing in your inbox? Check spam, or try again in a few minutes.</p>
-            <Link to="/auth" className="pw-btn">Back to sign in</Link>
-          </>
-        ) : (
-          <form onSubmit={submit} noValidate>
-            <p>Enter the email address you signed up with and we will send you a reset link.</p>
-            <label htmlFor="pw-email">Email</label>
-            <input
-              id="pw-email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-            />
-            {error && <div className="pw-error">{error}</div>}
-            <button className="pw-btn" disabled={status === "sending"}>
-              {status === "sending" ? "Sending…" : "Send reset link"}
-            </button>
-            <Link to="/auth" className="pw-link">Back to sign in</Link>
-          </form>
-        )}
-      </div>
-    </div>
+  return (
+    <AuthShell title="Forgot your password?" intro="Enter the email you signed up with and we will send you a reset link.">
+      <form onSubmit={submit} className="sn-form" noValidate>
+        <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
+        <button type="submit" className="sn-btn wide" disabled={status === "sending"}>
+          {status === "sending" ? "Sending…" : "Send reset link"}
+        </button>
+        <div className="auth-row">
+          <Link to="/auth" className="sn-link">
+            Back to log in
+          </Link>
+        </div>
+      </form>
+    </AuthShell>
   );
 };
 

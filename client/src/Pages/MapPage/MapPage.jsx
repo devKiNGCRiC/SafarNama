@@ -1,11 +1,6 @@
-import EcoMap from '../../Components/Map/EcoMap';
+import React from "react";
+import EcoMap from "../../Components/Map/EcoMap";
 
-const MapPage = () => {
-    return (
-        <div className="map-page">
-            <EcoMap />
-        </div>
-    );
-};
+const MapPage = () => <EcoMap />;
 
 export default MapPage;

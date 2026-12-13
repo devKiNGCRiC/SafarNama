@@ -1,231 +1,252 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { MapPin, Calendar, Users } from 'lucide-react';
-import './TourDetail.css';
-import Navbar from '../../../Components/Navbar/Navbar';
-import Footer from '../../../Components/Footer/Footer';
-import {AlertCircle} from 'lucide-react';
-import Sidebar from '../../../Components/Sidebar/Sidebar';
-import { API_URL } from '../../../config/api';
-import { BOOKING_ENABLED } from '../../../config/features';
-import ReviewsSection from '../../../features/reviews/components/ReviewsSection';
-const TourDetail = () => {
-  const [tour, setTour] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [selectedDate, setSelectedDate] = useState('');
-  const [participants, setParticipants] = useState(1);
-  const [totalPrice, setTotalPrice] = useState(0);
-  const { id } = useParams();
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
+import toast from "react-hot-toast";
+import { Minus, Plus } from "lucide-react";
+import { http } from "../../../config/api";
+import { BOOKING_ENABLED } from "../../../config/features";
+import Loader from "../../../Components/Loader/Loader";
+import Photo from "../../../Components/common/Photo";
+import ReviewsSection from "../../../features/reviews/components/ReviewsSection";
+import "./TourDetail.scss";
+
+import { rupees } from "../../../utils/money";
+const word = (s) => (s ? s[0] + s.slice(1).toLowerCase() : "");
+const formatDate = (d) => new Date(d).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+
+const Cost = ({ tour }) => {
+  const [date, setDate] = useState("");
+  const [people, setPeople] = useState(1);
+  const { isAuthenticated } = useSelector((state) => state.auth);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchTourDetails();
-  }, [id]);
+  const spots = (s) => s.maxParticipants - (s.bookedParticipants || 0);
+  const dates = (tour.schedule || []).filter((s) => new Date(s.date) > new Date());
+  const chosen = dates.find((s) => s.date === date);
+  // before a date is chosen, or when none is listed, the calculator is not limited by one date
+  const most = chosen ? spots(chosen) : dates.length ? Math.max(...dates.map(spots)) : 50;
+  const group = tour.pricing.groupDiscount;
+  const hasGroup = group?.minPeople && group?.percentage;
+  const base = tour.pricing.adult * people;
+  const off = hasGroup && people >= group.minPeople ? (base * group.percentage) / 100 : 0;
 
-  useEffect(() => {
-    if (tour) {
-      calculatePrice();
-    }
-  }, [participants, tour]);
-
-  const fetchTourDetails = async () => {
-    try {
-      const response = await axios.get(`${API_URL}/api/v1/tours/${id}`);
-      if (response.data.success) {
-        setTour(response.data.data);
-      }
-    } catch (error) {
-      console.error('Error fetching tour:', error);
-    } finally {
-      setLoading(false);
-    }
+  const pickDate = (e) => {
+    const next = dates.find((s) => s.date === e.target.value);
+    setDate(e.target.value);
+    if (next) setPeople((n) => Math.max(1, Math.min(n, spots(next))));
   };
 
-  const calculatePrice = () => {
-    if (!tour) return;
-  
-    let price = tour.pricing.adult * participants;
-    
-    // Apply group discount if applicable
-    if (tour.pricing.groupDiscount && participants >= tour.pricing.groupDiscount.minPeople) {
-      const discount = price * (tour.pricing.groupDiscount.percentage / 100);
-      price -= discount;
-    }
-  
-    setTotalPrice(price);
-  };
-
-  const handleBookNow = () => {
-    if (!selectedDate) {
-      alert('Please select a tour date');
+  const book = () => {
+    if (!date) {
+      toast.error("Choose a date first");
       return;
     }
-  
-    const token = localStorage.getItem('token');
-    if (!token) {
-      alert('Please login to book a tour');
-      navigate('/auth', { state: { from: `/tours/${id}` } });
+    if (!isAuthenticated) {
+      toast.error("Log in to book this tour");
+      navigate("/auth", { state: { from: { pathname: `/tours/${tour._id}` } } });
       return;
     }
-  
-    // Create complete booking data
-    const bookingData = {
-      tourId: id,
-      tourName: tour.name, // Ensure tour name is passed
-      selectedDate,
-      participants,
-      totalPrice,
-      image: tour.images[0],
-      destination: tour.destination.name,
-      duration: tour.duration.days,
-      pricing: tour.pricing,
-      userEmail: localStorage.getItem('userEmail'),
-      userId: localStorage.getItem('userId')
-    };
-  
-    console.log('Passing booking data:', bookingData);
-  
-    navigate('/booking', {
-      state: bookingData
+    navigate("/booking", {
+      state: {
+        tourId: tour._id,
+        tourName: tour.name,
+        selectedDate: date,
+        participants: people,
+        totalPrice: base - off,
+        image: tour.images[0],
+        destination: tour.destination?.name,
+        duration: tour.duration.days,
+        pricing: tour.pricing,
+        userEmail: localStorage.getItem("userEmail"),
+        userId: localStorage.getItem("userId"),
+      },
     });
   };
 
-  if (loading) return <div className="loading">Loading tour details...</div>;
-  if (!tour) return <div className="not-found">Tour not found</div>;
+  return (
+    <aside className="sn-panel tour-cost">
+      <h2>What it costs</h2>
+      <p className="tour-cost-price">
+        <b>{rupees(tour.pricing.adult)}</b> per person
+      </p>
+      <div className="sn-field">
+        <label htmlFor="tour-date">Date</label>
+        <select id="tour-date" className="sn-input" value={date} onChange={pickDate} disabled={!dates.length}>
+          <option value="">{dates.length ? "Choose a date" : "No dates yet"}</option>
+          {dates.map((s) => (
+            <option key={s.date} value={s.date} disabled={spots(s) < 1}>
+              {formatDate(s.date)} ({spots(s) < 1 ? "full" : `${spots(s)} places left`})
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="sn-field">
+        <span className="label">People</span>
+        <div className="tour-people">
+          <button type="button" className="sn-btn ghost" aria-label="One person fewer" disabled={people <= 1} onClick={() => setPeople((n) => n - 1)}>
+            <Minus size={20} />
+          </button>
+          <output aria-live="polite">{people}</output>
+          <button type="button" className="sn-btn ghost" aria-label="One person more" disabled={people >= most} onClick={() => setPeople((n) => n + 1)}>
+            <Plus size={20} />
+          </button>
+        </div>
+        {hasGroup && !off && (
+          <small>
+            {group.percentage}% off for groups of {group.minPeople} or more
+          </small>
+        )}
+      </div>
+      <dl className="tour-sum">
+        <div>
+          <dt>
+            {people} × {rupees(tour.pricing.adult)}
+          </dt>
+          <dd>{rupees(base)}</dd>
+        </div>
+        {off > 0 && (
+          <div>
+            <dt>Group discount, {group.percentage}%</dt>
+            <dd>−{rupees(off)}</dd>
+          </div>
+        )}
+        <div className="total">
+          <dt>Total</dt>
+          <dd>{rupees(base - off)}</dd>
+        </div>
+      </dl>
+      {BOOKING_ENABLED ? (
+        <button type="button" className="sn-btn wide" onClick={book}>
+          Book this tour
+        </button>
+      ) : (
+        <p className="tour-soon">
+          Online booking is not open yet. <Link to="/contact-Us" className="sn-link">Write to us</Link> to ask about this tour.
+        </p>
+      )}
+    </aside>
+  );
+};
+
+const Bullets = ({ title, items }) =>
+  items?.length > 0 && (
+    <div>
+      <h2>{title}</h2>
+      <ul className="tour-bullets">
+        {items.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
+    </div>
+  );
+
+const TourDetail = () => {
+  const { id } = useParams();
+  const [tour, setTour] = useState(null);
+  const [problem, setProblem] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    setTour(null);
+    setProblem(false);
+    http
+      .get(`/api/v1/tours/${id}`)
+      .then((r) => alive && setTour(r.data.data))
+      .catch(() => alive && setProblem(true));
+    return () => {
+      alive = false;
+    };
+  }, [id]);
+
+  if (problem) {
+    return (
+      <div className="sn-wrap sn-page">
+        <div className="sn-state" role="alert">
+          <h1>We could not open this tour</h1>
+          <p>It may have ended, or the link is incomplete.</p>
+          <Link to="/tours" className="sn-btn">
+            See all tours
+          </Link>
+        </div>
+      </div>
+    );
+  }
+  if (!tour) return <Loader />;
+
+  const { days, nights } = tour.duration || {};
+  const facts = [
+    ["Length", days && `${days} days${nights ? `, ${nights} nights` : ""}`],
+    ["Group", tour.schedule?.[0]?.maxParticipants && `Up to ${tour.schedule[0].maxParticipants} people`],
+    ["Level", word(tour.difficultyLevel)],
+    ["Starts from", tour.startingLocation],
+    ["Season", tour.season === "ALL" ? "All year" : word(tour.season)],
+  ].filter(([, v]) => v);
 
   return (
-    <>
-      <Navbar />
-      <Sidebar />
-      <div className="tour-detail-container">
-        {/* Hero Section */}
-        <div className="tour-hero">
-          <img src={tour.images[0]} alt={tour.name} className="tour-image"/>
-          <div className="hero-content">
-            <h1>{tour.name}</h1>
-            <p className="destination-name">
-              <MapPin size={16} />
-              {tour.destination.name}
-            </p>
-          </div>
-        </div>
-
-        <div className="tour-content">
-          {/* Tour Information */}
-          <div className="tour-info">
-            <div className="description-section">
-              <h2>About This Tour</h2>
-              <p>{tour.description}</p>
-            </div>
-
-            <div className="details-section">
-              <h2>Tour Details</h2>
-              <div className="details-grid">
-                <div className="detail-item">
-                  <Calendar size={20} />
-                  <p>Duration: {tour.duration.days} Days</p>
-                </div>
-                <div className="detail-item">
-                  <Users size={20} />
-                  <p>Group Size: Up to {tour.schedule[0]?.maxParticipants} people</p>
-                </div>
+    <article className="sn-wrap sn-page tour">
+      <nav className="sn-crumbs" aria-label="Breadcrumb">
+        <Link to="/tours">Tours</Link>
+        <span aria-hidden="true">/</span>
+        <span>{tour.name}</span>
+      </nav>
+      <h1>{tour.name}</h1>
+      {tour.destination?.name && (
+        <p className="tour-where">
+          In{" "}
+          <Link to={`/destinations/${tour.destination._id}`} className="sn-link">
+            {tour.destination.name}
+          </Link>
+        </p>
+      )}
+      <Photo src={tour.images?.[0]} alt={tour.name} className="tour-photo" loading="eager" />
+      <div className="tour-body">
+        <div className="tour-main">
+          <dl className="tour-facts">
+            {facts.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
               </div>
-            </div>
-
-            {tour.itinerary && (
-              <div className="itinerary-section">
-                <h2>Itinerary</h2>
-                {tour.itinerary.map((day, index) => (
-                  <div key={index} className="itinerary-day">
-                    <h3>Day {day.day}</h3>
-                    <p>{day.description}</p>
-                  </div>
+            ))}
+          </dl>
+          <section>
+            <h2>About this tour</h2>
+            <p className="tour-prose">{tour.description}</p>
+          </section>
+          <Bullets title="Highlights" items={tour.highlights} />
+          {tour.itinerary?.length > 0 && (
+            <section>
+              <h2>Day by day</h2>
+              <ol className="tour-days">
+                {tour.itinerary.map((day) => (
+                  <li key={day.day}>
+                    <span className="sn-stone" aria-hidden="true">
+                      <span className="cap">Day</span>
+                      <span className="body">
+                        <span className="num">{day.day}</span>
+                      </span>
+                    </span>
+                    <div>
+                      <h3 className={day.title ? "" : "sn-sr"}>{day.title || `Day ${day.day}`}</h3>
+                      <p>{day.description}</p>
+                    </div>
+                  </li>
                 ))}
-              </div>
-            )}
-          </div>
-
-          {/* Booking Section */}
-          <div className="booking-section">
-            <div className="booking-card">
-              <h2>{BOOKING_ENABLED ? "Book This Tour" : "Tour price"}</h2>
-              <div className="price-info">
-                <span className="price">₹{tour.pricing.adult}</span>
-                <span>per person</span>
-              </div>
-
-              <div className="booking-form">
-                <div className="form-group">
-                  <label>Select Date</label>
-                  <select 
-                    value={selectedDate} 
-                    onChange={(e) => setSelectedDate(e.target.value)}
-                  >
-                    <option value="">Choose a date</option>
-                    {tour.schedule
-                      .filter(s => new Date(s.date) > new Date())
-                      .map((schedule, index) => (
-                        <option key={index} value={schedule.date}>
-                          {new Date(schedule.date).toLocaleDateString()}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-
-                <div className="form-group">
-                  <label>Number of Participants</label>
-                  <div className="participants-input">
-                    <button onClick={() => setParticipants(p => Math.max(1, p - 1))}>-</button>
-                    <span>{participants}</span>
-                    <button onClick={() => setParticipants(p => p + 1)}>+</button>
-                  </div>
-                </div>
-
-                {tour.pricing.groupDiscount && (
-                    <div className="group-discount-info">
-                      <AlertCircle size={16} />
-                      <p>
-                        Group discount of {tour.pricing.groupDiscount.percentage}% available for groups of {tour.pricing.groupDiscount.minPeople}+ people
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="price-breakdown">
-                    <div className="price-row">
-                      <span>Base Price ({participants} × ₹{tour.pricing.adult})</span>
-                      <span>₹{tour.pricing.adult * participants}</span>
-                    </div>
-                    
-                    {tour.pricing.groupDiscount && 
-                    participants >= tour.pricing.groupDiscount.minPeople && (
-                      <div className="price-row discount">
-                        <span>Group Discount ({tour.pricing.groupDiscount.percentage}%)</span>
-                        <span>-₹{(tour.pricing.adult * participants * tour.pricing.groupDiscount.percentage / 100).toFixed(2)}</span>
-                      </div>
-                    )}
-
-                    <div className="price-row total">
-                      <span>Total Price</span>
-                      <span>₹{totalPrice}</span>
-                    </div>
-                  </div>
-
-                {BOOKING_ENABLED ? (
-                  <button className="book-button" onClick={handleBookNow}>
-                    Book Now
-                  </button>
-                ) : (
-                  <p className="booking-soon">Online booking is opening soon.</p>
-                )}
-              </div>
-            </div>
-          </div>
+              </ol>
+            </section>
+          )}
+          {(tour.includes?.length > 0 || tour.excludes?.length > 0) && (
+            <section className="tour-two">
+              <Bullets title="Included" items={tour.includes} />
+              <Bullets title="Not included" items={tour.excludes} />
+            </section>
+          )}
+          <Bullets title="What you need" items={tour.prerequisites} />
         </div>
-        <ReviewsSection kind="tour" targetId={id} />
+        <Cost tour={tour} />
       </div>
-      <Footer />
-    </>
+      <ReviewsSection kind="tour" targetId={id} />
+    </article>
   );
 };
 

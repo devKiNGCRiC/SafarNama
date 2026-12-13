@@ -319,7 +319,7 @@ const ThreadView = ({ conversationId, onBack, headerExtra }) => {
             {loadingOlder ? "Loading…" : "Load older messages"}
           </button>
         )}
-        {messages.length === 0 && <div className="chat-empty">Say hello 👋</div>}
+        {messages.length === 0 && <div className="chat-empty">No messages yet. Say hello.</div>}
 
         {messages.map((m, i) => {
           const prev = messages[i - 1];

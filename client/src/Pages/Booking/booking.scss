@@ -1,0 +1,66 @@
+// Booking, payment, confirmation and booking history.
+.booking {
+  display: grid;
+  gap: var(--s-5);
+  align-items: start;
+  h2 {
+    font-size: var(--t-lg);
+  }
+}
+.booking-facts {
+  margin-top: var(--s-3);
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-block: var(--s-2);
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    color: var(--ink-soft);
+  }
+  dd {
+    font-weight: 600;
+    text-align: right;
+  }
+  .total dd {
+    font-size: var(--t-lg);
+    font-weight: 700;
+  }
+}
+.booking-check {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 44px;
+  input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--pine);
+  }
+}
+.booking-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-5);
+  padding-block: var(--s-4);
+  border-top: 1px solid var(--line);
+  h2 {
+    font-size: var(--t-lg);
+  }
+  p {
+    color: var(--ink-soft);
+  }
+}
+.booking-side {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+@media (min-width: 900px) {
+  .booking {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+}

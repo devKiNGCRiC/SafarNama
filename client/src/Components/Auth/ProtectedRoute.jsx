@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import Loader from '../Loader/Loader';
 
 // Sends logged-out visitors to sign-in and remembers the page they wanted, so that
 // after logging in they land there instead of on the home page.
@@ -9,7 +10,7 @@ const ProtectedRoute = ({ children }) => {
     const location = useLocation();
 
     if (loading) {
-        return <div>Loading...</div>;
+        return <Loader />;
     }
 
     if (!isAuthenticated) {

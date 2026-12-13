@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Camera } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { fullName } from '../../../features/profile/utils/profileLinks';
-import './ProfileHeader.scss';
 
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_MB = 5;
@@ -17,7 +16,7 @@ const ProfileHeader = ({ user, profile, counts, isOwnProfile, onUpdateProfilePic
         const file = event.target.files?.[0];
         event.target.value = ''; // lets the same file be chosen again later
         if (!file) return;
-        if (!PHOTO_TYPES.includes(file.type)) return toast.error('Please upload a JPG, PNG or WEBP photo');
+        if (!PHOTO_TYPES.includes(file.type)) return toast.error('Choose a JPG, PNG or WebP photo');
         if (file.size > MAX_MB * 1024 * 1024) return toast.error(`The photo must be smaller than ${MAX_MB} MB`);
 
         setBusy((b) => ({ ...b, [field]: true }));
@@ -45,7 +44,7 @@ const ProfileHeader = ({ user, profile, counts, isOwnProfile, onUpdateProfilePic
                     <label className="pf-cover-edit" title="Change cover photo">
                         <input type="file" accept={PHOTO_TYPES.join(',')} hidden disabled={busy.cover}
                             onChange={(e) => upload(e, 'cover', onUpdateCoverPhoto, 'Cover photo updated')} />
-                        <Camera size={16} /> <span>{busy.cover ? 'Uploading…' : 'Change cover'}</span>
+                        <Camera size={18} aria-hidden="true" /> <span>{busy.cover ? 'Uploading…' : 'Change cover'}</span>
                     </label>
                 )}
             </div>
@@ -57,8 +56,8 @@ const ProfileHeader = ({ user, profile, counts, isOwnProfile, onUpdateProfilePic
                         <label className="pf-avatar-edit" title="Change profile picture">
                             <input type="file" accept={PHOTO_TYPES.join(',')} hidden disabled={busy.avatar}
                                 onChange={(e) => upload(e, 'avatar', onUpdateProfilePicture, 'Profile picture updated')} />
-                            <Camera size={15} />
-                            <span className="sr-only">Change profile picture</span>
+                            <Camera size={18} aria-hidden="true" />
+                            <span className="sn-sr">Change profile picture</span>
                         </label>
                     )}
                     {busy.avatar && <span className="pf-avatar-busy" aria-label="Uploading" />}
@@ -67,8 +66,7 @@ const ProfileHeader = ({ user, profile, counts, isOwnProfile, onUpdateProfilePic
                 <div className="pf-identity">
                     <h1>{displayName}</h1>
                     <p className="pf-handle">@{user?.username}</p>
-                    {profile?.bio && <p className="pf-bio">{profile.bio}</p>}
-                    <ul className="pf-stats">
+                                        <ul className="pf-stats">
                         <li><b>{counts?.posts || 0}</b> <span>Posts</span></li>
                         <li><b>{profile?.followers?.length || 0}</b> <span>Followers</span></li>
                         <li><b>{profile?.following?.length || 0}</b> <span>Following</span></li>
@@ -76,6 +74,7 @@ const ProfileHeader = ({ user, profile, counts, isOwnProfile, onUpdateProfilePic
                 </div>
 
                 <div className="pf-actions">{children}</div>
+                {profile?.bio && <p className="pf-bio">{profile.bio}</p>}
             </div>
         </header>
     );

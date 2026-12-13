@@ -1,546 +1,187 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import axios from "axios";
-import {
-  FiMapPin,
-  FiStar,
-  FiSearch,
-  FiFilter,
-  FiDollarSign,
-  FiClock,
-  FiTrendingUp,
-  FiCalendar,
-} from "react-icons/fi";
-import { BiTrendingUp } from "react-icons/bi";
-import { TbMountain } from "react-icons/tb";
-import "./AllDestination.css";
-import Navbar from "../../Components/Navbar/Navbar";
-import Footer from "../../Components/Footer/Footer";
-import { API_URL } from '../../config/api';
+import { Map, Search, SlidersHorizontal } from "lucide-react";
+import { http } from "../../config/api";
+import { kmFrom } from "../../utils/distance";
+import useStartCity from "../../hooks/useStartCity";
+import DestinationCard from "../../Components/Place/DestinationCard";
+import StartCity from "../../Components/Place/StartCity";
+import "./AllDestination.scss";
+
+const CATEGORIES = ["All", "Recommended", "Mountain", "Nature", "Park", "Beach"];
+const SEASONS = ["Spring", "Summer", "Monsoon", "Autumn", "Winter"];
+
+const SORTS = {
+  popular: ["Most reviewed", (a, b) => (b.reviewCount || 0) - (a.reviewCount || 0) || (b.rating || 0) - (a.rating || 0)],
+  rating: ["Highest rated", (a, b) => (b.reviewAverage || 0) - (a.reviewAverage || 0) || (b.reviewCount || 0) - (a.reviewCount || 0)],
+  nearest: ["Nearest first", (a, b, city) => (kmFrom(city, a) ?? 1e9) - (kmFrom(city, b) ?? 1e9)],
+  newest: ["Newest first", (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)],
+  name: ["Name, A to Z", (a, b) => a.name.localeCompare(b.name)],
+};
+
+const has = (text, part) => (text || "").toLowerCase().includes(part.toLowerCase());
 
 const AllDestinations = () => {
-  // Destinations state
-  const [destinations, setDestinations] = useState([]);
-  const [filteredDestinations, setFilteredDestinations] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  // Search and Filter states
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [selectedActivity, setSelectedActivity] = useState("");
-  const [selectedDifficulty, setSelectedDifficulty] = useState("");
-  const [selectedBudget, setSelectedBudget] = useState("");
-  const [selectedSeason, setSelectedSeason] = useState("");
-  const [sortBy, setSortBy] = useState("popular");
-  const [showFilters, setShowFilters] = useState(false);
-
-  // Links elsewhere on the site open this page pre-filtered:
-  //   /destinations?q=Goa   /destinations?location=Kashmir   /destinations?activity=Trekking
-  const [searchParams] = useSearchParams();
-  useEffect(() => {
-    const text = searchParams.get("q") || searchParams.get("location");
-    if (text) setSearchTerm(text);
-    const activity = searchParams.get("activity");
-    if (activity) {
-      setSelectedActivity(activity);
-      setShowFilters(true); // make the active filter visible so it can be cleared
-    }
-  }, [searchParams]);
-
-  // Unique categories and activities
-  const categories = [
-    "All",
-    "Mountain",
-    "Nature",
-    "Park",
-    "Beach",
-    "Recommended",
-  ];
-
-  // Comprehensive activity list
-  const commonActivities = [
-    "All Activities",
-    "Trekking",
-    "Hiking",
-    "Rafting",
-    "Rock Climbing",
-    "Camping",
-    "Wildlife Safari",
-    "Photography",
-    "Bird Watching",
-    "Skiing",
-    "Paragliding",
-    "Scuba Diving",
-    "Snorkeling",
-    "Kayaking",
-    "Mountain Biking",
-    "Temple Visit",
-    "Cultural Tour",
-    "Food Tour",
-    "Yoga & Meditation",
-  ];
-
-  const difficultyLevels = [
-    "All",
-    "Easy",
-    "Moderate",
-    "Challenging",
-    "Difficult",
-  ];
-  const budgetRanges = [
-    "All",
-    "Budget (₹0-5k)",
-    "Mid-Range (₹5k-15k)",
-    "Luxury (₹15k+)",
-  ];
-  const seasons = ["All", "Summer", "Monsoon", "Autumn", "Winter", "Spring"];
-
-  const [availableActivities, setAvailableActivities] = useState([]);
+  const [params] = useSearchParams();
+  const [destinations, setDestinations] = useState(null); // null while loading
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [city, setCity] = useStartCity();
+  const [sort, setSort] = useState("popular");
+  const [category, setCategory] = useState("All");
+  const [season, setSeason] = useState("");
+  // Links elsewhere open this page pre-filtered: ?q=Goa  ?location=Kashmir  ?activity=Trekking
+  const [query, setQuery] = useState("");
+  const [activity, setActivity] = useState("");
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
-    const fetchDestinations = async () => {
-      try {
-        const res = await axios.get(
-          `${API_URL}/api/v1/destinations`,
-        );
-        setDestinations(res.data.data);
+    setQuery(params.get("q") || params.get("location") || "");
+    setActivity(params.get("activity") || "");
+    if (params.get("activity")) setMoreOpen(true); // keep the active filter visible so it can be cleared
+  }, [params]);
 
-        // Extract unique activities
-        const activities = [
-          ...new Set(
-            res.data.data.flatMap((dest) =>
-              dest.activities.map((activity) => activity.name),
-            ),
-          ),
-        ];
-        setAvailableActivities(activities);
-
-        setLoading(false);
-      } catch (error) {
-        console.error("Error fetching destinations:", error);
-        setLoading(false);
-      }
+  useEffect(() => {
+    let alive = true;
+    setFailed(false);
+    http
+      .get("/api/v1/destinations")
+      .then((r) => alive && setDestinations(r.data.data))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
     };
-    fetchDestinations();
-  }, []);
+  }, [attempt]);
 
-  // Filtering and Sorting Logic
-  useEffect(() => {
-    let result = [...destinations];
+  // only offer activities that exist, plus the one a link asked for
+  const activities = useMemo(() => {
+    const names = new Set((destinations || []).flatMap((d) => (d.activities || []).map((a) => a.name)).filter(Boolean));
+    if (activity) names.add(activity);
+    return [...names].sort();
+  }, [destinations, activity]);
 
-    // Search Filter
-    if (searchTerm) {
-      result = result.filter(
-        (dest) =>
-          dest.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          dest.address.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          (dest.description &&
-            dest.description.toLowerCase().includes(searchTerm.toLowerCase())),
-      );
-    }
+  const shown = useMemo(
+    () =>
+      (destinations || [])
+        .filter((d) => {
+          const q = query.trim();
+          if (q && ![d.name, d.address, d.description].some((t) => has(t, q))) return false;
+          if (category !== "All" && ![].concat(d.category || []).includes(category)) return false;
+          if (activity && !d.activities?.some((a) => has(a.name, activity))) return false;
+          if (season && !has(d.bestTimeToVisit?.season, season)) return false;
+          return true;
+        })
+        .sort((a, b) => SORTS[sort][1](a, b, city)),
+    [destinations, query, category, activity, season, sort, city],
+  );
 
-    // Category Filter - FIX: Handle both string and array
-    if (selectedCategory !== "All") {
-      result = result.filter((dest) => {
-        // Handle if category is a string
-        if (typeof dest.category === "string") {
-          return dest.category === selectedCategory;
-        }
-        // Handle if category is an array
-        if (Array.isArray(dest.category)) {
-          return dest.category.includes(selectedCategory);
-        }
-        return false;
-      });
-    }
-
-    // Activity Filter
-    if (selectedActivity && selectedActivity !== "All Activities") {
-      result = result.filter(
-        (dest) =>
-          dest.activities &&
-          dest.activities.some((activity) =>
-            activity.name
-              .toLowerCase()
-              .includes(selectedActivity.toLowerCase()),
-          ),
-      );
-    }
-
-    // Difficulty Filter
-    if (selectedDifficulty && selectedDifficulty !== "All") {
-      result = result.filter(
-        (dest) =>
-          dest.difficulty &&
-          dest.difficulty.toLowerCase() === selectedDifficulty.toLowerCase(),
-      );
-    }
-
-    // Budget Filter
-    if (selectedBudget && selectedBudget !== "All") {
-      result = result.filter((dest) => {
-        const price = dest.price || 0;
-        if (selectedBudget.includes("0-5k")) return price <= 5000;
-        if (selectedBudget.includes("5k-15k"))
-          return price > 5000 && price <= 15000;
-        if (selectedBudget.includes("15k+")) return price > 15000;
-        return true;
-      });
-    }
-
-    // Season Filter
-    if (selectedSeason && selectedSeason !== "All") {
-      result = result.filter(
-        (dest) =>
-          dest.bestTimeToVisit &&
-          dest.bestTimeToVisit.season &&
-          dest.bestTimeToVisit.season
-            .toLowerCase()
-            .includes(selectedSeason.toLowerCase()),
-      );
-    }
-
-    // Sorting
-    result.sort((a, b) => {
-      switch (sortBy) {
-        case "rating":
-          return (b.reviewAverage || 0) - (a.reviewAverage || 0) || (b.reviewCount || 0) - (a.reviewCount || 0);
-        case "price-low":
-          return (a.price || 0) - (b.price || 0);
-        case "price-high":
-          return (b.price || 0) - (a.price || 0);
-        case "popular":
-          // Most reviewed first; the editors' pick score only breaks ties
-          return (b.reviewCount || 0) - (a.reviewCount || 0) || (b.rating || 0) - (a.rating || 0);
-        case "newest":
-          return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
-        case "name":
-        default:
-          return a.name.localeCompare(b.name);
-      }
-    });
-
-    setFilteredDestinations(result);
-  }, [
-    destinations,
-    searchTerm,
-    selectedCategory,
-    selectedActivity,
-    selectedDifficulty,
-    selectedBudget,
-    selectedSeason,
-    sortBy,
-  ]);
-
-  if (loading)
-    return (
-      <div className="loading-container">
-        <div className="loading-spinner"></div>
-        <p>Discovering amazing destinations...</p>
-      </div>
-    );
-
-  const resetAllFilters = () => {
-    setSearchTerm("");
-    setSelectedCategory("All");
-    setSelectedActivity("");
-    setSelectedDifficulty("");
-    setSelectedBudget("");
-    setSelectedSeason("");
-    setSortBy("popular");
+  const filtered = query || category !== "All" || activity || season;
+  const reset = () => {
+    setQuery("");
+    setCategory("All");
+    setActivity("");
+    setSeason("");
   };
 
-  const hasActiveFilters =
-    searchTerm ||
-    selectedCategory !== "All" ||
-    selectedActivity ||
-    selectedDifficulty ||
-    selectedBudget ||
-    selectedSeason;
-
   return (
-    <>
-      <Navbar />
-      <div className="all-destinations">
-        {/* Hero Header */}
-        <div className="destinations-header">
-          <div className="hero-badge">
-            <span className="badge-icon">🗺️</span>
-            <span className="badge-text">Explore India</span>
-          </div>
-
-          <h1 className="main-title">
-            <span className="discover-text">Discover</span>
-            <span className="brand-container">
-              <span className="safar">Safar</span>
-              <span className="nama">Nama</span>
-            </span>
-            <span className="destinations-text">Destinations</span>
-          </h1>
-
-          <p className="subtitle">
-            Handpicked eco-friendly destinations across Incredible India 🇮🇳
-          </p>
-
-          {/* Main Search Bar */}
-          <div className="main-search-container">
-            <div className="search-bar-hero">
-              <FiSearch className="search-icon" />
-              <input
-                type="text"
-                placeholder='Search destinations like "Himalayan Trek", "Kerala Backwaters"...'
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="search-input-hero"
-              />
-              {searchTerm && (
-                <button
-                  className="clear-btn"
-                  onClick={() => setSearchTerm("")}
-                  aria-label="Clear search"
-                >
-                  ✕
-                </button>
-              )}
-            </div>
-
-            {/* Popular Searches */}
-            <div className="popular-searches">
-              <span className="label">Popular:</span>
-              <button
-                onClick={() => setSearchTerm("Manali")}
-                className="popular-tag"
-              >
-                🏔️ Manali
-              </button>
-              <button
-                onClick={() => setSearchTerm("Goa")}
-                className="popular-tag"
-              >
-                🏖️ Goa
-              </button>
-              <button
-                onClick={() => setSearchTerm("Valley of Flowers")}
-                className="popular-tag"
-              >
-                🌸 Valley of Flowers
-              </button>
-              <button
-                onClick={() => setSearchTerm("Rishikesh")}
-                className="popular-tag"
-              >
-                🧘 Rishikesh
-              </button>
-            </div>
-          </div>
+    <div className="sn-wrap sn-page">
+      <header className="sn-head">
+        <div>
+          <h1>Destinations</h1>
+          <p>Valleys, forests, beaches and parks across India, with what to do there and when to go.</p>
         </div>
+        <Link to="/map" className="sn-btn ghost">
+          <Map size={20} aria-hidden="true" /> See them on the map
+        </Link>
+      </header>
 
-        {/* Category Tabs */}
-        <div className="category-tabs">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              className={`category-tab ${selectedCategory === cat ? "active" : ""}`}
-              onClick={() => setSelectedCategory(cat)}
-            >
-              {cat === "All" && "🌏 "}
-              {cat === "Recommended" && "⭐ "}
-              {cat === "Mountain" && "🏔️ "}
-              {cat === "Nature" && "🌿 "}
-              {cat === "Park" && "🦁 "}
-              {cat === "Beach" && "🏖️ "}
-              {cat}
-            </button>
-          ))}
+      <div className="dest-tools">
+        <div className="sn-search">
+          <Search size={20} aria-hidden="true" />
+          <input
+            className="sn-input"
+            type="search"
+            aria-label="Search destinations"
+            placeholder="Search by name, state or district"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
         </div>
-
-        {/* Advanced Filters Section */}
-        <div className="filters-wrapper">
-          <div className="filters-header">
-            <button
-              className="toggle-filters-btn"
-              onClick={() => setShowFilters(!showFilters)}
-            >
-              <FiFilter className="icon" />
-              <span>{showFilters ? "Hide" : "Show"} Advanced Filters</span>
-              {hasActiveFilters && <span className="active-indicator"></span>}
-            </button>
-
-            <div className="results-sort-row">
-              <span className="results-count">
-                <TbMountain className="icon" />
-                {filteredDestinations.length}{" "}
-                {filteredDestinations.length === 1
-                  ? "Destination"
-                  : "Destinations"}
-              </span>
-
-              <div className="sort-dropdown">
-                <BiTrendingUp className="sort-icon" />
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="sort-select"
-                >
-                  <option value="popular">Most Popular</option>
-                  <option value="rating">Highest Rated</option>
-                  <option value="name">Name (A-Z)</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
-                  <option value="newest">Newest First</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          {/* Expandable Filters */}
-          {showFilters && (
-            <div className="advanced-filters">
-              <div className="filters-grid">
-                {/* Things to Do */}
-                <div className="filter-group">
-                  <label className="filter-label">
-                    <FiTrendingUp className="label-icon" />
-                    Things to Do
-                  </label>
-                  <select
-                    value={selectedActivity}
-                    onChange={(e) => setSelectedActivity(e.target.value)}
-                    className="filter-select-modern"
-                  >
-                    {commonActivities.map((activity) => (
-                      <option
-                        key={activity}
-                        value={activity === "All Activities" ? "" : activity}
-                      >
-                        {activity}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Difficulty Level */}
-                <div className="filter-group">
-                  <label className="filter-label">
-                    <TbMountain className="label-icon" />
-                    Difficulty Level
-                  </label>
-                  <select
-                    value={selectedDifficulty}
-                    onChange={(e) => setSelectedDifficulty(e.target.value)}
-                    className="filter-select-modern"
-                  >
-                    {difficultyLevels.map((level) => (
-                      <option key={level} value={level === "All" ? "" : level}>
-                        {level}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Budget Range */}
-                <div className="filter-group">
-                  <label className="filter-label">
-                    <FiDollarSign className="label-icon" />
-                    Budget Range
-                  </label>
-                  <select
-                    value={selectedBudget}
-                    onChange={(e) => setSelectedBudget(e.target.value)}
-                    className="filter-select-modern"
-                  >
-                    {budgetRanges.map((budget) => (
-                      <option
-                        key={budget}
-                        value={budget === "All" ? "" : budget}
-                      >
-                        {budget}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Best Season */}
-                <div className="filter-group">
-                  <label className="filter-label">
-                    <FiCalendar className="label-icon" />
-                    Best Season
-                  </label>
-                  <select
-                    value={selectedSeason}
-                    onChange={(e) => setSelectedSeason(e.target.value)}
-                    className="filter-select-modern"
-                  >
-                    {seasons.map((season) => (
-                      <option
-                        key={season}
-                        value={season === "All" ? "" : season}
-                      >
-                        {season}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Reset Button */}
-              {hasActiveFilters && (
-                <button className="reset-all-btn" onClick={resetAllFilters}>
-                  <span>Reset All Filters</span>
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Destinations Grid */}
-        <div className="destinations-container">
-          {filteredDestinations.length === 0 ? (
-            <div className="no-destinations">
-              <span className="no-results-icon">🔍</span>
-              <h3>No destinations found</h3>
-              <p>Try adjusting your filters or search terms</p>
-              <button className="reset-btn" onClick={resetAllFilters}>
-                Reset All Filters
-              </button>
-            </div>
-          ) : (
-            filteredDestinations.map((dest, index) => (
-              <div key={dest._id} className="destination-item">
-                <Link
-                  to={`/destinations/${dest._id}`}
-                  className="destination-link"
-                >
-                  <div className="image-wrapper">
-                    <img src={dest.images[0]} alt={dest.name} loading="lazy" />
-                    <div className="image-overlay"></div>
-
-                    <div className="card-info">
-                      <div className="text-content">
-                        <h3 className="dest-name">{dest.name}</h3>
-                        <p className="dest-location">
-                          <FiMapPin className="icon" />
-                          <span>{dest.address}</span>
-                        </p>
-                      </div>
-                      {dest.reviewCount > 0 && (
-                        <div className="rating-badge">
-                          <FiStar
-                            style={{ display: "inline", marginRight: "4px" }}
-                          />
-                          {dest.reviewAverage.toFixed(1)}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </Link>
-              </div>
-            ))
-          )}
+        <button
+          type="button"
+          className="sn-btn ghost dest-more"
+          aria-expanded={moreOpen}
+          onClick={() => setMoreOpen((v) => !v)}
+        >
+          <SlidersHorizontal size={20} aria-hidden="true" /> Filters
+        </button>
+        <div className={`dest-selects ${moreOpen ? "open" : ""}`}>
+          <select className="sn-input" aria-label="Activity" value={activity} onChange={(e) => setActivity(e.target.value)}>
+            <option value="">Any activity</option>
+            {activities.map((a) => (
+              <option key={a}>{a}</option>
+            ))}
+          </select>
+          <select className="sn-input" aria-label="Best season" value={season} onChange={(e) => setSeason(e.target.value)}>
+            <option value="">Any season</option>
+            {SEASONS.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+          <select className="sn-input" aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)}>
+            {Object.entries(SORTS).map(([key, [label]]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
-      <Footer />
-    </>
+
+      <div className="sn-chips" role="group" aria-label="Kind of place">
+        {CATEGORIES.map((c) => (
+          <button key={c} type="button" className="sn-chip" aria-pressed={category === c} onClick={() => setCategory(c)}>
+            {c}
+          </button>
+        ))}
+      </div>
+
+      {failed ? (
+        <div className="sn-state" role="alert">
+          <h2>The destinations did not load</h2>
+          <p>Check your connection and try again.</p>
+          <button type="button" className="sn-btn" onClick={() => setAttempt((n) => n + 1)}>
+            Try again
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="dest-count">
+            <p role="status">
+              {destinations ? `${shown.length} ${shown.length === 1 ? "place" : "places"}` : "Loading places…"}
+              {filtered && (
+                <button type="button" className="sn-link" onClick={reset}>
+                  Clear filters
+                </button>
+              )}
+            </p>
+            <StartCity city={city} onChange={setCity} />
+          </div>
+          {destinations && shown.length === 0 ? (
+            <div className="sn-state">
+              <h2>{filtered ? "Nothing matches those filters" : "No destinations yet"}</h2>
+              <p>{filtered ? "Try a wider search, or clear the filters to see everything." : "New places will show up here."}</p>
+            </div>
+          ) : (
+            <div className="place-grid">
+              {destinations
+                ? shown.map((d) => <DestinationCard key={d._id} destination={d} from={city} />)
+                : [1, 2, 3, 4, 5, 6].map((n) => <div key={n} className="sn-skel" style={{ height: 320 }} />)}
+            </div>
+          )}
+        </>
+      )}
+    </div>
   );
 };
 

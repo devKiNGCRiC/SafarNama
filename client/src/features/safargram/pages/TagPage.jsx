@@ -1,4 +1,5 @@
 import React from "react";
+import { ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { getHashtagPosts } from "../api";
 import PagedPostGrid from "../components/PagedPostGrid";
@@ -10,8 +11,10 @@ const TagPage = () => {
   return (
     <SafarLayout grid>
       <div className="sg-title">
-        <Link to="/safargram">←</Link>
-        <h2>#{tag}</h2>
+        <Link to="/safargram" className="sn-iconbtn" aria-label="Back to the feed">
+          <ArrowLeft size={22} />
+        </Link>
+        <h1>#{tag}</h1>
       </div>
       <PagedPostGrid
         fetchPage={(cursor) => getHashtagPosts(tag, cursor)}

@@ -1,16 +1,16 @@
 // Notifications - same palette as SafarGram / chat
-$saffron: var(--saffron-primary, #ff9933);
-$ink: var(--charcoal, #36454f);
-$muted: var(--stone-grey, #808080);
-$sindoor: var(--red-sindoor, #e63946);
+$saffron: var(--yellow);
+$ink: var(--ink);
+$muted: var(--ink-soft);
+$sindoor: var(--rhodo);
 
 .nt-count {
   background: $sindoor;
   color: #fff;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   min-width: 18px;
   padding: 1px 5px;
-  font-size: 0.68rem;
+  font-size: var(--t-xs);
   font-weight: 700;
   text-align: center;
   line-height: 1.3;
@@ -22,39 +22,40 @@ $sindoor: var(--red-sindoor, #e63946);
   display: inline-flex;
   .nt-bell-btn {
     position: relative;
-    background: none;
-    border: 0;
-    cursor: pointer;
-    padding: 6px;
-    border-radius: 50%;
-    color: $ink;
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-md);
+    color: #fff;
     &:hover {
-      background: rgba(255, 153, 51, 0.16);
+      background: var(--pine-lift);
     }
     .nt-count {
       position: absolute;
-      top: -2px;
-      right: -4px;
+      top: 2px;
+      right: 0;
     }
   }
 }
 .nt-panel {
+  color: $ink;
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
   z-index: 3000;
   width: min(380px, 92vw);
-  background: #fff;
-  border-radius: 14px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  background: var(--paper);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-pop);
   overflow: hidden;
   .nt-panel-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 12px 16px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    border-bottom: 1px solid var(--line);
   }
   .nt-panel-body {
     max-height: 420px;
@@ -65,11 +66,11 @@ $sindoor: var(--red-sindoor, #e63946);
     text-align: center;
     padding: 11px;
     font-weight: 700;
-    color: #c1502e;
+    color: var(--teal);
     text-decoration: none;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    border-top: 1px solid var(--line);
     &:hover {
-      background: rgba(255, 153, 51, 0.1);
+      background: var(--mist);
     }
   }
 }
@@ -87,10 +88,10 @@ $sindoor: var(--red-sindoor, #e63946);
   cursor: pointer;
   position: relative;
   &:hover {
-    background: rgba(255, 153, 51, 0.09);
+    background: var(--mist);
   }
   &.unread {
-    background: rgba(255, 153, 51, 0.13);
+    background: var(--tint);
   }
   .nt-avatar {
     width: 42px;
@@ -101,7 +102,7 @@ $sindoor: var(--red-sindoor, #e63946);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #ffd700, #ff6b35);
+    background: var(--teal);
     color: #fff;
     font-weight: 700;
   }
@@ -119,7 +120,7 @@ $sindoor: var(--red-sindoor, #e63946);
   .nt-thumb {
     width: 44px;
     height: 44px;
-    border-radius: 8px;
+    border-radius: var(--r-md);
     object-fit: cover;
     flex: 0 0 auto;
   }
@@ -140,22 +141,22 @@ $sindoor: var(--red-sindoor, #e63946);
 .nt-link {
   background: none;
   border: 0;
-  color: #c1502e;
+  color: var(--teal);
   font-weight: 600;
   cursor: pointer;
 }
 .nt-btn {
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-md);
   padding: 8px 16px;
   font-weight: 600;
   cursor: pointer;
   color: #fff;
-  background: linear-gradient(135deg, $saffron, #ff6b35);
+  background: var(--pine);
   &.ghost {
     background: transparent;
     color: $ink;
-    border: 1px solid rgba(0, 0, 0, 0.18);
+    border: 1px solid var(--line);
   }
   &.center {
     display: block;
@@ -169,28 +170,25 @@ $sindoor: var(--red-sindoor, #e63946);
 // ---- full page
 .nt-page {
   min-height: 100vh;
-  padding: 90px 12px 40px;
-  background:
-    radial-gradient(circle at 8% 0%, rgba(255, 153, 51, 0.16), transparent 38%),
-    radial-gradient(circle at 92% 12%, rgba(19, 136, 8, 0.1), transparent 38%),
-    var(--cream-marble, #fff8e7);
+  padding: var(--s-6) var(--gutter) var(--s-8);
+  background: var(--mist);
 }
 .nt-page-card {
   max-width: 640px;
   margin: 0 auto;
-  background: #fff;
-  border-radius: 18px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  background: var(--paper);
+  border-radius: var(--r-lg);
+  box-shadow: 0 0 0 1px var(--line);
   overflow: hidden;
   .nt-page-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 16px 18px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    border-bottom: 1px solid var(--line);
     h1 {
       margin: 0;
-      font-size: 1.3rem;
+      font-size: var(--t-2xl);
     }
   }
 }
