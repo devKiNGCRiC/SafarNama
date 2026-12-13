@@ -56,9 +56,12 @@
     &.ready {
       opacity: 1;
     }
-    &.soft {
-      filter: blur(22px) saturate(1.2);
-      scale: 1.12;
+    // only where the sharp copy (.scene-inset) is on show too
+    @media (min-width: 1001px) {
+      &.soft {
+        filter: blur(22px) saturate(1.2);
+        scale: 1.12;
+      }
     }
   }
   > .sn-wrap {

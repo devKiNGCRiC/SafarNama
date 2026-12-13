@@ -9,16 +9,34 @@ notifications and presence.
 
 ## Screenshots
 
+### Plan a trip
+
 | | |
 |---|---|
-| ![Homepage](docs/screenshots/home.jpg)<br>Homepage | ![Destinations](docs/screenshots/destinations.jpg)<br>Destinations |
-| ![Destination detail](docs/screenshots/destination-detail.jpg)<br>Destination detail | ![Itinerary planner](docs/screenshots/itinerary.jpg)<br>Itinerary planner |
+| ![Home](docs/screenshots/home.jpg)<br>Home | ![Destinations, with the distance by road from your city](docs/screenshots/destinations.jpg)<br>Destinations, with the distance by road from your city |
+| ![A destination](docs/screenshots/destination-detail.jpg)<br>A destination | ![Map of India](docs/screenshots/map.jpg)<br>Map of India |
+| ![Itinerary planner](docs/screenshots/itinerary.jpg)<br>Itinerary planner | ![Tours](docs/screenshots/tours.jpg)<br>Tours |
+| ![Eco-guides](docs/screenshots/eco-guides.jpg)<br>Eco-guides | ![Reading a guide](docs/screenshots/eco-guide.jpg)<br>Reading a guide |
+| ![Events](docs/screenshots/events.jpg)<br>Events | ![An event](docs/screenshots/event.jpg)<br>An event |
+
+### Community and admin
+
+| | |
+|---|---|
+| ![SafarGram](docs/screenshots/safargram.jpg)<br>SafarGram | ![Chat](docs/screenshots/chat.jpg)<br>Chat |
+| ![Forum](docs/screenshots/forum.jpg)<br>Forum | ![Admin overview](docs/screenshots/admin.jpg)<br>Admin overview |
+
+### On a phone
+
+![Home, a destination, the map, events, a guide and SafarGram on a phone](docs/screenshots/phones.jpg)
+
+The people, posts, messages and events in these pictures are sample data.
 
 ## What's in it
 
 ### Plan a trip
 - **Destinations** — browse eco-friendly places across India with categories, best time to visit,
-  permits, sustainability notes, traveller reviews and the distance from your city.
+  permits, sustainability notes, traveller reviews, and the distance and driving time by road from your city.
 - **Map of India** (`/map`) — every destination on a map drawn from Survey of India boundaries.
 - **Itinerary planner** (`/itinerary`) — tell it how many days you have, when you're travelling,
   your pace and what you enjoy, and a rule-based planner builds a day-by-day route from the
@@ -27,8 +45,10 @@ notifications and presence.
   plan is fully editable (reorder stops, add/remove activities, add your own destinations) and can
   be saved to your account.
 - **Events** — eco-tourism events (clean-up drives, workshops, festivals) with registration,
-  capacity limits and admin management.
-- **Eco-Guides** — community-style articles with sustainable-travel tips, likes and comments.
+  capacity limits, a calendar file to download, and a notification for everyone registered when an event
+  is moved or cancelled. A list of well-known festivals through the year sits below them.
+- **Eco-guides** — short articles on permits, homestays, wildlife and waste, with headings, a contents menu,
+  likes and comments. Admins write them with a live preview.
 - **Travel blogs** — write and read trip stories with cover images.
 
 ### SafarGram — the social side
@@ -43,7 +63,7 @@ notifications and presence.
   admin moderation (pin/lock).
 - **Chat** — one-to-one and group messaging with photos, typing/online indicators, unread badges,
   message requests from strangers, and blocking — all over Socket.IO.
-- **Notifications** — a live bell for likes, comments, follows and forum replies, with per-type
+- **Notifications** — a live bell for likes, comments, follows, forum replies and event changes, with per-type
   on/off switches in Settings.
 
 ### Account & trust
@@ -128,7 +148,7 @@ Fill an empty Eco-guides page with six starter guides, published under the admin
 
 ```bash
 cd Server
-npm run starter-guides
+npm run starter-guides    # or GUIDE_AUTHOR=<username> npm run starter-guides
 ```
 
 Road distances and driving times are looked up when a destination is created or moved. To fill in places

@@ -252,6 +252,7 @@ test("a guide cannot collect more than 200 comments", async () => {
 
 test("starter guides: valid, published by an admin, and never added twice or over an edited one", async () => {
   await assert.rejects(addStarterGuides(), /No admin account/);
+  await assert.rejects(addStarterGuides("nobody_here"), /No account is called nobody_here/);
   const admin = await createUser({ role: "admin" });
   const first = await addStarterGuides();
   assert.equal(first.added.length, STARTER_GUIDES.length);
