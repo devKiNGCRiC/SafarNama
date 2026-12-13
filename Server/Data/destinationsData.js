@@ -33,7 +33,7 @@ export const destinations = [
       category: "Nature",
       rating: 4.7,
       location: {
-        coordinates: [79.616, 30.416],
+        coordinates: [79.605, 30.728],
         type: "Point"
       },
       healthSafety: {

@@ -140,11 +140,12 @@ const Safety = (d) => {
         <ul className="dd-rows">
           {permits.map((p) => (
             <li key={p.name}>
-              <h3>{p.name}</h3>
+              <h3>{p.required === false ? "No permit needed" : p.name}</h3>
               <p>
-                {[known(p.cost) && `Costs ${p.cost}`, known(p.validityPeriod) && `valid for ${p.validityPeriod}`]
-                  .filter(Boolean)
-                  .join(", ")}
+                {p.required !== false &&
+                  [known(p.cost) && `Costs ${p.cost}`, known(p.validityPeriod) && `valid for ${p.validityPeriod.replace(/^valid for /i, "")}`]
+                    .filter(Boolean)
+                    .join(", ")}
               </p>
               {known(p.howToObtain) && <p>{p.howToObtain}</p>}
             </li>

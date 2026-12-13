@@ -1,6 +1,7 @@
 // Controllers/destinationController.js
 import Destination from '../Models/destinationModel.js';
 import Review from '../Models/ReviewModel.js';
+import { locationProblem } from '../utils/indiaCoordinates.js';
 
 // Review figures come from real reviews, so whatever an admin form sends for them is ignored.
 const withoutReviewStats = ({ reviewAverage, reviewCount, ...fields } = {}) => fields;
@@ -8,6 +9,8 @@ const withoutReviewStats = ({ reviewAverage, reviewCount, ...fields } = {}) => f
 // Create new destination
 export const createDestination = async (req, res) => {
   try {
+    const problem = locationProblem(req.body?.location ?? (req.body?.['location.coordinates'] && { coordinates: req.body['location.coordinates'] }));
+    if (problem) return res.status(400).json({ success: false, message: problem });
     const newDestination = new Destination(withoutReviewStats(req.body));
     const savedDestination = await newDestination.save();
     res.status(201).json({
@@ -26,6 +29,8 @@ export const createDestination = async (req, res) => {
 // Update destination
 export const updateDestination = async (req, res) => {
   try {
+    const problem = locationProblem(req.body?.location ?? (req.body?.['location.coordinates'] && { coordinates: req.body['location.coordinates'] }));
+    if (problem) return res.status(400).json({ success: false, message: problem });
     const updatedDestination = await Destination.findByIdAndUpdate(
       req.params.id,
       { $set: withoutReviewStats(req.body) },

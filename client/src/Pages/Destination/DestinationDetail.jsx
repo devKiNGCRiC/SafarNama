@@ -119,7 +119,7 @@ const Facts = ({ destination: d }) => {
     [
       "Permits",
       list(d.permits)
-        .map((p) => p.name)
+        .map((p) => (p.required === false ? "Not needed" : p.name))
         .join(", "),
     ],
     ["Busy hours", list(d.stats?.peakHours).join(", ")],
